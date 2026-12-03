@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "biosynthleadenv"
+version = "0.1.0"
+description = "BioSynthLeadEnv: a verifiable RL environment for biosynthetic lead design in E. coli"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license = { text = "Apache-2.0" }
+dependencies = [
+  "rdkit>=2023.9",
+  "cobra>=0.29",
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "pyyaml>=6.0",
+  "jsonschema>=4.17",
+  "fastapi>=0.110",
+  "uvicorn>=0.27",
+  "httpx>=0.27",
+  "pydantic>=2.5",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.4",
+  "pytest-cov>=4.1",
+  "pytest-timeout>=2.2",
+  "ruff>=0.4",
+]
+thermo = ["equilibrator-api>=0.6"]
+
+[project.scripts]
+biosynthlead = "biosynthleadenv.cli.main:main"
+
+[tool.setuptools.packages.find]
+include = ["biosynthleadenv*"]
+
+[tool.setuptools.package-data]
+"biosynthleadenv" = [
+  "manifest/*.yaml",
+  "manifest/*.json",
+  "assets/data/*.yaml",
+  "assets/data/*.json",
+  "assets/*.md",
+  "generate/*.yaml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+  "slow: tests that build assets or run FBA sweeps",
+  "live: tests that require a live inference endpoint",
+  "golden: hand-curated chemical correctness anchors",
+]
+timeout = 600
+
+[tool.coverage.run]
+source = ["biosynthleadenv"]
+omit = ["*/cli/*", "*/server/app.py", "*/inference/stub.py"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]

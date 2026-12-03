@@ -1,0 +1,10 @@
+b: 4.6553
+fit_slice_sha256: d77d98864451655c543db8303f330e675a02ae1cca243bfc63f42b3da82e3d07
+fit_source: train_reference_solutions
+flux_ref: 1.635924
+n_min: 1
+sel_hi: 2.5643
+sel_lo: 0.9109
+w_enz: 5.0
+w_flux: 5.0
+w_sel: 7.5

@@ -1,0 +1,149 @@
+{
+ "cluster_method": "uniprot_family_annotation",
+ "cluster_method_note": "MMseqs2 is unavailable on this host; the plan's documented fallback (UniProt family annotation) is in force and recorded as the weaker method.",
+ "panels": [
+  {
+   "off_targets": [
+    "COX1",
+    "HERG",
+    "CYP3A4"
+   ],
+   "on_target": "COX2",
+   "pair_id": "COX2_over_COX1",
+   "rationale": "The specification's reference selectivity problem: COX-2 over the homologous COX-1, with hERG and CYP3A4 as safety anti-targets.  Flavonoids and stilbenes have documented activity on both isoforms."
+  },
+  {
+   "off_targets": [
+    "ESR1",
+    "HERG",
+    "CYP3A4"
+   ],
+   "on_target": "ESR2",
+   "pair_id": "ESR2_over_ESR1",
+   "rationale": "Phytoestrogen selectivity: isoflavones and stilbenes discriminate between the estrogen receptor subtypes, which are close homologues."
+  },
+  {
+   "off_targets": [
+    "MAOA",
+    "HERG",
+    "CYP3A4"
+   ],
+   "on_target": "MAOB",
+   "pair_id": "MAOB_over_MAOA",
+   "rationale": "Catecholamine-adjacent chemistry from the alkaloid family; MAO-A/MAO-B selectivity is the classical homologue discrimination problem for this scaffold class."
+  },
+  {
+   "off_targets": [
+    "CA1",
+    "HERG"
+   ],
+   "on_target": "CA2",
+   "pair_id": "CA2_over_CA1",
+   "rationale": "Carbonic anhydrase isoform selectivity, a well-populated Ki dataset."
+  },
+  {
+   "off_targets": [
+    "CYP3A4",
+    "HERG"
+   ],
+   "on_target": "XO",
+   "pair_id": "XO_selective",
+   "rationale": "Xanthine oxidase inhibition by flavonols and pyrones, scored against metabolic and cardiac safety anti-targets rather than a homologue."
+  },
+  {
+   "off_targets": [
+    "CYP3A4",
+    "HERG"
+   ],
+   "on_target": "CYP19A1",
+   "pair_id": "CYP19A1_over_CYP3A4",
+   "rationale": "Aromatase inhibition by flavones, with the homologous CYP3A4 as the off-target \u2014 the hardest selectivity case in the panel because the two share a cluster."
+  }
+ ],
+ "proteins": [
+  {
+   "chembl_id": "CHEMBL221",
+   "cluster": "peroxidase_cox",
+   "name": "Prostaglandin G/H synthase 1 (COX-1)",
+   "target_id": "COX1",
+   "uniprot": "P23219"
+  },
+  {
+   "chembl_id": "CHEMBL230",
+   "cluster": "peroxidase_cox",
+   "name": "Prostaglandin G/H synthase 2 (COX-2)",
+   "target_id": "COX2",
+   "uniprot": "P35354"
+  },
+  {
+   "chembl_id": "CHEMBL240",
+   "cluster": "kcnh_channel",
+   "name": "hERG potassium channel (KCNH2)",
+   "target_id": "HERG",
+   "uniprot": "Q12809"
+  },
+  {
+   "chembl_id": "CHEMBL340",
+   "cluster": "cyp450",
+   "name": "Cytochrome P450 3A4",
+   "target_id": "CYP3A4",
+   "uniprot": "P08684"
+  },
+  {
+   "chembl_id": "CHEMBL206",
+   "cluster": "nuclear_receptor_esr",
+   "name": "Estrogen receptor alpha",
+   "target_id": "ESR1",
+   "uniprot": "P03372"
+  },
+  {
+   "chembl_id": "CHEMBL242",
+   "cluster": "nuclear_receptor_esr",
+   "name": "Estrogen receptor beta",
+   "target_id": "ESR2",
+   "uniprot": "Q92731"
+  },
+  {
+   "chembl_id": "CHEMBL1951",
+   "cluster": "monoamine_oxidase",
+   "name": "Monoamine oxidase A",
+   "target_id": "MAOA",
+   "uniprot": "P21397"
+  },
+  {
+   "chembl_id": "CHEMBL2039",
+   "cluster": "monoamine_oxidase",
+   "name": "Monoamine oxidase B",
+   "target_id": "MAOB",
+   "uniprot": "P27338"
+  },
+  {
+   "chembl_id": "CHEMBL205",
+   "cluster": "carbonic_anhydrase",
+   "name": "Carbonic anhydrase II",
+   "target_id": "CA2",
+   "uniprot": "P00918"
+  },
+  {
+   "chembl_id": "CHEMBL261",
+   "cluster": "carbonic_anhydrase",
+   "name": "Carbonic anhydrase I",
+   "target_id": "CA1",
+   "uniprot": "P00915"
+  },
+  {
+   "chembl_id": "CHEMBL1929",
+   "cluster": "molybdo_oxidase",
+   "name": "Xanthine dehydrogenase/oxidase",
+   "target_id": "XO",
+   "uniprot": "P47989"
+  },
+  {
+   "chembl_id": "CHEMBL1978",
+   "cluster": "cyp450",
+   "name": "Aromatase (CYP19A1)",
+   "target_id": "CYP19A1",
+   "uniprot": "P11511"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+decided_by: biosynthlead tasks generate
+measured_ood_fraction: 0.9993
+rung: B-prime
+rung_reason: measured OOD fraction 0.9993 exceeds generator.max_ood_fraction 0.8;
+  check 6 switches from absolute to relative calibration error (plan section 2.4,
+  rung B-prime)

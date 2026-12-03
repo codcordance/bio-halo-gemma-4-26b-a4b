@@ -1,0 +1,61 @@
+# Curated BiGG -> SMILES entries.
+#
+# MetaNetX supplies SMILES for most of iML1515 (see bigg_smiles.json), but its
+# protonation states do not always match the frozen model's charge, and a few needed
+# metabolites have no MetaNetX structure at all.  Each entry below is validated at
+# `assets build` time against the frozen model's own formula, charge and InChIKey
+# annotation; a mismatch fails the build rather than entering the release.
+#
+# `enumeration_seed: true` marks a metabolite the pathway enumerator starts from.  Any
+# mapped cytosolic metabolite remains a legal `starting_bigg_id` for check 1.
+version: 1
+
+metabolites:
+  - bigg_id: tyr__L_c
+    smiles: "N[C@@H](Cc1ccc(O)cc1)C(=O)O"
+    enumeration_seed: true
+    family_role: phenylpropanoid and alkaloid entry point
+  - bigg_id: phe__L_c
+    smiles: "N[C@@H](Cc1ccccc1)C(=O)O"
+    enumeration_seed: true
+    family_role: phenylpropanoid entry point
+  - bigg_id: trp__L_c
+    smiles: "N[C@@H](Cc1c[nH]c2ccccc12)C(=O)O"
+    enumeration_seed: true
+    family_role: indole alkaloid entry point
+  - bigg_id: accoa_c
+    smiles: "CC(=O)SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc23)[C@H](O)[C@@H]1OP(=O)([O-])[O-]"
+    enumeration_seed: true
+    family_role: polyketide starter unit
+  - bigg_id: malcoa_c
+    smiles: "OC(=O)CC(=O)SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc23)[C@H](O)[C@@H]1OP(=O)([O-])[O-]"
+    enumeration_seed: false
+    family_role: polyketide extender unit (cofactor, not a seed)
+  - bigg_id: 34hpp_c
+    smiles: "OC(=O)C(=O)Cc1ccc(O)cc1"
+    enumeration_seed: true
+    family_role: tyrosine-adjacent aryl pyruvate
+  - bigg_id: phpyr_c
+    smiles: "OC(=O)C(=O)Cc1ccccc1"
+    enumeration_seed: true
+    family_role: phenylalanine-adjacent aryl pyruvate
+  - bigg_id: 4hbz_c
+    smiles: "OC(=O)c1ccc(O)cc1"
+    enumeration_seed: true
+    family_role: benzoate scaffold
+  - bigg_id: anth_c
+    smiles: "OC(=O)c1ccccc1N"
+    enumeration_seed: true
+    family_role: anthranilate scaffold
+  - bigg_id: 4abz_c
+    smiles: "OC(=O)c1ccc(N)cc1"
+    enumeration_seed: true
+    family_role: aminobenzoate scaffold
+  - bigg_id: 4hphac_c
+    smiles: "OC(=O)Cc1ccc(O)cc1"
+    enumeration_seed: true
+    family_role: aryl acetate scaffold
+  - bigg_id: pac_c
+    smiles: "OC(=O)Cc1ccccc1"
+    enumeration_seed: true
+    family_role: aryl acetate scaffold

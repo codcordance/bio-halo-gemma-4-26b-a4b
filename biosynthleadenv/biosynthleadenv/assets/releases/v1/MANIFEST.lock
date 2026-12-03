@@ -1,0 +1,200 @@
+{
+ "assets": {
+  "files": [
+   {
+    "license": "see AVAILABILITY.md",
+    "path": "BUILD_REPORT.json",
+    "redistributable": true,
+    "sha256": "36f7abe3f285e89ad9d397ac2afe7f89f8a62600b1520607b9d951d211684a50",
+    "source": "derived"
+   },
+   {
+    "license": "see AVAILABILITY.md",
+    "path": "catalog.json",
+    "redistributable": true,
+    "sha256": "d5924eb5d970b69a891cc310069028e712589ab04bf163bcc15c8e13ff3831b8",
+    "source": "derived"
+   },
+   {
+    "license": "CC BY 4.0 (BiGG Models)",
+    "path": "iML1515.xml",
+    "redistributable": false,
+    "sha256": "9c772d44ca43350e40dc7ee86c7aa148796856be1eea45e5406c6df8f7dcde28",
+    "source": "https://github.com/EPFL-LCSB/remind.git (git-LFS object; identical to https://bigg.ucsd.edu/static/models/iML1515.xml.gz)"
+   },
+   {
+    "license": "see AVAILABILITY.md",
+    "path": "metabolites.json",
+    "redistributable": true,
+    "sha256": "cadc5b92ea28b3d2e798323b4bac8014d5cab49afdbfc078fd7db2413bbfea80",
+    "source": "derived"
+   },
+   {
+    "license": "see AVAILABILITY.md",
+    "path": "model_baseline.json",
+    "redistributable": true,
+    "sha256": "6dcb8564bb1acd6e73860de2c40816c73ca897c1740467c6c650dadc5dd90a01",
+    "source": "derived"
+   },
+   {
+    "license": "see AVAILABILITY.md",
+    "path": "pharmacology.json",
+    "redistributable": true,
+    "sha256": "02460ea5bcd7a36a37622ea72e626a42da160932286cbcabcabb5d94e33324eb",
+    "source": "derived"
+   },
+   {
+    "license": "see AVAILABILITY.md",
+    "path": "proteins.json",
+    "redistributable": true,
+    "sha256": "a43620661a2758235a102b0b68cec7801b68e7b70ae3c9d6afdf65f5c8ad6722",
+    "source": "derived"
+   }
+  ]
+ },
+ "checks": {
+  "calibration": {
+   "applies_to": [
+    "on_target",
+    "all_off_targets"
+   ],
+   "max_emosaic_abs_err": 0.5,
+   "max_emosaic_rel_err": 0.25
+  },
+  "druglikeness": {
+   "logp_max": 5.0,
+   "logp_min": -1.0,
+   "mw_max": 600.0,
+   "mw_min": 150.0,
+   "pains_alerts_allowed": 0,
+   "qed_min": 0.3
+  },
+  "fba": {
+   "demand_reaction_template": "DM_{target}_c",
+   "demand_upper_bound": 1000.0,
+   "min_biomass_fraction": 0.5,
+   "min_demand_flux_mmol_gdw_hr": 0.1,
+   "parsimonious_secondary": true
+  },
+  "max_foreign_enzymes_default": 4,
+  "min_pathway_length": 1,
+  "thermo": {
+   "net_dg_max_kj_mol": 0.0,
+   "per_step_uphill_max_kj_mol": 15.0,
+   "require_covered_estimates": true
+  }
+ },
+ "concurrency": {
+  "call_timeout_s": 120,
+  "episode_timeout_s": 900,
+  "workers": 4
+ },
+ "created": "2026-12-02",
+ "eval": {
+  "default_limit": 20,
+  "default_split": "val",
+  "min_budget_headroom_calls": 2,
+  "smoke_size": 20
+ },
+ "fixed_target": {
+  "disabled_checks": [
+   5,
+   6
+  ],
+  "enabled": true,
+  "match": "inchikey_block"
+ },
+ "generator": {
+  "enumeration_node_cap": 200000,
+  "floors": {
+   "recovery": 20,
+   "test": 50,
+   "val": 50
+  },
+  "max_depth": 4,
+  "max_depth_override": 5,
+  "max_off_pki_percentile": 40,
+  "max_ood_fraction": 0.8,
+  "min_reference_solutions_per_task": 2,
+  "protein_identity_max": 0.3,
+  "recovery_max_steps": 5,
+  "recovery_min_steps": 2,
+  "scaffold_tanimoto_max": 0.4,
+  "target_pki_percentile": 60,
+  "target_sizes": {
+   "test": 150,
+   "train": 1000,
+   "val": 150
+  }
+ },
+ "pharmacology": {
+  "descriptor_count": 12,
+  "err_ceiling": 3.0,
+  "err_floor": 0.8418,
+  "err_slope": 1.1719,
+  "in_distribution_max_distance": 0.65,
+  "knn_k": 5,
+  "pki_clip": [
+   3.0,
+   11.0
+  ],
+  "provider": "surrogate_v1",
+  "substitute_for": {
+   "affinity": "TrustAffinity",
+   "uncertainty": "eMOSAIC"
+  }
+ },
+ "release": "v1",
+ "response_shaping": {
+  "emosaic_bands": {
+   "moderate": 0.5,
+   "tight": 0.25
+  },
+  "logp_decimals": 1,
+  "mw_decimals": 1,
+  "pki_quantum": 0.5,
+  "qed_decimals": 2,
+  "selectivity_quantum": 0.5
+ },
+ "reward": {
+  "b": 1.5,
+  "fit_slice_sha256": null,
+  "fit_source": "train_reference_solutions",
+  "flux_ref": 5.0,
+  "n_min": 1,
+  "sel_hi": 2.5,
+  "sel_lo": 0.0,
+  "w_enz": 2.0,
+  "w_flux": 2.0,
+  "w_sel": 3.0
+ },
+ "rounding": {
+  "biomass_fraction_decimals": 6,
+  "dg_decimals": 3,
+  "emosaic_decimals": 4,
+  "flux_decimals": 6,
+  "pki_decimals": 4
+ },
+ "rung": "B",
+ "rung_reason": "TrustAffinity weights and the eMOSAIC index/calibration data are not publicly obtainable (see assets/AVAILABILITY.md).  Affinity and uncertainty are supplied by the documented substitute `surrogate_v1`; all six checks stay active, and every artifact carries rung=B so no result is read as comparable to eMOSAIC or TrustAffinity.",
+ "session": {
+  "free_malformed_retries": 1,
+  "max_tool_calls": 12,
+  "parallel_calls": "sequential_in_emitted_order"
+ },
+ "versions": {
+  "cobrapy": "0.32.1",
+  "code_git_sha": null,
+  "equilibrator_api": "0.8.1",
+  "halo_competition_git_sha": "2e91de0e3aab1387d608845ecc3ec119c7924775",
+  "halo_git_sha": "1b236cecf20b8fa344f87911bf5f3092aafd2013",
+  "lp_solver": {
+   "binding": "swiglpk",
+   "name": "glpk",
+   "version": "5.0.13"
+  },
+  "platform": "Darwin-arm64",
+  "python": "3.12.16",
+  "rdkit": "2026.09.3"
+ }
+}

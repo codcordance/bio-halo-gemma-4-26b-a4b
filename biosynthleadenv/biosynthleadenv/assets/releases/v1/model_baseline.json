@@ -1,0 +1,9778 @@
+{
+ "all_metabolite_ids": [
+  "10fthf_c",
+  "12dgr120_c",
+  "12dgr120_p",
+  "12dgr140_c",
+  "12dgr140_p",
+  "12dgr141_c",
+  "12dgr141_p",
+  "12dgr160_c",
+  "12dgr160_p",
+  "12dgr161_c",
+  "12dgr161_p",
+  "12dgr180_c",
+  "12dgr180_p",
+  "12dgr181_c",
+  "12dgr181_p",
+  "12ppd__R_c",
+  "12ppd__R_e",
+  "12ppd__R_p",
+  "12ppd__S_c",
+  "12ppd__S_e",
+  "12ppd__S_p",
+  "13dpg_c",
+  "13ppd_c",
+  "14dhncoa_c",
+  "14glucan_c",
+  "14glucan_e",
+  "14glucan_p",
+  "15dap_c",
+  "15dap_e",
+  "15dap_p",
+  "1agpe120_p",
+  "1agpe140_p",
+  "1agpe141_p",
+  "1agpe160_p",
+  "1agpe161_p",
+  "1agpe180_p",
+  "1agpe181_p",
+  "1agpg120_p",
+  "1agpg140_p",
+  "1agpg141_p",
+  "1agpg160_p",
+  "1agpg161_p",
+  "1agpg180_p",
+  "1agpg181_p",
+  "1ddecg3p_c",
+  "1ddecg3p_p",
+  "1hdec9eg3p_c",
+  "1hdec9eg3p_p",
+  "1hdecg3p_c",
+  "1hdecg3p_p",
+  "1odec11eg3p_c",
+  "1odec11eg3p_p",
+  "1odecg3p_c",
+  "1odecg3p_p",
+  "1pyr5c_c",
+  "1tdec7eg3p_c",
+  "1tdec7eg3p_p",
+  "1tdecg3p_c",
+  "1tdecg3p_p",
+  "23camp_e",
+  "23camp_p",
+  "23ccmp_e",
+  "23ccmp_p",
+  "23cgmp_e",
+  "23cgmp_p",
+  "23cump_e",
+  "23cump_p",
+  "23dappa_c",
+  "23dappa_e",
+  "23dappa_p",
+  "23ddhb_c",
+  "23dhacoa_c",
+  "23dhb_c",
+  "23dhba_c",
+  "23dhbzs3_c",
+  "23dhbzs_c",
+  "23dhdp_c",
+  "23dhmb_c",
+  "23dhmp_c",
+  "23doguln_c",
+  "23doguln_p",
+  "25aics_c",
+  "25dkglcn_c",
+  "25drapp_c",
+  "26dap_LL_c",
+  "26dap__M_c",
+  "26dap__M_e",
+  "26dap__M_p",
+  "2agpe120_c",
+  "2agpe120_p",
+  "2agpe140_c",
+  "2agpe140_p",
+  "2agpe141_c",
+  "2agpe141_p",
+  "2agpe160_c",
+  "2agpe160_p",
+  "2agpe161_c",
+  "2agpe161_p",
+  "2agpe180_c",
+  "2agpe180_p",
+  "2agpe181_c",
+  "2agpe181_p",
+  "2agpg120_c",
+  "2agpg120_p",
+  "2agpg140_c",
+  "2agpg140_p",
+  "2agpg141_c",
+  "2agpg141_p",
+  "2agpg160_c",
+  "2agpg160_p",
+  "2agpg161_c",
+  "2agpg161_p",
+  "2agpg180_c",
+  "2agpg180_p",
+  "2agpg181_c",
+  "2agpg181_p",
+  "2ahbut_c",
+  "2amsa_c",
+  "2aobut_c",
+  "2cpr5p_c",
+  "2dda7p_c",
+  "2ddara_c",
+  "2ddecg3p_c",
+  "2ddecg3p_p",
+  "2ddg6p_c",
+  "2ddglcn_c",
+  "2ddglcn_e",
+  "2ddglcn_p",
+  "2dglc_c",
+  "2dglc_e",
+  "2dglc_p",
+  "2dh3dgal6p_c",
+  "2dh3dgal_c",
+  "2dhguln_c",
+  "2dhp_c",
+  "2dmmq8_c",
+  "2dmmql8_c",
+  "2doxg6p_c",
+  "2dr1p_c",
+  "2dr5p_c",
+  "2fe1s_c",
+  "2fe2s_c",
+  "2h3oppan_c",
+  "2hdec9eg3p_c",
+  "2hdec9eg3p_p",
+  "2hdecg3p_c",
+  "2hdecg3p_p",
+  "2hptcl_c",
+  "2hptcoa_c",
+  "2ippm_c",
+  "2mahmp_c",
+  "2mcacn_c",
+  "2mcit_c",
+  "2me4p_c",
+  "2mecdp_c",
+  "2obut_c",
+  "2odec11eg3p_c",
+  "2odec11eg3p_p",
+  "2odecg3p_c",
+  "2odecg3p_p",
+  "2ohph_c",
+  "2ombzl_c",
+  "2omhmbl_c",
+  "2ommbl_c",
+  "2omph_c",
+  "2oph_c",
+  "2oxpaccoa_c",
+  "2p4c2me_c",
+  "2pg_c",
+  "2pglyc_c",
+  "2sephchc_c",
+  "2shchc_c",
+  "2tdec7eg3p_c",
+  "2tdec7eg3p_p",
+  "2tdecg3p_c",
+  "2tdecg3p_p",
+  "2tpr3dpcoa_c",
+  "34dhpac_e",
+  "34dhpac_p",
+  "34dhpha_c",
+  "34dphacoa_c",
+  "34hpp_c",
+  "35cgmp_c",
+  "36dahx_c",
+  "3amac_c",
+  "3amp_e",
+  "3amp_p",
+  "3c2hmp_c",
+  "3c3hmp_c",
+  "3c4mop_c",
+  "3cmp_e",
+  "3cmp_p",
+  "3dhguln_c",
+  "3dhgulnp_c",
+  "3dhq_c",
+  "3dhsk_c",
+  "3fe4s_c",
+  "3gmp_e",
+  "3gmp_p",
+  "3haACP_c",
+  "3hadpcoa_c",
+  "3hbcoa_c",
+  "3hbz_c",
+  "3hbzcoa_c",
+  "3hcddec5eACP_c",
+  "3hcinnm_c",
+  "3hcinnm_e",
+  "3hcinnm_p",
+  "3hcmrs7eACP_c",
+  "3hcpalm9eACP_c",
+  "3hcvac11eACP_c",
+  "3hdcoa_c",
+  "3hddcoa_c",
+  "3hddecACP_c",
+  "3hdecACP_c",
+  "3hhcoa_c",
+  "3hhdcoa_c",
+  "3hhexACP_c",
+  "3hmrsACP_c",
+  "3hocoa_c",
+  "3hoctACP_c",
+  "3hoctaACP_c",
+  "3hodcoa_c",
+  "3hpalmACP_c",
+  "3hpp_c",
+  "3hpp_e",
+  "3hpp_p",
+  "3hppnl_c",
+  "3hpppn_c",
+  "3hpppn_e",
+  "3hpppn_p",
+  "3htdcoa_c",
+  "3ig3p_c",
+  "3mob_c",
+  "3mop_c",
+  "3ocddec5eACP_c",
+  "3ocmrs7eACP_c",
+  "3ocpalm9eACP_c",
+  "3ocvac11eACP_c",
+  "3odcoa_c",
+  "3oddcoa_c",
+  "3oddecACP_c",
+  "3odecACP_c",
+  "3ohcoa_c",
+  "3ohdcoa_c",
+  "3ohexACP_c",
+  "3ohodcoa_c",
+  "3omrsACP_c",
+  "3oocoa_c",
+  "3ooctACP_c",
+  "3ooctdACP_c",
+  "3opalmACP_c",
+  "3ophb_c",
+  "3otdcoa_c",
+  "3oxdhscoa_c",
+  "3pg_c",
+  "3php_c",
+  "3psme_c",
+  "3sala_c",
+  "3ump_e",
+  "3ump_p",
+  "4abut_c",
+  "4abut_e",
+  "4abut_p",
+  "4abutn_c",
+  "4abz_c",
+  "4abzglu_c",
+  "4abzglu_e",
+  "4abzglu_p",
+  "4adcho_c",
+  "4ahmmp_c",
+  "4ampm_c",
+  "4c2me_c",
+  "4crsol_c",
+  "4fe4s_c",
+  "4h2opntn_c",
+  "4hbz_c",
+  "4hbz_p",
+  "4hoxpacd_e",
+  "4hoxpacd_p",
+  "4hthr_c",
+  "4mhetz_c",
+  "4mop_c",
+  "4mpetz_c",
+  "4pasp_c",
+  "4per_c",
+  "4ppan_c",
+  "4ppcys_c",
+  "4r5au_c",
+  "56dura_c",
+  "5aizc_c",
+  "5aop_c",
+  "5aprbu_c",
+  "5apru_c",
+  "5caiz_c",
+  "5dglcn_c",
+  "5dglcn_e",
+  "5dglcn_p",
+  "5dh4dglc_c",
+  "5drib_c",
+  "5fthf_c",
+  "5mta_c",
+  "5mthf_c",
+  "5mtr_c",
+  "5mtr_e",
+  "5mtr_p",
+  "5pg35pg_c",
+  "5phdt_c",
+  "5phua_c",
+  "5prdmbz_c",
+  "6hmhpt_c",
+  "6hmhptpp_c",
+  "6pgc_c",
+  "6pgg_c",
+  "6pgl_c",
+  "8aonn_c",
+  "ACP_c",
+  "LalaDgluMdapDala_c",
+  "LalaDgluMdapDala_e",
+  "LalaDgluMdapDala_p",
+  "LalaDgluMdap_c",
+  "LalaDgluMdap_e",
+  "LalaDgluMdap_p",
+  "LalaDglu_c",
+  "LalaDglu_e",
+  "LalaDglu_p",
+  "LalaLglu_c",
+  "LalaLglu_e",
+  "LalaLglu_p",
+  "N1aspmd_c",
+  "Nmtrp_c",
+  "S2hglut_c",
+  "Sfglutth_c",
+  "aacald_c",
+  "aacoa_c",
+  "aact_c",
+  "acACP_c",
+  "ac_c",
+  "ac_e",
+  "ac_p",
+  "acac_c",
+  "acac_e",
+  "acac_p",
+  "acald_c",
+  "acald_e",
+  "acald_p",
+  "acampnt_c",
+  "acanth_c",
+  "accoa_c",
+  "acetol_c",
+  "acg5p_c",
+  "acg5sa_c",
+  "acgal1p_e",
+  "acgal1p_p",
+  "acgal_e",
+  "acgal_p",
+  "acgam1p_c",
+  "acgam1p_e",
+  "acgam1p_p",
+  "acgam6p_c",
+  "acgam_c",
+  "acgam_e",
+  "acgam_p",
+  "acglc__D_c",
+  "acglu_c",
+  "acmalt_c",
+  "acmana_c",
+  "acmana_e",
+  "acmana_p",
+  "acmanap_c",
+  "acmet_c",
+  "acmum6p_c",
+  "acmum_e",
+  "acmum_p",
+  "acnam_c",
+  "acnam_e",
+  "acnam_p",
+  "acolipa_e",
+  "acolipa_p",
+  "acon_C_c",
+  "acon_T_c",
+  "aconm_c",
+  "acorn_c",
+  "acser_c",
+  "acser_e",
+  "acser_p",
+  "actACP_c",
+  "actp_c",
+  "ade_c",
+  "ade_e",
+  "ade_p",
+  "adn_c",
+  "adn_e",
+  "adn_p",
+  "adocbi_c",
+  "adocbip_c",
+  "adocbl_c",
+  "adocbl_e",
+  "adocbl_p",
+  "adp_c",
+  "adpglc_c",
+  "adphep_DD_c",
+  "adphep_LD_c",
+  "adprib_c",
+  "ag_c",
+  "ag_e",
+  "agdpcbi_c",
+  "agm_c",
+  "agm_e",
+  "agm_p",
+  "ahcys_c",
+  "ahdt_c",
+  "aicar_c",
+  "air_c",
+  "akg_c",
+  "akg_e",
+  "akg_p",
+  "ala_B_c",
+  "ala_B_e",
+  "ala_B_p",
+  "ala__D_c",
+  "ala__D_e",
+  "ala__D_p",
+  "ala__L_c",
+  "ala__L_e",
+  "ala__L_p",
+  "alaala_c",
+  "alaala_e",
+  "alaala_p",
+  "alac__S_c",
+  "all6p_c",
+  "all__D_c",
+  "all__D_e",
+  "all__D_p",
+  "alltn_c",
+  "alltn_e",
+  "alltn_p",
+  "alltt_c",
+  "allul6p_c",
+  "alpp_p",
+  "altrn_c",
+  "amet_c",
+  "ametam_c",
+  "amob_c",
+  "amp_c",
+  "amp_e",
+  "amp_p",
+  "ampnt_c",
+  "anhgm3p_c",
+  "anhgm3p_p",
+  "anhgm4p_c",
+  "anhgm4p_p",
+  "anhgm_c",
+  "anhgm_e",
+  "anhgm_p",
+  "anhm3p_c",
+  "anhm4p_c",
+  "anhm_c",
+  "anth_c",
+  "ap4a_c",
+  "ap5a_c",
+  "apg120_c",
+  "apg140_c",
+  "apg141_c",
+  "apg160_c",
+  "apg161_c",
+  "apg180_c",
+  "apg181_c",
+  "apoACP_c",
+  "appl_c",
+  "aps_c",
+  "ara5p_c",
+  "arab__D_c",
+  "arab__L_c",
+  "arab__L_e",
+  "arab__L_p",
+  "aragund_c",
+  "arbt6p_c",
+  "arbt_e",
+  "arbt_p",
+  "arbtn_c",
+  "arbtn_e",
+  "arbtn_fe3_c",
+  "arbtn_fe3_e",
+  "arbtn_fe3_p",
+  "arbtn_p",
+  "arg__L_c",
+  "arg__L_e",
+  "arg__L_p",
+  "argsuc_c",
+  "ascb6p_c",
+  "ascb__L_e",
+  "ascb__L_p",
+  "asn__L_c",
+  "asn__L_e",
+  "asn__L_p",
+  "aso3_c",
+  "aso3_e",
+  "aso3_p",
+  "aso4_c",
+  "asp__L_c",
+  "asp__L_e",
+  "asp__L_p",
+  "aspsa_c",
+  "athr__L_c",
+  "athtp_c",
+  "atp_c",
+  "b2coa_c",
+  "bbtcoa_c",
+  "betald_c",
+  "bglycogen_c",
+  "bmoco1gdp_c",
+  "bmoco_c",
+  "bmocogdp_c",
+  "btal_c",
+  "btcoa_c",
+  "btn_c",
+  "btn_e",
+  "btn_p",
+  "btnso_c",
+  "but2eACP_c",
+  "butACP_c",
+  "but_c",
+  "but_e",
+  "but_p",
+  "butso3_c",
+  "butso3_e",
+  "butso3_p",
+  "bwco1gdp_c",
+  "bwco_c",
+  "bwcogdp_c",
+  "ca2_c",
+  "ca2_e",
+  "ca2_p",
+  "camp_c",
+  "cbasp_c",
+  "cbi_c",
+  "cbi_e",
+  "cbi_p",
+  "cbl1_c",
+  "cbl1_e",
+  "cbl1_p",
+  "cbm_c",
+  "cbp_c",
+  "cd2_c",
+  "cd2_e",
+  "cd2_p",
+  "cddec5eACP_c",
+  "cdec3eACP_c",
+  "cdg_c",
+  "cdigmp_c",
+  "cdp_c",
+  "cdpdddecg_c",
+  "cdpdhdec9eg_c",
+  "cdpdhdecg_c",
+  "cdpdodec11eg_c",
+  "cdpdodecg_c",
+  "cdpdtdec7eg_c",
+  "cdpdtdecg_c",
+  "cechddd_c",
+  "cellb_e",
+  "cellb_p",
+  "cenchddd_c",
+  "cgly_c",
+  "cgly_e",
+  "cgly_p",
+  "ch4_c",
+  "ch4_e",
+  "ch4_p",
+  "chol_c",
+  "chol_e",
+  "chol_p",
+  "cholate_c",
+  "cholate_p",
+  "chor_c",
+  "chtbs6p_c",
+  "chtbs_e",
+  "chtbs_p",
+  "cinnm_c",
+  "cit_c",
+  "cit_e",
+  "cit_p",
+  "citr__L_c",
+  "ckdo_c",
+  "cl_c",
+  "cl_e",
+  "cl_p",
+  "clpn120_p",
+  "clpn140_p",
+  "clpn141_p",
+  "clpn160_p",
+  "clpn161_p",
+  "clpn180_p",
+  "clpn181_p",
+  "cm_e",
+  "cm_p",
+  "cmp_c",
+  "cmp_e",
+  "cmp_p",
+  "co2_c",
+  "co2_e",
+  "co2_p",
+  "coa_c",
+  "cobalt2_c",
+  "cobalt2_e",
+  "cobalt2_p",
+  "colipa_c",
+  "colipa_e",
+  "colipa_p",
+  "colipap_e",
+  "colipap_p",
+  "cpe160_c",
+  "cpe180_c",
+  "cpg160_c",
+  "cpg180_c",
+  "cpgn_c",
+  "cpgn_e",
+  "cpgn_p",
+  "cpgn_un_c",
+  "cpgn_un_e",
+  "cpgn_un_p",
+  "cph4_c",
+  "cpmp_c",
+  "cpppg3_c",
+  "crnDcoa_c",
+  "crn__D_c",
+  "crn__D_e",
+  "crn__D_p",
+  "crn_c",
+  "crn_e",
+  "crn_p",
+  "crncoa_c",
+  "cs1_e",
+  "cs1_p",
+  "csn_c",
+  "csn_e",
+  "csn_p",
+  "ctbt_c",
+  "ctbt_p",
+  "ctbtcoa_c",
+  "ctp_c",
+  "cu2_c",
+  "cu2_e",
+  "cu2_p",
+  "cu_c",
+  "cu_e",
+  "cu_p",
+  "cur_c",
+  "cxsam_c",
+  "cyan_c",
+  "cyan_e",
+  "cyan_p",
+  "cynt_c",
+  "cynt_e",
+  "cynt_p",
+  "cys__D_c",
+  "cys__D_e",
+  "cys__D_p",
+  "cys__L_c",
+  "cys__L_e",
+  "cys__L_p",
+  "cysi__L_c",
+  "cysi__L_e",
+  "cysi__L_p",
+  "cyst__L_c",
+  "cytd_c",
+  "cytd_e",
+  "cytd_p",
+  "dad_2_c",
+  "dad_2_e",
+  "dad_2_p",
+  "dad_5_c",
+  "dadp_c",
+  "damp_c",
+  "damp_e",
+  "damp_p",
+  "dann_c",
+  "datp_c",
+  "db4p_c",
+  "dc2coa_c",
+  "dcaACP_c",
+  "dca_c",
+  "dca_e",
+  "dca_p",
+  "dcacoa_c",
+  "dcamp_c",
+  "dcdp_c",
+  "dcmp_c",
+  "dcmp_e",
+  "dcmp_p",
+  "dctp_c",
+  "dcyt_c",
+  "dcyt_e",
+  "dcyt_p",
+  "dd2coa_c",
+  "ddcaACP_c",
+  "ddca_c",
+  "ddca_e",
+  "ddca_p",
+  "ddcacoa_c",
+  "ddcap_c",
+  "dgdp_c",
+  "dgmp_c",
+  "dgmp_e",
+  "dgmp_p",
+  "dgslnt_c",
+  "dgsn_c",
+  "dgsn_e",
+  "dgsn_p",
+  "dgtp_c",
+  "dha_c",
+  "dha_e",
+  "dha_p",
+  "dhap_c",
+  "dhcholn_c",
+  "dhcinnm_c",
+  "dhcur_c",
+  "dhf_c",
+  "dhgly_c",
+  "dhmpt_c",
+  "dhmptp_c",
+  "dhna_c",
+  "dhnpt_c",
+  "dhor__S_c",
+  "dhpmp_c",
+  "dhpppn_c",
+  "dhps_c",
+  "dhps_e",
+  "dhps_p",
+  "dhpt_c",
+  "dhptd_c",
+  "dhptdd_c",
+  "dhptdn_c",
+  "dhptdp_c",
+  "didp_c",
+  "dimp_c",
+  "dimp_e",
+  "dimp_p",
+  "din_c",
+  "din_e",
+  "din_p",
+  "ditp_c",
+  "dkdglcn_c",
+  "dmbzid_c",
+  "dmlz_c",
+  "dmpp_c",
+  "dms_c",
+  "dms_e",
+  "dms_p",
+  "dmso_c",
+  "dmso_e",
+  "dmso_p",
+  "dnad_c",
+  "dopa_e",
+  "dopa_p",
+  "doxrbcn_e",
+  "doxrbcn_p",
+  "dpcoa_c",
+  "dsbaox_p",
+  "dsbard_p",
+  "dsbcox_p",
+  "dsbcrd_p",
+  "dsbdox_c",
+  "dsbdrd_c",
+  "dsbgox_p",
+  "dsbgrd_p",
+  "dscl_c",
+  "dt5hsu_c",
+  "dtbt_c",
+  "dtdp4aaddg_c",
+  "dtdp4addg_c",
+  "dtdp4d6dg_c",
+  "dtdp4d6dm_c",
+  "dtdp_c",
+  "dtdpglu_c",
+  "dtdprmn_c",
+  "dtgcl_c",
+  "dtmp_c",
+  "dtmp_e",
+  "dtmp_p",
+  "dttp_c",
+  "dudp_c",
+  "dump_c",
+  "dump_e",
+  "dump_p",
+  "duri_c",
+  "duri_e",
+  "duri_p",
+  "dutp_c",
+  "dxyl5p_c",
+  "dxyl_c",
+  "dxylnt_c",
+  "dxylnt_e",
+  "dxylnt_p",
+  "e4p_c",
+  "eca2und_p",
+  "eca3und_p",
+  "eca4colipa_e",
+  "eca4colipa_p",
+  "eca4und_p",
+  "egmeACP_c",
+  "eig3p_c",
+  "enlipa_e",
+  "enlipa_p",
+  "enter_c",
+  "enter_e",
+  "enter_p",
+  "epmeACP_c",
+  "erthrs_c",
+  "etha_c",
+  "etha_e",
+  "etha_p",
+  "ethso3_c",
+  "ethso3_e",
+  "ethso3_p",
+  "etoh_c",
+  "etoh_e",
+  "etoh_p",
+  "f1p_c",
+  "f6p_c",
+  "f6p_e",
+  "f6p_p",
+  "f_c",
+  "f_e",
+  "f_p",
+  "fad_c",
+  "fad_e",
+  "fad_p",
+  "fadh2_c",
+  "fald_c",
+  "fald_e",
+  "fald_p",
+  "fc1p_c",
+  "fcl__L_c",
+  "fdp_c",
+  "fe2_c",
+  "fe2_e",
+  "fe2_p",
+  "fe3_c",
+  "fe3_e",
+  "fe3_p",
+  "fe3dcit_c",
+  "fe3dcit_e",
+  "fe3dcit_p",
+  "fe3dhbzs3_c",
+  "fe3dhbzs3_p",
+  "fe3dhbzs_e",
+  "fe3dhbzs_p",
+  "fe3hox_c",
+  "fe3hox_e",
+  "fe3hox_p",
+  "fe3hox_un_c",
+  "fe3hox_un_e",
+  "fe3hox_un_p",
+  "fecrm_c",
+  "fecrm_e",
+  "fecrm_p",
+  "fecrm_un_c",
+  "fecrm_un_e",
+  "fecrm_un_p",
+  "feenter_c",
+  "feenter_e",
+  "feenter_p",
+  "feoxam_c",
+  "feoxam_e",
+  "feoxam_p",
+  "feoxam_un_c",
+  "feoxam_un_e",
+  "feoxam_un_p",
+  "fgam_c",
+  "flxr_c",
+  "flxso_c",
+  "fmn_c",
+  "fmn_e",
+  "fmn_p",
+  "fmnh2_c",
+  "for_c",
+  "for_e",
+  "for_p",
+  "forcoa_c",
+  "fpram_c",
+  "fprica_c",
+  "frdp_c",
+  "fru_c",
+  "fru_e",
+  "fru_p",
+  "frulys_c",
+  "frulys_e",
+  "frulys_p",
+  "frulysp_c",
+  "fruur_c",
+  "fruur_e",
+  "fruur_p",
+  "fuc__L_c",
+  "fuc__L_e",
+  "fuc__L_p",
+  "fum_c",
+  "fum_e",
+  "fum_p",
+  "fusa_e",
+  "fusa_p",
+  "g1p_c",
+  "g1p_e",
+  "g1p_p",
+  "g3p_c",
+  "g3pc_c",
+  "g3pc_e",
+  "g3pc_p",
+  "g3pe_c",
+  "g3pe_e",
+  "g3pe_p",
+  "g3pg_c",
+  "g3pg_e",
+  "g3pg_p",
+  "g3pi_c",
+  "g3pi_e",
+  "g3pi_p",
+  "g3ps_c",
+  "g3ps_e",
+  "g3ps_p",
+  "g6p_c",
+  "g6p_e",
+  "g6p_p",
+  "gagicolipa_c",
+  "gal1p_c",
+  "gal1p_e",
+  "gal1p_p",
+  "gal_bD_e",
+  "gal_bD_p",
+  "gal_c",
+  "gal_e",
+  "gal_p",
+  "galct__D_c",
+  "galct__D_e",
+  "galct__D_p",
+  "galctn__D_c",
+  "galctn__D_e",
+  "galctn__D_p",
+  "galctn__L_c",
+  "galctn__L_e",
+  "galctn__L_p",
+  "galt1p_c",
+  "galt_e",
+  "galt_p",
+  "galur_c",
+  "galur_e",
+  "galur_p",
+  "gam1p_c",
+  "gam6p_c",
+  "gam6p_e",
+  "gam6p_p",
+  "gam_c",
+  "gam_e",
+  "gam_p",
+  "gar_c",
+  "garagund_c",
+  "gbbtn_c",
+  "gbbtn_e",
+  "gbbtn_p",
+  "gcald_c",
+  "gdp_c",
+  "gdp_e",
+  "gdp_p",
+  "gdpddman_c",
+  "gdpfuc_c",
+  "gdpmann_c",
+  "gdpofuc_c",
+  "gdptp_c",
+  "gfgaragund_c",
+  "gg4abut_c",
+  "ggagicolipa_c",
+  "ggbutal_c",
+  "gggagicolipa_c",
+  "ggptrc_c",
+  "ghb_c",
+  "gicolipa_c",
+  "glc__D_c",
+  "glc__D_e",
+  "glc__D_p",
+  "glcn_c",
+  "glcn_e",
+  "glcn_p",
+  "glcr_c",
+  "glcr_e",
+  "glcr_p",
+  "glcur1p_e",
+  "glcur1p_p",
+  "glcur_c",
+  "glcur_e",
+  "glcur_p",
+  "gln__L_c",
+  "gln__L_e",
+  "gln__L_p",
+  "glu1sa_c",
+  "glu5p_c",
+  "glu5sa_c",
+  "glu__D_c",
+  "glu__L_c",
+  "glu__L_e",
+  "glu__L_p",
+  "glucys_c",
+  "glutrna_c",
+  "glx_c",
+  "gly_c",
+  "gly_e",
+  "gly_p",
+  "glyald_c",
+  "glyald_e",
+  "glyald_p",
+  "glyb_c",
+  "glyb_e",
+  "glyb_p",
+  "glyc2p_c",
+  "glyc2p_e",
+  "glyc2p_p",
+  "glyc3p_c",
+  "glyc3p_e",
+  "glyc3p_p",
+  "glyc__R_c",
+  "glyc__R_e",
+  "glyc__R_p",
+  "glyc_c",
+  "glyc_e",
+  "glyc_p",
+  "glyclt_c",
+  "glyclt_e",
+  "glyclt_p",
+  "glycogen_c",
+  "gmeACP_c",
+  "gmhep17bp_c",
+  "gmhep1p_c",
+  "gmhep7p_c",
+  "gmp_c",
+  "gmp_e",
+  "gmp_p",
+  "gmplys_c",
+  "gp4g_c",
+  "grdp_c",
+  "grxox_c",
+  "grxrd_c",
+  "gslnt_c",
+  "gsn_c",
+  "gsn_e",
+  "gsn_p",
+  "gthox_c",
+  "gthox_e",
+  "gthox_p",
+  "gthrd_c",
+  "gthrd_e",
+  "gthrd_p",
+  "gtp_c",
+  "gtp_e",
+  "gtp_p",
+  "gtspmd_c",
+  "gua_c",
+  "gua_e",
+  "gua_p",
+  "h2_c",
+  "h2_e",
+  "h2_p",
+  "h2mb4p_c",
+  "h2o2_c",
+  "h2o2_e",
+  "h2o2_p",
+  "h2o_c",
+  "h2o_e",
+  "h2o_p",
+  "h2s_c",
+  "h2s_e",
+  "h2s_p",
+  "h_c",
+  "h_e",
+  "h_p",
+  "hacolipa_e",
+  "halipa_e",
+  "hco3_c",
+  "hcys__L_c",
+  "hdca_c",
+  "hdca_e",
+  "hdca_p",
+  "hdcap_c",
+  "hdcea_c",
+  "hdcea_e",
+  "hdcea_p",
+  "hdceap_c",
+  "hdcoa_c",
+  "hdd2coa_c",
+  "hdeACP_c",
+  "hemeO_c",
+  "hexACP_c",
+  "hg2_c",
+  "hg2_e",
+  "hg2_p",
+  "hgmeACP_c",
+  "hhlipa_c",
+  "his__L_c",
+  "his__L_e",
+  "his__L_p",
+  "hisp_c",
+  "histd_c",
+  "hkndd_c",
+  "hkntd_c",
+  "hlipa_c",
+  "hmbil_c",
+  "hmgth_c",
+  "hom__L_c",
+  "hom__L_e",
+  "hom__L_p",
+  "hphhlipa_c",
+  "hpmeACP_c",
+  "hpyr_c",
+  "hqn_c",
+  "hx2coa_c",
+  "hxa_c",
+  "hxa_e",
+  "hxa_p",
+  "hxan_c",
+  "hxan_e",
+  "hxan_p",
+  "hxcoa_c",
+  "iasp_c",
+  "ichor_c",
+  "icit_c",
+  "icolipa_c",
+  "idon__L_c",
+  "idon__L_e",
+  "idon__L_p",
+  "idp_c",
+  "ile__L_c",
+  "ile__L_e",
+  "ile__L_p",
+  "imacp_c",
+  "imp_c",
+  "imp_e",
+  "imp_p",
+  "indole_c",
+  "indole_e",
+  "indole_p",
+  "inost_c",
+  "inost_e",
+  "inost_p",
+  "ins_c",
+  "ins_e",
+  "ins_p",
+  "ipdp_c",
+  "iprimv_c",
+  "iscs_c",
+  "iscssh_c",
+  "iscu_2fe2s2_c",
+  "iscu_2fe2s_c",
+  "iscu_4fe4s_c",
+  "iscu_c",
+  "isetac_c",
+  "isetac_e",
+  "isetac_p",
+  "itp_c",
+  "k_c",
+  "k_e",
+  "k_p",
+  "kdo2lipid4L_c",
+  "kdo2lipid4_c",
+  "kdo2lipid4_e",
+  "kdo2lipid4_p",
+  "kdo2lipid4p_c",
+  "kdo8p_c",
+  "kdo_c",
+  "kdolipid4_c",
+  "kphphhlipa_c",
+  "lac__D_c",
+  "lac__D_e",
+  "lac__D_p",
+  "lac__L_c",
+  "lac__L_e",
+  "lac__L_p",
+  "lald__D_c",
+  "lald__L_c",
+  "lcts_c",
+  "lcts_e",
+  "lcts_p",
+  "leu__L_c",
+  "leu__L_e",
+  "leu__L_p",
+  "lgt__S_c",
+  "lipa_c",
+  "lipa_cold_c",
+  "lipa_cold_e",
+  "lipa_cold_p",
+  "lipa_e",
+  "lipa_p",
+  "lipidA_c",
+  "lipidAds_c",
+  "lipidX_c",
+  "lipoamp_c",
+  "lipoate_c",
+  "lipoate_e",
+  "lipoate_p",
+  "lipopb_c",
+  "lkdr_c",
+  "lpp_p",
+  "lys__L_c",
+  "lys__L_e",
+  "lys__L_p",
+  "lyx__L_c",
+  "lyx__L_e",
+  "lyx__L_p",
+  "malACP_c",
+  "mal__D_c",
+  "mal__D_e",
+  "mal__D_p",
+  "mal__L_c",
+  "mal__L_e",
+  "mal__L_p",
+  "malcoa_c",
+  "malcoame_c",
+  "malt6p_c",
+  "malt_c",
+  "malt_e",
+  "malt_p",
+  "malthp_c",
+  "malthx_c",
+  "malthx_e",
+  "malthx_p",
+  "maltpt_c",
+  "maltpt_e",
+  "maltpt_p",
+  "malttr_c",
+  "malttr_e",
+  "malttr_p",
+  "maltttr_c",
+  "maltttr_e",
+  "maltttr_p",
+  "man1p_c",
+  "man6p_c",
+  "man6p_e",
+  "man6p_p",
+  "man6pglyc_c",
+  "man_c",
+  "man_e",
+  "man_p",
+  "mana_c",
+  "manglyc_e",
+  "manglyc_p",
+  "mchtbs6p_c",
+  "mdhdhf_c",
+  "melib_c",
+  "melib_e",
+  "melib_p",
+  "meoh_c",
+  "meoh_e",
+  "meoh_p",
+  "mepn_c",
+  "mepn_e",
+  "mepn_p",
+  "mercpeth_c",
+  "mercppyr_c",
+  "met__D_c",
+  "met__D_e",
+  "met__D_p",
+  "met__L_c",
+  "met__L_e",
+  "met__L_p",
+  "metglcur_c",
+  "metglcur_e",
+  "metglcur_p",
+  "methf_c",
+  "metsox_R__L_c",
+  "metsox_R__L_e",
+  "metsox_R__L_p",
+  "metsox_S__L_c",
+  "metsox_S__L_e",
+  "metsox_S__L_p",
+  "mg2_c",
+  "mg2_e",
+  "mg2_p",
+  "mi1p__D_c",
+  "micit_c",
+  "mincyc_e",
+  "mincyc_p",
+  "minohp_e",
+  "minohp_p",
+  "mlthf_c",
+  "mmcoa__S_c",
+  "mmet_c",
+  "mmet_e",
+  "mmet_p",
+  "mn2_c",
+  "mn2_e",
+  "mn2_p",
+  "mnl1p_c",
+  "mnl_e",
+  "mnl_p",
+  "moadamp_c",
+  "moadcoo_c",
+  "moadcosh_c",
+  "mobd_c",
+  "mobd_e",
+  "mobd_p",
+  "moco_c",
+  "mococdp_c",
+  "mocogdp_c",
+  "mpt_c",
+  "mptamp_c",
+  "mql8_c",
+  "mqn8_c",
+  "msa_c",
+  "mso3_c",
+  "mso3_e",
+  "mso3_p",
+  "mteo2_c",
+  "mthgxl_c",
+  "mththf_c",
+  "mththf_e",
+  "mththf_p",
+  "murein3p3p_p",
+  "murein3px3p_p",
+  "murein3px4p_p",
+  "murein4p3p_p",
+  "murein4p4p_p",
+  "murein4px4p4p_p",
+  "murein4px4p_p",
+  "murein4px4px4p_p",
+  "murein5p3p_p",
+  "murein5p4p_p",
+  "murein5p5p5p_p",
+  "murein5p5p_p",
+  "murein5px3p_p",
+  "murein5px4p_p",
+  "murein5px4px4p_p",
+  "myrsACP_c",
+  "n2o_c",
+  "n2o_e",
+  "n2o_p",
+  "n8aspmd_c",
+  "na15dap_c",
+  "na1_c",
+  "na1_e",
+  "na1_p",
+  "nac_c",
+  "nac_e",
+  "nac_p",
+  "nad_c",
+  "nadh_c",
+  "nadhx__R_c",
+  "nadhx__S_c",
+  "nadp_c",
+  "nadph_c",
+  "nadphx__R_c",
+  "nadphx__S_c",
+  "nalme_c",
+  "ncam_c",
+  "nh4_c",
+  "nh4_e",
+  "nh4_p",
+  "ni2_c",
+  "ni2_e",
+  "ni2_p",
+  "nicrnt_c",
+  "nmn_c",
+  "nmn_e",
+  "nmn_p",
+  "no2_c",
+  "no2_e",
+  "no2_p",
+  "no3_c",
+  "no3_e",
+  "no3_p",
+  "no_c",
+  "no_e",
+  "no_p",
+  "novbcn_e",
+  "novbcn_p",
+  "o16a2und_p",
+  "o16a3und_p",
+  "o16a4colipa_e",
+  "o16a4colipa_p",
+  "o16a4und_p",
+  "o16aund_c",
+  "o16aund_p",
+  "o2_c",
+  "o2_e",
+  "o2_p",
+  "o2s_c",
+  "o2s_e",
+  "o2s_p",
+  "oaa_c",
+  "oc2coa_c",
+  "ocACP_c",
+  "occoa_c",
+  "ocdcaACP_c",
+  "ocdca_c",
+  "ocdca_e",
+  "ocdca_p",
+  "ocdcap_c",
+  "ocdcea_c",
+  "ocdcea_e",
+  "ocdcea_p",
+  "ocdceap_c",
+  "octa_c",
+  "octa_e",
+  "octa_p",
+  "octapb_c",
+  "octdp_c",
+  "octeACP_c",
+  "od2coa_c",
+  "odecoa_c",
+  "ogmeACP_c",
+  "ohpb_c",
+  "op4en_c",
+  "opmeACP_c",
+  "orn_c",
+  "orn_e",
+  "orn_p",
+  "orot5p_c",
+  "orot_c",
+  "orot_e",
+  "orot_p",
+  "oxa_c",
+  "oxadpcoa_c",
+  "oxalcoa_c",
+  "oxam_c",
+  "oxur_c",
+  "pa120_c",
+  "pa120_p",
+  "pa140_c",
+  "pa140_p",
+  "pa141_c",
+  "pa141_p",
+  "pa160_c",
+  "pa160_p",
+  "pa161_c",
+  "pa161_p",
+  "pa180_c",
+  "pa180_p",
+  "pa181_c",
+  "pa181_p",
+  "pac_c",
+  "pacald_c",
+  "pacald_e",
+  "pacald_p",
+  "palmACP_c",
+  "pan4p_c",
+  "pant__R_c",
+  "pap_c",
+  "paps_c",
+  "pdx5p_c",
+  "pe120_c",
+  "pe120_p",
+  "pe140_c",
+  "pe140_p",
+  "pe141_c",
+  "pe141_p",
+  "pe160_c",
+  "pe160_p",
+  "pe161_c",
+  "pe161_p",
+  "pe180_c",
+  "pe180_p",
+  "pe181_c",
+  "pe181_p",
+  "peamn_e",
+  "peamn_p",
+  "pep_c",
+  "pg120_c",
+  "pg120_p",
+  "pg140_c",
+  "pg140_p",
+  "pg141_c",
+  "pg141_p",
+  "pg160_c",
+  "pg160_p",
+  "pg161_c",
+  "pg161_p",
+  "pg180_c",
+  "pg180_p",
+  "pg181_c",
+  "pg181_p",
+  "pgp120_c",
+  "pgp120_p",
+  "pgp140_c",
+  "pgp140_p",
+  "pgp141_c",
+  "pgp141_p",
+  "pgp160_c",
+  "pgp160_p",
+  "pgp161_c",
+  "pgp161_p",
+  "pgp180_c",
+  "pgp180_p",
+  "pgp181_c",
+  "pgp181_p",
+  "phaccoa_c",
+  "phe__L_c",
+  "phe__L_e",
+  "phe__L_p",
+  "pheme_c",
+  "pheme_e",
+  "pheme_p",
+  "phhlipa_c",
+  "phom_c",
+  "phphhlipa_c",
+  "phpyr_c",
+  "phthr_c",
+  "pi_c",
+  "pi_e",
+  "pi_p",
+  "pimACP_c",
+  "pmeACP_c",
+  "pmtcoa_c",
+  "pnto__R_c",
+  "pnto__R_e",
+  "pnto__R_p",
+  "poaac_c",
+  "ppa_c",
+  "ppa_e",
+  "ppa_p",
+  "ppal_c",
+  "ppal_e",
+  "ppal_p",
+  "ppap_c",
+  "ppbng_c",
+  "ppcoa_c",
+  "ppgpp_c",
+  "pphn_c",
+  "ppi_c",
+  "ppp9_c",
+  "pppg9_c",
+  "pppi_c",
+  "pppn_c",
+  "pppn_e",
+  "pppn_p",
+  "ppt_e",
+  "ppt_p",
+  "pram_c",
+  "pran_c",
+  "prbamp_c",
+  "prbatp_c",
+  "prcp_c",
+  "preq0_c",
+  "preq1_c",
+  "prfp_c",
+  "prlp_c",
+  "pro__L_c",
+  "pro__L_e",
+  "pro__L_p",
+  "progly_c",
+  "progly_e",
+  "progly_p",
+  "prpmn_c",
+  "prpncoa_c",
+  "prpp_c",
+  "ps120_c",
+  "ps140_c",
+  "ps141_c",
+  "ps160_c",
+  "ps161_c",
+  "ps180_c",
+  "ps181_c",
+  "psclys_c",
+  "psclys_e",
+  "psclys_p",
+  "psd5p_c",
+  "pser__L_c",
+  "pser__L_e",
+  "pser__L_p",
+  "psuri_c",
+  "psuri_e",
+  "psuri_p",
+  "ptrc_c",
+  "ptrc_e",
+  "ptrc_p",
+  "puacgam_c",
+  "puacgam_p",
+  "pyam5p_c",
+  "pydam_c",
+  "pydam_e",
+  "pydam_p",
+  "pydx5p_c",
+  "pydx_c",
+  "pydx_e",
+  "pydx_p",
+  "pydxn_c",
+  "pydxn_e",
+  "pydxn_p",
+  "pyr_c",
+  "pyr_e",
+  "pyr_p",
+  "q8_c",
+  "q8h2_c",
+  "quin_c",
+  "quin_e",
+  "quin_p",
+  "quln_c",
+  "r15bp_c",
+  "r1p_c",
+  "r2hglut_c",
+  "r5p_c",
+  "r5p_e",
+  "r5p_p",
+  "ragund_c",
+  "rbflvrd_c",
+  "rbl__D_c",
+  "rbl__L_c",
+  "rdmbzi_c",
+  "rephaccoa_c",
+  "rfamp_e",
+  "rfamp_p",
+  "rhcys_c",
+  "rhmn_c",
+  "rib__D_c",
+  "rib__D_e",
+  "rib__D_p",
+  "ribflv_c",
+  "ribflv_p",
+  "rml1p_c",
+  "rml_c",
+  "rmn_c",
+  "rmn_e",
+  "rmn_p",
+  "rpntp_c",
+  "ru5p__D_c",
+  "ru5p__L_c",
+  "s17bp_c",
+  "s7p_c",
+  "sarcs_c",
+  "sbt6p_c",
+  "sbt__D_e",
+  "sbt__D_p",
+  "sbzcoa_c",
+  "scl_c",
+  "sel_c",
+  "sel_e",
+  "sel_p",
+  "seln_c",
+  "selnp_c",
+  "ser__D_c",
+  "ser__D_e",
+  "ser__D_p",
+  "ser__L_c",
+  "ser__L_e",
+  "ser__L_p",
+  "seramp_c",
+  "sf_c",
+  "sfp_c",
+  "sheme_c",
+  "skm5p_c",
+  "skm_c",
+  "skm_e",
+  "skm_p",
+  "sl26da_c",
+  "sl2a6o_c",
+  "sla_c",
+  "slnt_c",
+  "slnt_e",
+  "slnt_p",
+  "so2_c",
+  "so2_e",
+  "so2_p",
+  "so3_c",
+  "so3_e",
+  "so3_p",
+  "so4_c",
+  "so4_e",
+  "so4_p",
+  "spmd_c",
+  "spmd_e",
+  "spmd_p",
+  "sq_c",
+  "sq_e",
+  "sq_p",
+  "sqg_c",
+  "stcoa_c",
+  "suc6p_c",
+  "sucarg_c",
+  "sucbz_c",
+  "succ_c",
+  "succ_e",
+  "succ_p",
+  "succoa_c",
+  "sucglu_c",
+  "sucgsa_c",
+  "suchms_c",
+  "sucorn_c",
+  "sucr_e",
+  "sucr_p",
+  "sucsal_c",
+  "sufbcd_2fe2s2_c",
+  "sufbcd_2fe2s_c",
+  "sufbcd_4fe4s_c",
+  "sufbcd_c",
+  "sufse_c",
+  "sufsesh_c",
+  "sulfac_c",
+  "sulfac_e",
+  "sulfac_p",
+  "t3c11vaceACP_c",
+  "t3c5ddeceACP_c",
+  "t3c7mrseACP_c",
+  "t3c9palmeACP_c",
+  "tag6p__D_c",
+  "tagdp__D_c",
+  "tagur_c",
+  "tartr__D_c",
+  "tartr__D_e",
+  "tartr__D_p",
+  "tartr__L_c",
+  "tartr__L_e",
+  "tartr__L_p",
+  "taur_c",
+  "taur_e",
+  "taur_p",
+  "tcynt_c",
+  "tcynt_e",
+  "tcynt_p",
+  "td2coa_c",
+  "tdcoa_c",
+  "tddec2eACP_c",
+  "tdeACP_c",
+  "tdec2eACP_c",
+  "tdecoa_c",
+  "teo2_c",
+  "thcur_c",
+  "thdp_c",
+  "thex2eACP_c",
+  "thf_c",
+  "thm_c",
+  "thm_e",
+  "thm_p",
+  "thmmp_c",
+  "thmnp_c",
+  "thmpp_c",
+  "thptdn_c",
+  "thr__L_c",
+  "thr__L_e",
+  "thr__L_p",
+  "thrp_e",
+  "thrp_p",
+  "thym_c",
+  "thym_e",
+  "thym_p",
+  "thymd_c",
+  "thymd_e",
+  "thymd_p",
+  "tma_c",
+  "tma_e",
+  "tma_p",
+  "tmao_c",
+  "tmao_e",
+  "tmao_p",
+  "tmrs2eACP_c",
+  "toct2eACP_c",
+  "toctd2eACP_c",
+  "tpalm2eACP_c",
+  "trdox_c",
+  "trdrd_c",
+  "tre6p_c",
+  "tre_c",
+  "tre_e",
+  "tre_p",
+  "trnaglu_c",
+  "trp__L_c",
+  "trp__L_e",
+  "trp__L_p",
+  "tsul_c",
+  "tsul_e",
+  "tsul_p",
+  "ttdca_c",
+  "ttdca_e",
+  "ttdca_p",
+  "ttdcap_c",
+  "ttdcea_c",
+  "ttdcea_e",
+  "ttdcea_p",
+  "ttdceap_c",
+  "ttrcyc_e",
+  "ttrcyc_p",
+  "tungs_c",
+  "tungs_e",
+  "tungs_p",
+  "tym_e",
+  "tym_p",
+  "tyr__L_c",
+  "tyr__L_e",
+  "tyr__L_p",
+  "tyrp_e",
+  "tyrp_p",
+  "u23ga_c",
+  "u3aga_c",
+  "u3hga_c",
+  "uLa4fn_c",
+  "uLa4n_c",
+  "uLa4n_p",
+  "uaagmda_c",
+  "uaccg_c",
+  "uacgam_c",
+  "uacgam_e",
+  "uacgam_p",
+  "uacmam_c",
+  "uacmamu_c",
+  "uagmda_c",
+  "uama_c",
+  "uamag_c",
+  "uamr_c",
+  "udcpdp_c",
+  "udcpdp_p",
+  "udcpgl_c",
+  "udcpp_c",
+  "udcpp_p",
+  "udpLa4fn_c",
+  "udpLa4n_c",
+  "udpLa4o_c",
+  "udp_c",
+  "udpacgal_e",
+  "udpacgal_p",
+  "udpg_c",
+  "udpg_e",
+  "udpg_p",
+  "udpgal_c",
+  "udpgal_e",
+  "udpgal_p",
+  "udpgalfur_c",
+  "udpglcur_c",
+  "udpglcur_e",
+  "udpglcur_p",
+  "ugmd_c",
+  "ugmda_c",
+  "um4p_c",
+  "ump_c",
+  "ump_e",
+  "ump_p",
+  "unaga_c",
+  "unagamu_c",
+  "unagamuf_c",
+  "unagamuf_p",
+  "uppg3_c",
+  "ura_c",
+  "ura_e",
+  "ura_p",
+  "uracp_c",
+  "urate_c",
+  "urate_e",
+  "urate_p",
+  "urdgci_c",
+  "urdglyc_c",
+  "urea_c",
+  "urea_e",
+  "urea_p",
+  "uri_c",
+  "uri_e",
+  "uri_p",
+  "utp_c",
+  "val__L_c",
+  "val__L_e",
+  "val__L_p",
+  "wco_c",
+  "xan_c",
+  "xan_e",
+  "xan_p",
+  "xdp_c",
+  "xmp_c",
+  "xmp_e",
+  "xmp_p",
+  "xtp_c",
+  "xtsn_c",
+  "xtsn_e",
+  "xtsn_p",
+  "xu5p__D_c",
+  "xu5p__L_c",
+  "xyl__D_c",
+  "xyl__D_e",
+  "xyl__D_p",
+  "xylu__D_c",
+  "xylu__L_c",
+  "xylu__L_e",
+  "xylu__L_p",
+  "zn2_c",
+  "zn2_e",
+  "zn2_p"
+ ],
+ "biomass_reaction": "BIOMASS_Ec_iML1515_core_75p37M",
+ "cofactors": {
+  "10fthf_c": {
+   "charge": -2,
+   "formula": "C20H21N7O7"
+  },
+  "12dgr120_c": {
+   "charge": 0,
+   "formula": "C27H52O5"
+  },
+  "12dgr120_p": {
+   "charge": 0,
+   "formula": "C27H52O5"
+  },
+  "12dgr140_c": {
+   "charge": 0,
+   "formula": "C31H60O5"
+  },
+  "12dgr140_p": {
+   "charge": 0,
+   "formula": "C31H60O5"
+  },
+  "12dgr141_c": {
+   "charge": 0,
+   "formula": "C31H56O5"
+  },
+  "12dgr141_p": {
+   "charge": 0,
+   "formula": "C31H56O5"
+  },
+  "12dgr160_c": {
+   "charge": 0,
+   "formula": "C35H68O5"
+  },
+  "12dgr160_p": {
+   "charge": 0,
+   "formula": "C35H68O5"
+  },
+  "12dgr161_c": {
+   "charge": 0,
+   "formula": "C35H64O5"
+  },
+  "12dgr161_p": {
+   "charge": 0,
+   "formula": "C35H64O5"
+  },
+  "12dgr180_c": {
+   "charge": 0,
+   "formula": "C39H76O5"
+  },
+  "12dgr180_p": {
+   "charge": 0,
+   "formula": "C39H76O5"
+  },
+  "12dgr181_c": {
+   "charge": 0,
+   "formula": "C39H72O5"
+  },
+  "12dgr181_p": {
+   "charge": 0,
+   "formula": "C39H72O5"
+  },
+  "12ppd__R_c": {
+   "charge": 0,
+   "formula": "C3H8O2"
+  },
+  "12ppd__R_e": {
+   "charge": 0,
+   "formula": "C3H8O2"
+  },
+  "12ppd__R_p": {
+   "charge": 0,
+   "formula": "C3H8O2"
+  },
+  "12ppd__S_c": {
+   "charge": 0,
+   "formula": "C3H8O2"
+  },
+  "12ppd__S_e": {
+   "charge": 0,
+   "formula": "C3H8O2"
+  },
+  "12ppd__S_p": {
+   "charge": 0,
+   "formula": "C3H8O2"
+  },
+  "13dpg_c": {
+   "charge": -4,
+   "formula": "C3H4O10P2"
+  },
+  "13ppd_c": {
+   "charge": 0,
+   "formula": "C3H8O2"
+  },
+  "14dhncoa_c": {
+   "charge": -4,
+   "formula": "C32H38N7O19P3S"
+  },
+  "14glucan_c": {
+   "charge": 0,
+   "formula": "C36H62O31"
+  },
+  "14glucan_e": {
+   "charge": 0,
+   "formula": "C36H62O31"
+  },
+  "14glucan_p": {
+   "charge": 0,
+   "formula": "C36H62O31"
+  },
+  "15dap_c": {
+   "charge": 2,
+   "formula": "C5H16N2"
+  },
+  "15dap_e": {
+   "charge": 2,
+   "formula": "C5H16N2"
+  },
+  "15dap_p": {
+   "charge": 2,
+   "formula": "C5H16N2"
+  },
+  "1agpe120_p": {
+   "charge": 0,
+   "formula": "C17H36NO7P1"
+  },
+  "1agpe140_p": {
+   "charge": 0,
+   "formula": "C19H40NO7P1"
+  },
+  "1agpe141_p": {
+   "charge": 0,
+   "formula": "C19H38NO7P1"
+  },
+  "1agpe160_p": {
+   "charge": 0,
+   "formula": "C21H44NO7P1"
+  },
+  "1agpe161_p": {
+   "charge": 0,
+   "formula": "C21H42NO7P1"
+  },
+  "1agpe180_p": {
+   "charge": 0,
+   "formula": "C23H48NO7P1"
+  },
+  "1agpe181_p": {
+   "charge": 0,
+   "formula": "C23H46NO7P1"
+  },
+  "1agpg120_p": {
+   "charge": -1,
+   "formula": "C18H36O9P1"
+  },
+  "1agpg140_p": {
+   "charge": -1,
+   "formula": "C20H40O9P1"
+  },
+  "1agpg141_p": {
+   "charge": -1,
+   "formula": "C20H38O9P1"
+  },
+  "1agpg160_p": {
+   "charge": -1,
+   "formula": "C22H44O9P1"
+  },
+  "1agpg161_p": {
+   "charge": -1,
+   "formula": "C22H42O9P1"
+  },
+  "1agpg180_p": {
+   "charge": -1,
+   "formula": "C24H48O9P1"
+  },
+  "1agpg181_p": {
+   "charge": -1,
+   "formula": "C24H46O9P1"
+  },
+  "1ddecg3p_c": {
+   "charge": -2,
+   "formula": "C15H29O7P1"
+  },
+  "1ddecg3p_p": {
+   "charge": -2,
+   "formula": "C15H29O7P1"
+  },
+  "1hdec9eg3p_c": {
+   "charge": -2,
+   "formula": "C19H35O7P1"
+  },
+  "1hdec9eg3p_p": {
+   "charge": -2,
+   "formula": "C19H35O7P1"
+  },
+  "1hdecg3p_c": {
+   "charge": -2,
+   "formula": "C19H37O7P1"
+  },
+  "1hdecg3p_p": {
+   "charge": -2,
+   "formula": "C19H37O7P1"
+  },
+  "1odec11eg3p_c": {
+   "charge": -2,
+   "formula": "C21H39O7P1"
+  },
+  "1odec11eg3p_p": {
+   "charge": -2,
+   "formula": "C21H39O7P1"
+  },
+  "1odecg3p_c": {
+   "charge": -2,
+   "formula": "C21H41O7P1"
+  },
+  "1odecg3p_p": {
+   "charge": -2,
+   "formula": "C21H41O7P1"
+  },
+  "1pyr5c_c": {
+   "charge": -1,
+   "formula": "C5H6NO2"
+  },
+  "1tdec7eg3p_c": {
+   "charge": -2,
+   "formula": "C17H31O7P1"
+  },
+  "1tdec7eg3p_p": {
+   "charge": -2,
+   "formula": "C17H31O7P1"
+  },
+  "1tdecg3p_c": {
+   "charge": -2,
+   "formula": "C17H33O7P1"
+  },
+  "1tdecg3p_p": {
+   "charge": -2,
+   "formula": "C17H33O7P1"
+  },
+  "23camp_e": {
+   "charge": -1,
+   "formula": "C10H11N5O6P"
+  },
+  "23camp_p": {
+   "charge": -1,
+   "formula": "C10H11N5O6P"
+  },
+  "23ccmp_e": {
+   "charge": -1,
+   "formula": "C9H11N3O7P"
+  },
+  "23ccmp_p": {
+   "charge": -1,
+   "formula": "C9H11N3O7P"
+  },
+  "23cgmp_e": {
+   "charge": -1,
+   "formula": "C10H11N5O7P"
+  },
+  "23cgmp_p": {
+   "charge": -1,
+   "formula": "C10H11N5O7P"
+  },
+  "23cump_e": {
+   "charge": -1,
+   "formula": "C9H10N2O8P"
+  },
+  "23cump_p": {
+   "charge": -1,
+   "formula": "C9H10N2O8P"
+  },
+  "23dappa_c": {
+   "charge": 1,
+   "formula": "C3H9N2O2"
+  },
+  "23dappa_e": {
+   "charge": 1,
+   "formula": "C3H9N2O2"
+  },
+  "23dappa_p": {
+   "charge": 1,
+   "formula": "C3H9N2O2"
+  },
+  "23ddhb_c": {
+   "charge": -1,
+   "formula": "C7H7O4"
+  },
+  "23dhacoa_c": {
+   "charge": -5,
+   "formula": "C27H37N7O19P3S"
+  },
+  "23dhb_c": {
+   "charge": -1,
+   "formula": "C7H5O4"
+  },
+  "23dhba_c": {
+   "charge": -1,
+   "formula": "C17H17N5O10P"
+  },
+  "23dhbzs3_c": {
+   "charge": -1,
+   "formula": "C30H28N3O16"
+  },
+  "23dhbzs_c": {
+   "charge": -1,
+   "formula": "C10H10NO6"
+  },
+  "23dhdp_c": {
+   "charge": -2,
+   "formula": "C7H5NO4"
+  },
+  "23dhmb_c": {
+   "charge": -1,
+   "formula": "C5H9O4"
+  },
+  "23dhmp_c": {
+   "charge": -1,
+   "formula": "C6H11O4"
+  },
+  "23doguln_c": {
+   "charge": -1,
+   "formula": "C6H7O7"
+  },
+  "23doguln_p": {
+   "charge": -1,
+   "formula": "C6H7O7"
+  },
+  "25aics_c": {
+   "charge": -4,
+   "formula": "C13H15N4O12P"
+  },
+  "25dkglcn_c": {
+   "charge": -1,
+   "formula": "C6H7O7"
+  },
+  "25drapp_c": {
+   "charge": -2,
+   "formula": "C9H14N5O8P"
+  },
+  "26dap_LL_c": {
+   "charge": 0,
+   "formula": "C7H14N2O4"
+  },
+  "26dap__M_c": {
+   "charge": 0,
+   "formula": "C7H14N2O4"
+  },
+  "26dap__M_e": {
+   "charge": 0,
+   "formula": "C7H14N2O4"
+  },
+  "26dap__M_p": {
+   "charge": 0,
+   "formula": "C7H14N2O4"
+  },
+  "2agpe120_c": {
+   "charge": 0,
+   "formula": "C17H36NO7P1"
+  },
+  "2agpe120_p": {
+   "charge": 0,
+   "formula": "C17H36NO7P1"
+  },
+  "2agpe140_c": {
+   "charge": 0,
+   "formula": "C19H40NO7P1"
+  },
+  "2agpe140_p": {
+   "charge": 0,
+   "formula": "C19H40NO7P1"
+  },
+  "2agpe141_c": {
+   "charge": 0,
+   "formula": "C19H38NO7P1"
+  },
+  "2agpe141_p": {
+   "charge": 0,
+   "formula": "C19H38NO7P1"
+  },
+  "2agpe160_c": {
+   "charge": 0,
+   "formula": "C21H44NO7P1"
+  },
+  "2agpe160_p": {
+   "charge": 0,
+   "formula": "C21H44NO7P1"
+  },
+  "2agpe161_c": {
+   "charge": 0,
+   "formula": "C21H42NO7P1"
+  },
+  "2agpe161_p": {
+   "charge": 0,
+   "formula": "C21H42NO7P1"
+  },
+  "2agpe180_c": {
+   "charge": 0,
+   "formula": "C23H48NO7P1"
+  },
+  "2agpe180_p": {
+   "charge": 0,
+   "formula": "C23H48NO7P1"
+  },
+  "2agpe181_c": {
+   "charge": 0,
+   "formula": "C23H46NO7P1"
+  },
+  "2agpe181_p": {
+   "charge": 0,
+   "formula": "C23H46NO7P1"
+  },
+  "2agpg120_c": {
+   "charge": -1,
+   "formula": "C18H36O9P1"
+  },
+  "2agpg120_p": {
+   "charge": -1,
+   "formula": "C18H36O9P1"
+  },
+  "2agpg140_c": {
+   "charge": -1,
+   "formula": "C20H40O9P1"
+  },
+  "2agpg140_p": {
+   "charge": -1,
+   "formula": "C20H40O9P1"
+  },
+  "2agpg141_c": {
+   "charge": -1,
+   "formula": "C20H38O9P1"
+  },
+  "2agpg141_p": {
+   "charge": -1,
+   "formula": "C20H38O9P1"
+  },
+  "2agpg160_c": {
+   "charge": -1,
+   "formula": "C22H44O9P1"
+  },
+  "2agpg160_p": {
+   "charge": -1,
+   "formula": "C22H44O9P1"
+  },
+  "2agpg161_c": {
+   "charge": -1,
+   "formula": "C22H42O9P1"
+  },
+  "2agpg161_p": {
+   "charge": -1,
+   "formula": "C22H42O9P1"
+  },
+  "2agpg180_c": {
+   "charge": -1,
+   "formula": "C24H48O9P1"
+  },
+  "2agpg180_p": {
+   "charge": -1,
+   "formula": "C24H48O9P1"
+  },
+  "2agpg181_c": {
+   "charge": -1,
+   "formula": "C24H46O9P1"
+  },
+  "2agpg181_p": {
+   "charge": -1,
+   "formula": "C24H46O9P1"
+  },
+  "2ahbut_c": {
+   "charge": -1,
+   "formula": "C6H9O4"
+  },
+  "2amsa_c": {
+   "charge": 0,
+   "formula": "C3H5NO3"
+  },
+  "2aobut_c": {
+   "charge": 0,
+   "formula": "C4H7NO3"
+  },
+  "2cpr5p_c": {
+   "charge": -3,
+   "formula": "C12H13NO9P"
+  },
+  "2dda7p_c": {
+   "charge": -3,
+   "formula": "C7H10O10P"
+  },
+  "2ddara_c": {
+   "charge": -1,
+   "formula": "C5H7O5"
+  },
+  "2ddecg3p_c": {
+   "charge": -1,
+   "formula": "C15H30O7P1"
+  },
+  "2ddecg3p_p": {
+   "charge": -1,
+   "formula": "C15H30O7P1"
+  },
+  "2ddg6p_c": {
+   "charge": -3,
+   "formula": "C6H8O9P"
+  },
+  "2ddglcn_c": {
+   "charge": -1,
+   "formula": "C6H9O6"
+  },
+  "2ddglcn_e": {
+   "charge": -1,
+   "formula": "C6H9O6"
+  },
+  "2ddglcn_p": {
+   "charge": -1,
+   "formula": "C6H9O6"
+  },
+  "2dglc_c": {
+   "charge": 0,
+   "formula": "C6H12O5"
+  },
+  "2dglc_e": {
+   "charge": 0,
+   "formula": "C6H12O5"
+  },
+  "2dglc_p": {
+   "charge": 0,
+   "formula": "C6H12O5"
+  },
+  "2dh3dgal6p_c": {
+   "charge": -3,
+   "formula": "C6H8O9P"
+  },
+  "2dh3dgal_c": {
+   "charge": -1,
+   "formula": "C6H9O6"
+  },
+  "2dhguln_c": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "2dhp_c": {
+   "charge": -1,
+   "formula": "C6H9O4"
+  },
+  "2dmmq8_c": {
+   "charge": 0,
+   "formula": "C50H70O2"
+  },
+  "2dmmql8_c": {
+   "charge": 0,
+   "formula": "C50H72O2"
+  },
+  "2doxg6p_c": {
+   "charge": -2,
+   "formula": "C6H11O8P"
+  },
+  "2dr1p_c": {
+   "charge": -2,
+   "formula": "C5H9O7P"
+  },
+  "2dr5p_c": {
+   "charge": -2,
+   "formula": "C5H9O7P"
+  },
+  "2fe1s_c": {
+   "charge": 2,
+   "formula": "SFe2"
+  },
+  "2fe2s_c": {
+   "charge": 2,
+   "formula": "S2Fe2"
+  },
+  "2h3oppan_c": {
+   "charge": -1,
+   "formula": "C3H3O4"
+  },
+  "2hdec9eg3p_c": {
+   "charge": -1,
+   "formula": "C19H36O7P1"
+  },
+  "2hdec9eg3p_p": {
+   "charge": -1,
+   "formula": "C19H36O7P1"
+  },
+  "2hdecg3p_c": {
+   "charge": -1,
+   "formula": "C19H38O7P1"
+  },
+  "2hdecg3p_p": {
+   "charge": -1,
+   "formula": "C19H38O7P1"
+  },
+  "2hptcl_c": {
+   "charge": -1,
+   "formula": "C8H7O3"
+  },
+  "2hptcoa_c": {
+   "charge": -5,
+   "formula": "C29H37N7P3S1O18"
+  },
+  "2ippm_c": {
+   "charge": -2,
+   "formula": "C7H8O4"
+  },
+  "2mahmp_c": {
+   "charge": -3,
+   "formula": "C6H8N3O7P2"
+  },
+  "2mcacn_c": {
+   "charge": -3,
+   "formula": "C7H5O6"
+  },
+  "2mcit_c": {
+   "charge": -3,
+   "formula": "C7H7O7"
+  },
+  "2me4p_c": {
+   "charge": -2,
+   "formula": "C5H11O7P"
+  },
+  "2mecdp_c": {
+   "charge": -2,
+   "formula": "C5H10O9P2"
+  },
+  "2obut_c": {
+   "charge": -1,
+   "formula": "C4H5O3"
+  },
+  "2odec11eg3p_c": {
+   "charge": -1,
+   "formula": "C21H40O7P1"
+  },
+  "2odec11eg3p_p": {
+   "charge": -1,
+   "formula": "C21H40O7P1"
+  },
+  "2odecg3p_c": {
+   "charge": -1,
+   "formula": "C21H42O7P1"
+  },
+  "2odecg3p_p": {
+   "charge": -1,
+   "formula": "C21H42O7P1"
+  },
+  "2ohph_c": {
+   "charge": 0,
+   "formula": "C46H70O2"
+  },
+  "2ombzl_c": {
+   "charge": 0,
+   "formula": "C47H72O3"
+  },
+  "2omhmbl_c": {
+   "charge": 0,
+   "formula": "C48H74O4"
+  },
+  "2ommbl_c": {
+   "charge": 0,
+   "formula": "C48H74O3"
+  },
+  "2omph_c": {
+   "charge": 0,
+   "formula": "C47H72O2"
+  },
+  "2oph_c": {
+   "charge": 0,
+   "formula": "C46H70O"
+  },
+  "2oxpaccoa_c": {
+   "charge": -4,
+   "formula": "C29H38N7O18P3S"
+  },
+  "2p4c2me_c": {
+   "charge": -4,
+   "formula": "C14H22N3O17P3"
+  },
+  "2pg_c": {
+   "charge": -3,
+   "formula": "C3H4O7P"
+  },
+  "2pglyc_c": {
+   "charge": -3,
+   "formula": "C2H2O6P"
+  },
+  "2sephchc_c": {
+   "charge": -3,
+   "formula": "C14H13O9"
+  },
+  "2shchc_c": {
+   "charge": -2,
+   "formula": "C11H10O6"
+  },
+  "2tdec7eg3p_c": {
+   "charge": -1,
+   "formula": "C17H32O7P1"
+  },
+  "2tdec7eg3p_p": {
+   "charge": -1,
+   "formula": "C17H32O7P1"
+  },
+  "2tdecg3p_c": {
+   "charge": -1,
+   "formula": "C17H34O7P1"
+  },
+  "2tdecg3p_p": {
+   "charge": -1,
+   "formula": "C17H34O7P1"
+  },
+  "2tpr3dpcoa_c": {
+   "charge": -6,
+   "formula": "C26H40N7O26P5S"
+  },
+  "34dhpac_e": {
+   "charge": 0,
+   "formula": "C8H8O3"
+  },
+  "34dhpac_p": {
+   "charge": 0,
+   "formula": "C8H8O3"
+  },
+  "34dhpha_c": {
+   "charge": -1,
+   "formula": "C8H7O4"
+  },
+  "34dphacoa_c": {
+   "charge": -4,
+   "formula": "C29H38N7O19P3S"
+  },
+  "34hpp_c": {
+   "charge": -1,
+   "formula": "C9H7O4"
+  },
+  "35cgmp_c": {
+   "charge": -1,
+   "formula": "C10H11N5O7P"
+  },
+  "36dahx_c": {
+   "charge": 1,
+   "formula": "C6H15N2O2"
+  },
+  "3amac_c": {
+   "charge": -1,
+   "formula": "C3H4NO2"
+  },
+  "3amp_e": {
+   "charge": -2,
+   "formula": "C10H12N5O7P"
+  },
+  "3amp_p": {
+   "charge": -2,
+   "formula": "C10H12N5O7P"
+  },
+  "3c2hmp_c": {
+   "charge": -2,
+   "formula": "C7H10O5"
+  },
+  "3c3hmp_c": {
+   "charge": -2,
+   "formula": "C7H10O5"
+  },
+  "3c4mop_c": {
+   "charge": -2,
+   "formula": "C7H8O5"
+  },
+  "3cmp_e": {
+   "charge": -2,
+   "formula": "C9H12N3O8P"
+  },
+  "3cmp_p": {
+   "charge": -2,
+   "formula": "C9H12N3O8P"
+  },
+  "3dhguln_c": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "3dhgulnp_c": {
+   "charge": -3,
+   "formula": "C6H8O10P"
+  },
+  "3dhq_c": {
+   "charge": -1,
+   "formula": "C7H9O6"
+  },
+  "3dhsk_c": {
+   "charge": -1,
+   "formula": "C7H7O5"
+  },
+  "3fe4s_c": {
+   "charge": 0,
+   "formula": "S4Fe3"
+  },
+  "3gmp_e": {
+   "charge": -2,
+   "formula": "C10H12N5O8P"
+  },
+  "3gmp_p": {
+   "charge": -2,
+   "formula": "C10H12N5O8P"
+  },
+  "3haACP_c": {
+   "charge": -1,
+   "formula": "C15H27N2O9PRS"
+  },
+  "3hadpcoa_c": {
+   "charge": -5,
+   "formula": "C27H39N7O20P3S"
+  },
+  "3hbcoa_c": {
+   "charge": -4,
+   "formula": "C25H38N7O18P3S"
+  },
+  "3hbz_c": {
+   "charge": 0,
+   "formula": "C7H6O3"
+  },
+  "3hbzcoa_c": {
+   "charge": -4,
+   "formula": "C28H36N7O18P3S"
+  },
+  "3hcddec5eACP_c": {
+   "charge": -1,
+   "formula": "C23H41N2O9PRS"
+  },
+  "3hcinnm_c": {
+   "charge": -1,
+   "formula": "C9H7O3"
+  },
+  "3hcinnm_e": {
+   "charge": -1,
+   "formula": "C9H7O3"
+  },
+  "3hcinnm_p": {
+   "charge": -1,
+   "formula": "C9H7O3"
+  },
+  "3hcmrs7eACP_c": {
+   "charge": -1,
+   "formula": "C25H45N2O9PRS"
+  },
+  "3hcpalm9eACP_c": {
+   "charge": -1,
+   "formula": "C27H49N2O9PRS"
+  },
+  "3hcvac11eACP_c": {
+   "charge": -1,
+   "formula": "C29H53N2O9PRS"
+  },
+  "3hdcoa_c": {
+   "charge": -4,
+   "formula": "C31H50N7O18P3S"
+  },
+  "3hddcoa_c": {
+   "charge": -4,
+   "formula": "C33H54N7O18P3S"
+  },
+  "3hddecACP_c": {
+   "charge": -1,
+   "formula": "C23H43N2O9PRS"
+  },
+  "3hdecACP_c": {
+   "charge": -1,
+   "formula": "C21H39N2O9PRS"
+  },
+  "3hhcoa_c": {
+   "charge": -4,
+   "formula": "C27H42N7O18P3S"
+  },
+  "3hhdcoa_c": {
+   "charge": -4,
+   "formula": "C37H62N7O18P3S"
+  },
+  "3hhexACP_c": {
+   "charge": -1,
+   "formula": "C17H31N2O9PRS"
+  },
+  "3hmrsACP_c": {
+   "charge": -1,
+   "formula": "C25H47N2O9PRS"
+  },
+  "3hocoa_c": {
+   "charge": -4,
+   "formula": "C29H46N7O18P3S"
+  },
+  "3hoctACP_c": {
+   "charge": -1,
+   "formula": "C19H35N2O9PRS"
+  },
+  "3hoctaACP_c": {
+   "charge": -1,
+   "formula": "C29H55N2O9PRS"
+  },
+  "3hodcoa_c": {
+   "charge": -4,
+   "formula": "C39H66N7O18P3S"
+  },
+  "3hpalmACP_c": {
+   "charge": -1,
+   "formula": "C27H51N2O9PRS"
+  },
+  "3hpp_c": {
+   "charge": -1,
+   "formula": "C3H5O3"
+  },
+  "3hpp_e": {
+   "charge": -1,
+   "formula": "C3H5O3"
+  },
+  "3hpp_p": {
+   "charge": -1,
+   "formula": "C3H5O3"
+  },
+  "3hppnl_c": {
+   "charge": 0,
+   "formula": "C3H6O2"
+  },
+  "3hpppn_c": {
+   "charge": -1,
+   "formula": "C9H9O3"
+  },
+  "3hpppn_e": {
+   "charge": -1,
+   "formula": "C9H9O3"
+  },
+  "3hpppn_p": {
+   "charge": -1,
+   "formula": "C9H9O3"
+  },
+  "3htdcoa_c": {
+   "charge": -4,
+   "formula": "C35H58N7O18P3S"
+  },
+  "3ig3p_c": {
+   "charge": -2,
+   "formula": "C11H12NO6P"
+  },
+  "3mob_c": {
+   "charge": -1,
+   "formula": "C5H7O3"
+  },
+  "3mop_c": {
+   "charge": -1,
+   "formula": "C6H9O3"
+  },
+  "3ocddec5eACP_c": {
+   "charge": -1,
+   "formula": "C23H39N2O9PRS"
+  },
+  "3ocmrs7eACP_c": {
+   "charge": -1,
+   "formula": "C25H43N2O9PRS"
+  },
+  "3ocpalm9eACP_c": {
+   "charge": -1,
+   "formula": "C27H47N2O9PRS"
+  },
+  "3ocvac11eACP_c": {
+   "charge": -1,
+   "formula": "C29H51N2O9PRS"
+  },
+  "3odcoa_c": {
+   "charge": -4,
+   "formula": "C31H48N7O18P3S"
+  },
+  "3oddcoa_c": {
+   "charge": -4,
+   "formula": "C33H52N7O18P3S"
+  },
+  "3oddecACP_c": {
+   "charge": -1,
+   "formula": "C23H41N2O9PRS"
+  },
+  "3odecACP_c": {
+   "charge": -1,
+   "formula": "C21H37N2O9PRS"
+  },
+  "3ohcoa_c": {
+   "charge": -4,
+   "formula": "C27H40N7O18P3S"
+  },
+  "3ohdcoa_c": {
+   "charge": -4,
+   "formula": "C37H60N7O18P3S"
+  },
+  "3ohexACP_c": {
+   "charge": -1,
+   "formula": "C17H29N2O9PRS"
+  },
+  "3ohodcoa_c": {
+   "charge": -4,
+   "formula": "C39H64N7O18P3S"
+  },
+  "3omrsACP_c": {
+   "charge": -1,
+   "formula": "C25H45N2O9PRS"
+  },
+  "3oocoa_c": {
+   "charge": -4,
+   "formula": "C29H44N7O18P3S"
+  },
+  "3ooctACP_c": {
+   "charge": -1,
+   "formula": "C19H33N2O9PRS"
+  },
+  "3ooctdACP_c": {
+   "charge": -1,
+   "formula": "C29H53N2O9PRS"
+  },
+  "3opalmACP_c": {
+   "charge": -1,
+   "formula": "C27H49N2O9PRS"
+  },
+  "3ophb_c": {
+   "charge": -1,
+   "formula": "C47H69O3"
+  },
+  "3otdcoa_c": {
+   "charge": -4,
+   "formula": "C35H56N7O18P3S"
+  },
+  "3oxdhscoa_c": {
+   "charge": -5,
+   "formula": "C29H39N7O20P3S"
+  },
+  "3pg_c": {
+   "charge": -3,
+   "formula": "C3H4O7P"
+  },
+  "3php_c": {
+   "charge": -3,
+   "formula": "C3H2O7P"
+  },
+  "3psme_c": {
+   "charge": -4,
+   "formula": "C10H9O10P"
+  },
+  "3sala_c": {
+   "charge": -2,
+   "formula": "C3H5NO4S"
+  },
+  "3ump_e": {
+   "charge": -2,
+   "formula": "C9H11N2O9P"
+  },
+  "3ump_p": {
+   "charge": -2,
+   "formula": "C9H11N2O9P"
+  },
+  "4abut_c": {
+   "charge": 0,
+   "formula": "C4H9NO2"
+  },
+  "4abut_e": {
+   "charge": 0,
+   "formula": "C4H9NO2"
+  },
+  "4abut_p": {
+   "charge": 0,
+   "formula": "C4H9NO2"
+  },
+  "4abutn_c": {
+   "charge": 1,
+   "formula": "C4H10NO"
+  },
+  "4abz_c": {
+   "charge": -1,
+   "formula": "C7H6NO2"
+  },
+  "4abzglu_c": {
+   "charge": -2,
+   "formula": "C12H12N2O5"
+  },
+  "4abzglu_e": {
+   "charge": -2,
+   "formula": "C12H12N2O5"
+  },
+  "4abzglu_p": {
+   "charge": -2,
+   "formula": "C12H12N2O5"
+  },
+  "4adcho_c": {
+   "charge": -1,
+   "formula": "C10H10NO5"
+  },
+  "4ahmmp_c": {
+   "charge": 0,
+   "formula": "C6H9N3O"
+  },
+  "4ampm_c": {
+   "charge": -2,
+   "formula": "C6H8N3O4P"
+  },
+  "4c2me_c": {
+   "charge": -2,
+   "formula": "C14H23N3O14P2"
+  },
+  "4crsol_c": {
+   "charge": 0,
+   "formula": "C7H8O"
+  },
+  "4fe4s_c": {
+   "charge": 2,
+   "formula": "S4Fe4"
+  },
+  "4h2opntn_c": {
+   "charge": -1,
+   "formula": "C5H7O4"
+  },
+  "4hbz_c": {
+   "charge": -1,
+   "formula": "C7H5O3"
+  },
+  "4hbz_p": {
+   "charge": -1,
+   "formula": "C7H5O3"
+  },
+  "4hoxpacd_e": {
+   "charge": 0,
+   "formula": "C8H8O2"
+  },
+  "4hoxpacd_p": {
+   "charge": 0,
+   "formula": "C8H8O2"
+  },
+  "4hthr_c": {
+   "charge": 0,
+   "formula": "C4H9NO4"
+  },
+  "4mhetz_c": {
+   "charge": 0,
+   "formula": "C6H9NOS"
+  },
+  "4mop_c": {
+   "charge": -1,
+   "formula": "C6H9O3"
+  },
+  "4mpetz_c": {
+   "charge": -2,
+   "formula": "C6H8NO4PS"
+  },
+  "4pasp_c": {
+   "charge": -2,
+   "formula": "C4H6NO7P"
+  },
+  "4per_c": {
+   "charge": -3,
+   "formula": "C4H6O8P"
+  },
+  "4ppan_c": {
+   "charge": -3,
+   "formula": "C9H15NO8P"
+  },
+  "4ppcys_c": {
+   "charge": -3,
+   "formula": "C12H20N2O9PS"
+  },
+  "4r5au_c": {
+   "charge": 0,
+   "formula": "C9H16N4O6"
+  },
+  "56dura_c": {
+   "charge": 0,
+   "formula": "C4H6N2O2"
+  },
+  "5aizc_c": {
+   "charge": -3,
+   "formula": "C9H11N3O9P"
+  },
+  "5aop_c": {
+   "charge": 0,
+   "formula": "C5H9NO3"
+  },
+  "5aprbu_c": {
+   "charge": -2,
+   "formula": "C9H15N4O9P"
+  },
+  "5apru_c": {
+   "charge": -2,
+   "formula": "C9H13N4O9P"
+  },
+  "5caiz_c": {
+   "charge": -3,
+   "formula": "C9H11N3O9P"
+  },
+  "5dglcn_c": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "5dglcn_e": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "5dglcn_p": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "5dh4dglc_c": {
+   "charge": -2,
+   "formula": "C6H6O7"
+  },
+  "5drib_c": {
+   "charge": 0,
+   "formula": "C5H10O4"
+  },
+  "5fthf_c": {
+   "charge": -2,
+   "formula": "C20H21N7O7"
+  },
+  "5mta_c": {
+   "charge": 0,
+   "formula": "C11H15N5O3S"
+  },
+  "5mthf_c": {
+   "charge": -1,
+   "formula": "C20H24N7O6"
+  },
+  "5mtr_c": {
+   "charge": 0,
+   "formula": "C6H12O4S"
+  },
+  "5mtr_e": {
+   "charge": 0,
+   "formula": "C6H12O4S"
+  },
+  "5mtr_p": {
+   "charge": 0,
+   "formula": "C6H12O4S"
+  },
+  "5pg35pg_c": {
+   "charge": -3,
+   "formula": "C20H23N10O15P2"
+  },
+  "5phdt_c": {
+   "charge": 0,
+   "formula": "C9H8N2O2"
+  },
+  "5phua_c": {
+   "charge": 0,
+   "formula": "C9H10N2O3"
+  },
+  "5prdmbz_c": {
+   "charge": -2,
+   "formula": "C14H17N2O7P"
+  },
+  "6hmhpt_c": {
+   "charge": 0,
+   "formula": "C7H9N5O2"
+  },
+  "6hmhptpp_c": {
+   "charge": -3,
+   "formula": "C7H8N5O8P2"
+  },
+  "6pgc_c": {
+   "charge": -3,
+   "formula": "C6H10O10P"
+  },
+  "6pgg_c": {
+   "charge": -2,
+   "formula": "C12H21O14P"
+  },
+  "6pgl_c": {
+   "charge": -2,
+   "formula": "C6H9O9P"
+  },
+  "8aonn_c": {
+   "charge": 0,
+   "formula": "C9H17NO3"
+  },
+  "ACP_c": {
+   "charge": -1,
+   "formula": "C11H21N2O7PRS"
+  },
+  "LalaDgluMdapDala_c": {
+   "charge": -1,
+   "formula": "C18H30N5O9"
+  },
+  "LalaDgluMdapDala_e": {
+   "charge": -1,
+   "formula": "C18H30N5O9"
+  },
+  "LalaDgluMdapDala_p": {
+   "charge": -1,
+   "formula": "C18H30N5O9"
+  },
+  "LalaDgluMdap_c": {
+   "charge": -1,
+   "formula": "C15H25N4O8"
+  },
+  "LalaDgluMdap_e": {
+   "charge": -1,
+   "formula": "C15H25N4O8"
+  },
+  "LalaDgluMdap_p": {
+   "charge": -1,
+   "formula": "C15H25N4O8"
+  },
+  "LalaDglu_c": {
+   "charge": -1,
+   "formula": "C8H13N2O5"
+  },
+  "LalaDglu_e": {
+   "charge": -1,
+   "formula": "C8H13N2O5"
+  },
+  "LalaDglu_p": {
+   "charge": -1,
+   "formula": "C8H13N2O5"
+  },
+  "LalaLglu_c": {
+   "charge": -1,
+   "formula": "C8H13N2O5"
+  },
+  "LalaLglu_e": {
+   "charge": -1,
+   "formula": "C8H13N2O5"
+  },
+  "LalaLglu_p": {
+   "charge": -1,
+   "formula": "C8H13N2O5"
+  },
+  "N1aspmd_c": {
+   "charge": 2,
+   "formula": "C9H23N3O"
+  },
+  "Nmtrp_c": {
+   "charge": 0,
+   "formula": "C12H14N2O2"
+  },
+  "S2hglut_c": {
+   "charge": -2,
+   "formula": "C5H6O5"
+  },
+  "Sfglutth_c": {
+   "charge": -1,
+   "formula": "C11H16N3O7S"
+  },
+  "aacald_c": {
+   "charge": 1,
+   "formula": "C2H6NO"
+  },
+  "aacoa_c": {
+   "charge": -4,
+   "formula": "C25H36N7O18P3S"
+  },
+  "aact_c": {
+   "charge": 1,
+   "formula": "C3H8NO"
+  },
+  "acACP_c": {
+   "charge": -1,
+   "formula": "C13H23N2O8PRS"
+  },
+  "ac_c": {
+   "charge": -1,
+   "formula": "C2H3O2"
+  },
+  "ac_e": {
+   "charge": -1,
+   "formula": "C2H3O2"
+  },
+  "ac_p": {
+   "charge": -1,
+   "formula": "C2H3O2"
+  },
+  "acac_c": {
+   "charge": -1,
+   "formula": "C4H5O3"
+  },
+  "acac_e": {
+   "charge": -1,
+   "formula": "C4H5O3"
+  },
+  "acac_p": {
+   "charge": -1,
+   "formula": "C4H5O3"
+  },
+  "acald_c": {
+   "charge": 0,
+   "formula": "C2H4O"
+  },
+  "acald_e": {
+   "charge": 0,
+   "formula": "C2H4O"
+  },
+  "acald_p": {
+   "charge": 0,
+   "formula": "C2H4O"
+  },
+  "acampnt_c": {
+   "charge": -1,
+   "formula": "C3H7NO4P"
+  },
+  "acanth_c": {
+   "charge": -1,
+   "formula": "C9H8NO3"
+  },
+  "accoa_c": {
+   "charge": -4,
+   "formula": "C23H34N7O17P3S"
+  },
+  "acetol_c": {
+   "charge": 0,
+   "formula": "C3H6O2"
+  },
+  "acg5p_c": {
+   "charge": -3,
+   "formula": "C7H9NO8P"
+  },
+  "acg5sa_c": {
+   "charge": -1,
+   "formula": "C7H10NO4"
+  },
+  "acgal1p_e": {
+   "charge": -2,
+   "formula": "C8H14NO9P"
+  },
+  "acgal1p_p": {
+   "charge": -2,
+   "formula": "C8H14NO9P"
+  },
+  "acgal_e": {
+   "charge": 0,
+   "formula": "C8H15NO6"
+  },
+  "acgal_p": {
+   "charge": 0,
+   "formula": "C8H15NO6"
+  },
+  "acgam1p_c": {
+   "charge": -2,
+   "formula": "C8H14NO9P"
+  },
+  "acgam1p_e": {
+   "charge": -2,
+   "formula": "C8H14NO9P"
+  },
+  "acgam1p_p": {
+   "charge": -2,
+   "formula": "C8H14NO9P"
+  },
+  "acgam6p_c": {
+   "charge": -2,
+   "formula": "C8H14NO9P"
+  },
+  "acgam_c": {
+   "charge": 0,
+   "formula": "C8H15NO6"
+  },
+  "acgam_e": {
+   "charge": 0,
+   "formula": "C8H15NO6"
+  },
+  "acgam_p": {
+   "charge": 0,
+   "formula": "C8H15NO6"
+  },
+  "acglc__D_c": {
+   "charge": 0,
+   "formula": "C8H14O7"
+  },
+  "acglu_c": {
+   "charge": -2,
+   "formula": "C7H9NO5"
+  },
+  "acmalt_c": {
+   "charge": 0,
+   "formula": "C14H24O12"
+  },
+  "acmana_c": {
+   "charge": 0,
+   "formula": "C8H15NO6"
+  },
+  "acmana_e": {
+   "charge": 0,
+   "formula": "C8H15NO6"
+  },
+  "acmana_p": {
+   "charge": 0,
+   "formula": "C8H15NO6"
+  },
+  "acmanap_c": {
+   "charge": -2,
+   "formula": "C8H14NO9P"
+  },
+  "acmet_c": {
+   "charge": -1,
+   "formula": "C7H12NO3S"
+  },
+  "acmum6p_c": {
+   "charge": -3,
+   "formula": "C11H17NO11P"
+  },
+  "acmum_e": {
+   "charge": -1,
+   "formula": "C11H18NO8"
+  },
+  "acmum_p": {
+   "charge": -1,
+   "formula": "C11H18NO8"
+  },
+  "acnam_c": {
+   "charge": -1,
+   "formula": "C11H18NO9"
+  },
+  "acnam_e": {
+   "charge": -1,
+   "formula": "C11H18NO9"
+  },
+  "acnam_p": {
+   "charge": -1,
+   "formula": "C11H18NO9"
+  },
+  "acolipa_e": {
+   "charge": -9,
+   "formula": "C181H314N3O103P4"
+  },
+  "acolipa_p": {
+   "charge": -9,
+   "formula": "C181H314N3O103P4"
+  },
+  "acon_C_c": {
+   "charge": -3,
+   "formula": "C6H3O6"
+  },
+  "acon_T_c": {
+   "charge": -3,
+   "formula": "C6H3O6"
+  },
+  "aconm_c": {
+   "charge": -2,
+   "formula": "C7H6O6"
+  },
+  "acorn_c": {
+   "charge": 0,
+   "formula": "C7H14N2O3"
+  },
+  "acser_c": {
+   "charge": 0,
+   "formula": "C5H9NO4"
+  },
+  "acser_e": {
+   "charge": 0,
+   "formula": "C5H9NO4"
+  },
+  "acser_p": {
+   "charge": 0,
+   "formula": "C5H9NO4"
+  },
+  "actACP_c": {
+   "charge": -1,
+   "formula": "C15H25N2O9PRS"
+  },
+  "actp_c": {
+   "charge": -2,
+   "formula": "C2H3O5P"
+  },
+  "ade_c": {
+   "charge": 0,
+   "formula": "C5H5N5"
+  },
+  "ade_e": {
+   "charge": 0,
+   "formula": "C5H5N5"
+  },
+  "ade_p": {
+   "charge": 0,
+   "formula": "C5H5N5"
+  },
+  "adn_c": {
+   "charge": 0,
+   "formula": "C10H13N5O4"
+  },
+  "adn_e": {
+   "charge": 0,
+   "formula": "C10H13N5O4"
+  },
+  "adn_p": {
+   "charge": 0,
+   "formula": "C10H13N5O4"
+  },
+  "adocbi_c": {
+   "charge": 1,
+   "formula": "C58H84CoN16O11"
+  },
+  "adocbip_c": {
+   "charge": -1,
+   "formula": "C58H83CoN16O14P"
+  },
+  "adocbl_c": {
+   "charge": 0,
+   "formula": "C72H100CoN18O17P"
+  },
+  "adocbl_e": {
+   "charge": 0,
+   "formula": "C72H100CoN18O17P"
+  },
+  "adocbl_p": {
+   "charge": 0,
+   "formula": "C72H100CoN18O17P"
+  },
+  "adp_c": {
+   "charge": -3,
+   "formula": "C10H12N5O10P2"
+  },
+  "adpglc_c": {
+   "charge": -2,
+   "formula": "C16H23N5O15P2"
+  },
+  "adphep_DD_c": {
+   "charge": -2,
+   "formula": "C17H25N5O16P2"
+  },
+  "adphep_LD_c": {
+   "charge": -2,
+   "formula": "C17H25N5O16P2"
+  },
+  "adprib_c": {
+   "charge": -2,
+   "formula": "C15H21N5O14P2"
+  },
+  "ag_c": {
+   "charge": 1,
+   "formula": "Ag"
+  },
+  "ag_e": {
+   "charge": 1,
+   "formula": "Ag"
+  },
+  "agdpcbi_c": {
+   "charge": -1,
+   "formula": "C68H95CoN21O21P2"
+  },
+  "agm_c": {
+   "charge": 2,
+   "formula": "C5H16N4"
+  },
+  "agm_e": {
+   "charge": 2,
+   "formula": "C5H16N4"
+  },
+  "agm_p": {
+   "charge": 2,
+   "formula": "C5H16N4"
+  },
+  "ahcys_c": {
+   "charge": 0,
+   "formula": "C14H20N6O5S"
+  },
+  "ahdt_c": {
+   "charge": -4,
+   "formula": "C9H12N5O13P3"
+  },
+  "aicar_c": {
+   "charge": -2,
+   "formula": "C9H13N4O8P"
+  },
+  "air_c": {
+   "charge": -2,
+   "formula": "C8H12N3O7P"
+  },
+  "akg_c": {
+   "charge": -2,
+   "formula": "C5H4O5"
+  },
+  "akg_e": {
+   "charge": -2,
+   "formula": "C5H4O5"
+  },
+  "akg_p": {
+   "charge": -2,
+   "formula": "C5H4O5"
+  },
+  "ala_B_c": {
+   "charge": 0,
+   "formula": "C3H7NO2"
+  },
+  "ala_B_e": {
+   "charge": 0,
+   "formula": "C3H7NO2"
+  },
+  "ala_B_p": {
+   "charge": 0,
+   "formula": "C3H7NO2"
+  },
+  "ala__D_c": {
+   "charge": 0,
+   "formula": "C3H7NO2"
+  },
+  "ala__D_e": {
+   "charge": 0,
+   "formula": "C3H7NO2"
+  },
+  "ala__D_p": {
+   "charge": 0,
+   "formula": "C3H7NO2"
+  },
+  "ala__L_c": {
+   "charge": 0,
+   "formula": "C3H7NO2"
+  },
+  "ala__L_e": {
+   "charge": 0,
+   "formula": "C3H7NO2"
+  },
+  "ala__L_p": {
+   "charge": 0,
+   "formula": "C3H7NO2"
+  },
+  "alaala_c": {
+   "charge": 0,
+   "formula": "C6H12N2O3"
+  },
+  "alaala_e": {
+   "charge": 0,
+   "formula": "C6H12N2O3"
+  },
+  "alaala_p": {
+   "charge": 0,
+   "formula": "C6H12N2O3"
+  },
+  "alac__S_c": {
+   "charge": -1,
+   "formula": "C5H7O4"
+  },
+  "all6p_c": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "all__D_c": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "all__D_e": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "all__D_p": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "alltn_c": {
+   "charge": 0,
+   "formula": "C4H6N4O3"
+  },
+  "alltn_e": {
+   "charge": 0,
+   "formula": "C4H6N4O3"
+  },
+  "alltn_p": {
+   "charge": 0,
+   "formula": "C4H6N4O3"
+  },
+  "alltt_c": {
+   "charge": -1,
+   "formula": "C4H7N4O4"
+  },
+  "allul6p_c": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "alpp_p": {
+   "charge": 0,
+   "formula": "X"
+  },
+  "altrn_c": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "amet_c": {
+   "charge": 1,
+   "formula": "C15H23N6O5S"
+  },
+  "ametam_c": {
+   "charge": 2,
+   "formula": "C14H24N6O3S"
+  },
+  "amob_c": {
+   "charge": 0,
+   "formula": "C15H19N5O6S"
+  },
+  "amp_c": {
+   "charge": -2,
+   "formula": "C10H12N5O7P"
+  },
+  "amp_e": {
+   "charge": -2,
+   "formula": "C10H12N5O7P"
+  },
+  "amp_p": {
+   "charge": -2,
+   "formula": "C10H12N5O7P"
+  },
+  "ampnt_c": {
+   "charge": -1,
+   "formula": "CH5NO3P"
+  },
+  "anhgm3p_c": {
+   "charge": -2,
+   "formula": "C34H52N6O19"
+  },
+  "anhgm3p_p": {
+   "charge": -2,
+   "formula": "C34H52N6O19"
+  },
+  "anhgm4p_c": {
+   "charge": -2,
+   "formula": "C37H57N7O20"
+  },
+  "anhgm4p_p": {
+   "charge": -2,
+   "formula": "C37H57N7O20"
+  },
+  "anhgm_c": {
+   "charge": -1,
+   "formula": "C19H29N2O12"
+  },
+  "anhgm_e": {
+   "charge": -1,
+   "formula": "C19H29N2O12"
+  },
+  "anhgm_p": {
+   "charge": -1,
+   "formula": "C19H29N2O12"
+  },
+  "anhm3p_c": {
+   "charge": -2,
+   "formula": "C26H39N5O14"
+  },
+  "anhm4p_c": {
+   "charge": -2,
+   "formula": "C29H44N6O15"
+  },
+  "anhm_c": {
+   "charge": -1,
+   "formula": "C11H16NO7"
+  },
+  "anth_c": {
+   "charge": -1,
+   "formula": "C7H6NO2"
+  },
+  "ap4a_c": {
+   "charge": -4,
+   "formula": "C20H24N10O19P4"
+  },
+  "ap5a_c": {
+   "charge": -5,
+   "formula": "C20H24N10O22P5"
+  },
+  "apg120_c": {
+   "charge": -1,
+   "formula": "C42H80O11P"
+  },
+  "apg140_c": {
+   "charge": -1,
+   "formula": "C48H92O11P"
+  },
+  "apg141_c": {
+   "charge": -1,
+   "formula": "C48H86O11P"
+  },
+  "apg160_c": {
+   "charge": -1,
+   "formula": "C54H104O11P"
+  },
+  "apg161_c": {
+   "charge": -1,
+   "formula": "C54H98O11P"
+  },
+  "apg180_c": {
+   "charge": -1,
+   "formula": "C60H116O11P"
+  },
+  "apg181_c": {
+   "charge": -1,
+   "formula": "C60H110O11P"
+  },
+  "apoACP_c": {
+   "charge": 0,
+   "formula": "RHO"
+  },
+  "appl_c": {
+   "charge": 1,
+   "formula": "C3H10NO"
+  },
+  "aps_c": {
+   "charge": -2,
+   "formula": "C10H12N5O10PS"
+  },
+  "ara5p_c": {
+   "charge": -2,
+   "formula": "C5H9O8P"
+  },
+  "arab__D_c": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "arab__L_c": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "arab__L_e": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "arab__L_p": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "aragund_c": {
+   "charge": -2,
+   "formula": "C71H115N1O17P2"
+  },
+  "arbt6p_c": {
+   "charge": -2,
+   "formula": "C12H15O10P"
+  },
+  "arbt_e": {
+   "charge": 0,
+   "formula": "C12H16O7"
+  },
+  "arbt_p": {
+   "charge": 0,
+   "formula": "C12H16O7"
+  },
+  "arbtn_c": {
+   "charge": -3,
+   "formula": "C22H33N4O13"
+  },
+  "arbtn_e": {
+   "charge": -3,
+   "formula": "C22H33N4O13"
+  },
+  "arbtn_fe3_c": {
+   "charge": 0,
+   "formula": "C22H33FeN4O13"
+  },
+  "arbtn_fe3_e": {
+   "charge": 0,
+   "formula": "C22H33FeN4O13"
+  },
+  "arbtn_fe3_p": {
+   "charge": 0,
+   "formula": "C22H33FeN4O13"
+  },
+  "arbtn_p": {
+   "charge": -3,
+   "formula": "C22H33N4O13"
+  },
+  "arg__L_c": {
+   "charge": 1,
+   "formula": "C6H15N4O2"
+  },
+  "arg__L_e": {
+   "charge": 1,
+   "formula": "C6H15N4O2"
+  },
+  "arg__L_p": {
+   "charge": 1,
+   "formula": "C6H15N4O2"
+  },
+  "argsuc_c": {
+   "charge": -1,
+   "formula": "C10H17N4O6"
+  },
+  "ascb6p_c": {
+   "charge": -2,
+   "formula": "C6H7O9P"
+  },
+  "ascb__L_e": {
+   "charge": 0,
+   "formula": "C6H8O6"
+  },
+  "ascb__L_p": {
+   "charge": 0,
+   "formula": "C6H8O6"
+  },
+  "asn__L_c": {
+   "charge": 0,
+   "formula": "C4H8N2O3"
+  },
+  "asn__L_e": {
+   "charge": 0,
+   "formula": "C4H8N2O3"
+  },
+  "asn__L_p": {
+   "charge": 0,
+   "formula": "C4H8N2O3"
+  },
+  "aso3_c": {
+   "charge": -3,
+   "formula": "AsO3"
+  },
+  "aso3_e": {
+   "charge": -3,
+   "formula": "AsO3"
+  },
+  "aso3_p": {
+   "charge": -3,
+   "formula": "AsO3"
+  },
+  "aso4_c": {
+   "charge": -3,
+   "formula": "AsO4"
+  },
+  "asp__L_c": {
+   "charge": -1,
+   "formula": "C4H6NO4"
+  },
+  "asp__L_e": {
+   "charge": -1,
+   "formula": "C4H6NO4"
+  },
+  "asp__L_p": {
+   "charge": -1,
+   "formula": "C4H6NO4"
+  },
+  "aspsa_c": {
+   "charge": 0,
+   "formula": "C4H7NO3"
+  },
+  "athr__L_c": {
+   "charge": 0,
+   "formula": "C4H9NO3"
+  },
+  "athtp_c": {
+   "charge": -2,
+   "formula": "C22H28N9O13P3S"
+  },
+  "atp_c": {
+   "charge": -4,
+   "formula": "C10H12N5O13P3"
+  },
+  "b2coa_c": {
+   "charge": -4,
+   "formula": "C25H36N7O17P3S"
+  },
+  "bbtcoa_c": {
+   "charge": -3,
+   "formula": "C28H46N8O17P3S"
+  },
+  "betald_c": {
+   "charge": 1,
+   "formula": "C5H12NO"
+  },
+  "bglycogen_c": {
+   "charge": 0,
+   "formula": "C6H10O5"
+  },
+  "bmoco1gdp_c": {
+   "charge": -4,
+   "formula": "C30H32N15O20P3S4Mo"
+  },
+  "bmoco_c": {
+   "charge": -4,
+   "formula": "C20H20N10O13P2S4Mo"
+  },
+  "bmocogdp_c": {
+   "charge": -4,
+   "formula": "C40H44N20O27P4S4Mo"
+  },
+  "btal_c": {
+   "charge": 0,
+   "formula": "C4H8O"
+  },
+  "btcoa_c": {
+   "charge": -4,
+   "formula": "C25H38N7O17P3S"
+  },
+  "btn_c": {
+   "charge": -1,
+   "formula": "C10H15N2O3S"
+  },
+  "btn_e": {
+   "charge": -1,
+   "formula": "C10H15N2O3S"
+  },
+  "btn_p": {
+   "charge": -1,
+   "formula": "C10H15N2O3S"
+  },
+  "btnso_c": {
+   "charge": -1,
+   "formula": "C10H15N2O4S"
+  },
+  "but2eACP_c": {
+   "charge": -1,
+   "formula": "C15H25N2O8PRS"
+  },
+  "butACP_c": {
+   "charge": -1,
+   "formula": "C15H27N2O8PRS"
+  },
+  "but_c": {
+   "charge": -1,
+   "formula": "C4H7O2"
+  },
+  "but_e": {
+   "charge": -1,
+   "formula": "C4H7O2"
+  },
+  "but_p": {
+   "charge": -1,
+   "formula": "C4H7O2"
+  },
+  "butso3_c": {
+   "charge": -1,
+   "formula": "C4H9O3S"
+  },
+  "butso3_e": {
+   "charge": -1,
+   "formula": "C4H9O3S"
+  },
+  "butso3_p": {
+   "charge": -1,
+   "formula": "C4H9O3S"
+  },
+  "bwco1gdp_c": {
+   "charge": -4,
+   "formula": "C30H32N15O20P3S4W"
+  },
+  "bwco_c": {
+   "charge": -4,
+   "formula": "C20H20N10O13P2S4W"
+  },
+  "bwcogdp_c": {
+   "charge": -4,
+   "formula": "C40H44N20O27P4S4W"
+  },
+  "ca2_c": {
+   "charge": 2,
+   "formula": "Ca"
+  },
+  "ca2_e": {
+   "charge": 2,
+   "formula": "Ca"
+  },
+  "ca2_p": {
+   "charge": 2,
+   "formula": "Ca"
+  },
+  "camp_c": {
+   "charge": -1,
+   "formula": "C10H11N5O6P"
+  },
+  "cbasp_c": {
+   "charge": -2,
+   "formula": "C5H6N2O5"
+  },
+  "cbi_c": {
+   "charge": 0,
+   "formula": "C48H72CoN11O8"
+  },
+  "cbi_e": {
+   "charge": 0,
+   "formula": "C48H72CoN11O8"
+  },
+  "cbi_p": {
+   "charge": 0,
+   "formula": "C48H72CoN11O8"
+  },
+  "cbl1_c": {
+   "charge": -1,
+   "formula": "C62H88CoN13O14P"
+  },
+  "cbl1_e": {
+   "charge": -1,
+   "formula": "C62H88CoN13O14P"
+  },
+  "cbl1_p": {
+   "charge": -1,
+   "formula": "C62H88CoN13O14P"
+  },
+  "cbm_c": {
+   "charge": -1,
+   "formula": "CH2NO2"
+  },
+  "cbp_c": {
+   "charge": -2,
+   "formula": "CH2NO5P"
+  },
+  "cd2_c": {
+   "charge": 2,
+   "formula": "Cd"
+  },
+  "cd2_e": {
+   "charge": 2,
+   "formula": "Cd"
+  },
+  "cd2_p": {
+   "charge": 2,
+   "formula": "Cd"
+  },
+  "cddec5eACP_c": {
+   "charge": -1,
+   "formula": "C23H41N2O8PRS"
+  },
+  "cdec3eACP_c": {
+   "charge": -1,
+   "formula": "C21H37N2O8PRS"
+  },
+  "cdg_c": {
+   "charge": -1,
+   "formula": "C7H5N4O3"
+  },
+  "cdigmp_c": {
+   "charge": -2,
+   "formula": "C20H22N10O14P2"
+  },
+  "cdp_c": {
+   "charge": -3,
+   "formula": "C9H12N3O11P2"
+  },
+  "cdpdddecg_c": {
+   "charge": -2,
+   "formula": "C36H63N3O15P2"
+  },
+  "cdpdhdec9eg_c": {
+   "charge": -2,
+   "formula": "C44H75N3O15P2"
+  },
+  "cdpdhdecg_c": {
+   "charge": -2,
+   "formula": "C44H79N3O15P2"
+  },
+  "cdpdodec11eg_c": {
+   "charge": -2,
+   "formula": "C48H83N3O15P2"
+  },
+  "cdpdodecg_c": {
+   "charge": -2,
+   "formula": "C48H87N3O15P2"
+  },
+  "cdpdtdec7eg_c": {
+   "charge": -2,
+   "formula": "C40H67N3O15P2"
+  },
+  "cdpdtdecg_c": {
+   "charge": -2,
+   "formula": "C40H71N3O15P2"
+  },
+  "cechddd_c": {
+   "charge": -1,
+   "formula": "C9H11O4"
+  },
+  "cellb_e": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "cellb_p": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "cenchddd_c": {
+   "charge": -1,
+   "formula": "C9H9O4"
+  },
+  "cgly_c": {
+   "charge": 0,
+   "formula": "C5H10N2O3S"
+  },
+  "cgly_e": {
+   "charge": 0,
+   "formula": "C5H10N2O3S"
+  },
+  "cgly_p": {
+   "charge": 0,
+   "formula": "C5H10N2O3S"
+  },
+  "ch4_c": {
+   "charge": 0,
+   "formula": "CH4"
+  },
+  "ch4_e": {
+   "charge": 0,
+   "formula": "CH4"
+  },
+  "ch4_p": {
+   "charge": 0,
+   "formula": "CH4"
+  },
+  "chol_c": {
+   "charge": 1,
+   "formula": "C5H14NO"
+  },
+  "chol_e": {
+   "charge": 1,
+   "formula": "C5H14NO"
+  },
+  "chol_p": {
+   "charge": 1,
+   "formula": "C5H14NO"
+  },
+  "cholate_c": {
+   "charge": -1,
+   "formula": "C24H39O5"
+  },
+  "cholate_p": {
+   "charge": -1,
+   "formula": "C24H39O5"
+  },
+  "chor_c": {
+   "charge": -2,
+   "formula": "C10H8O6"
+  },
+  "chtbs6p_c": {
+   "charge": -2,
+   "formula": "C16H27N2O14P"
+  },
+  "chtbs_e": {
+   "charge": 0,
+   "formula": "C16H28N2O11"
+  },
+  "chtbs_p": {
+   "charge": 0,
+   "formula": "C16H28N2O11"
+  },
+  "cinnm_c": {
+   "charge": -1,
+   "formula": "C9H7O2"
+  },
+  "cit_c": {
+   "charge": -3,
+   "formula": "C6H5O7"
+  },
+  "cit_e": {
+   "charge": -3,
+   "formula": "C6H5O7"
+  },
+  "cit_p": {
+   "charge": -3,
+   "formula": "C6H5O7"
+  },
+  "citr__L_c": {
+   "charge": 0,
+   "formula": "C6H13N3O3"
+  },
+  "ckdo_c": {
+   "charge": -2,
+   "formula": "C17H24N3O15P"
+  },
+  "cl_c": {
+   "charge": -1,
+   "formula": "Cl"
+  },
+  "cl_e": {
+   "charge": -1,
+   "formula": "Cl"
+  },
+  "cl_p": {
+   "charge": -1,
+   "formula": "Cl"
+  },
+  "clpn120_p": {
+   "charge": -2,
+   "formula": "C57H108O17P2"
+  },
+  "clpn140_p": {
+   "charge": -2,
+   "formula": "C65H124O17P2"
+  },
+  "clpn141_p": {
+   "charge": -2,
+   "formula": "C65H116O17P2"
+  },
+  "clpn160_p": {
+   "charge": -2,
+   "formula": "C73H140O17P2"
+  },
+  "clpn161_p": {
+   "charge": -2,
+   "formula": "C73H132O17P2"
+  },
+  "clpn180_p": {
+   "charge": -2,
+   "formula": "C81H156O17P2"
+  },
+  "clpn181_p": {
+   "charge": -2,
+   "formula": "C81H148O17P2"
+  },
+  "cm_e": {
+   "charge": 0,
+   "formula": "C11H12Cl2N2O5"
+  },
+  "cm_p": {
+   "charge": 0,
+   "formula": "C11H12Cl2N2O5"
+  },
+  "cmp_c": {
+   "charge": -2,
+   "formula": "C9H12N3O8P"
+  },
+  "cmp_e": {
+   "charge": -2,
+   "formula": "C9H12N3O8P"
+  },
+  "cmp_p": {
+   "charge": -2,
+   "formula": "C9H12N3O8P"
+  },
+  "co2_c": {
+   "charge": 0,
+   "formula": "CO2"
+  },
+  "co2_e": {
+   "charge": 0,
+   "formula": "CO2"
+  },
+  "co2_p": {
+   "charge": 0,
+   "formula": "CO2"
+  },
+  "coa_c": {
+   "charge": -4,
+   "formula": "C21H32N7O16P3S"
+  },
+  "cobalt2_c": {
+   "charge": 2,
+   "formula": "Co"
+  },
+  "cobalt2_e": {
+   "charge": 2,
+   "formula": "Co"
+  },
+  "cobalt2_p": {
+   "charge": 2,
+   "formula": "Co"
+  },
+  "colipa_c": {
+   "charge": -11,
+   "formula": "C176H303N2O100P4"
+  },
+  "colipa_e": {
+   "charge": -11,
+   "formula": "C176H303N2O100P4"
+  },
+  "colipa_p": {
+   "charge": -11,
+   "formula": "C176H303N2O100P4"
+  },
+  "colipap_e": {
+   "charge": -12,
+   "formula": "C176H303N2O103P5"
+  },
+  "colipap_p": {
+   "charge": -12,
+   "formula": "C176H303N2O103P5"
+  },
+  "cpe160_c": {
+   "charge": 0,
+   "formula": "C39H74N1O8P1"
+  },
+  "cpe180_c": {
+   "charge": 0,
+   "formula": "C43H82N1O8P1"
+  },
+  "cpg160_c": {
+   "charge": -1,
+   "formula": "C40H74O10P1"
+  },
+  "cpg180_c": {
+   "charge": -1,
+   "formula": "C44H82O10P1"
+  },
+  "cpgn_c": {
+   "charge": -1,
+   "formula": "C35H52N6O13Fe"
+  },
+  "cpgn_e": {
+   "charge": -1,
+   "formula": "C35H52N6O13Fe"
+  },
+  "cpgn_p": {
+   "charge": -1,
+   "formula": "C35H52N6O13Fe"
+  },
+  "cpgn_un_c": {
+   "charge": -4,
+   "formula": "C35H52N6O13"
+  },
+  "cpgn_un_e": {
+   "charge": -4,
+   "formula": "C35H52N6O13"
+  },
+  "cpgn_un_p": {
+   "charge": -4,
+   "formula": "C35H52N6O13"
+  },
+  "cph4_c": {
+   "charge": -1,
+   "formula": "C7H8N5O3"
+  },
+  "cpmp_c": {
+   "charge": -1,
+   "formula": "C10H13N5O8P"
+  },
+  "cpppg3_c": {
+   "charge": -4,
+   "formula": "C36H40N4O8"
+  },
+  "crnDcoa_c": {
+   "charge": -3,
+   "formula": "C28H46N8O18P3S"
+  },
+  "crn__D_c": {
+   "charge": 0,
+   "formula": "C7H15NO3"
+  },
+  "crn__D_e": {
+   "charge": 0,
+   "formula": "C7H15NO3"
+  },
+  "crn__D_p": {
+   "charge": 0,
+   "formula": "C7H15NO3"
+  },
+  "crn_c": {
+   "charge": 0,
+   "formula": "C7H15NO3"
+  },
+  "crn_e": {
+   "charge": 0,
+   "formula": "C7H15NO3"
+  },
+  "crn_p": {
+   "charge": 0,
+   "formula": "C7H15NO3"
+  },
+  "crncoa_c": {
+   "charge": -3,
+   "formula": "C28H46N8O18P3S"
+  },
+  "cs1_e": {
+   "charge": 1,
+   "formula": "Cs"
+  },
+  "cs1_p": {
+   "charge": 1,
+   "formula": "Cs"
+  },
+  "csn_c": {
+   "charge": 0,
+   "formula": "C4H5N3O"
+  },
+  "csn_e": {
+   "charge": 0,
+   "formula": "C4H5N3O"
+  },
+  "csn_p": {
+   "charge": 0,
+   "formula": "C4H5N3O"
+  },
+  "ctbt_c": {
+   "charge": 0,
+   "formula": "C7H13NO2"
+  },
+  "ctbt_p": {
+   "charge": 0,
+   "formula": "C7H13NO2"
+  },
+  "ctbtcoa_c": {
+   "charge": -3,
+   "formula": "C28H44N8O17P3S"
+  },
+  "ctp_c": {
+   "charge": -4,
+   "formula": "C9H12N3O14P3"
+  },
+  "cu2_c": {
+   "charge": 2,
+   "formula": "Cu"
+  },
+  "cu2_e": {
+   "charge": 2,
+   "formula": "Cu"
+  },
+  "cu2_p": {
+   "charge": 2,
+   "formula": "Cu"
+  },
+  "cu_c": {
+   "charge": 1,
+   "formula": "Cu"
+  },
+  "cu_e": {
+   "charge": 1,
+   "formula": "Cu"
+  },
+  "cu_p": {
+   "charge": 1,
+   "formula": "Cu"
+  },
+  "cur_c": {
+   "charge": 0,
+   "formula": "C21H20O6"
+  },
+  "cxsam_c": {
+   "charge": 0,
+   "formula": "C16H22N6O7S"
+  },
+  "cyan_c": {
+   "charge": 0,
+   "formula": "CHN"
+  },
+  "cyan_e": {
+   "charge": 0,
+   "formula": "CHN"
+  },
+  "cyan_p": {
+   "charge": 0,
+   "formula": "CHN"
+  },
+  "cynt_c": {
+   "charge": -1,
+   "formula": "CNO"
+  },
+  "cynt_e": {
+   "charge": -1,
+   "formula": "CNO"
+  },
+  "cynt_p": {
+   "charge": -1,
+   "formula": "CNO"
+  },
+  "cys__D_c": {
+   "charge": 0,
+   "formula": "C3H7NO2S"
+  },
+  "cys__D_e": {
+   "charge": 0,
+   "formula": "C3H7NO2S"
+  },
+  "cys__D_p": {
+   "charge": 0,
+   "formula": "C3H7NO2S"
+  },
+  "cys__L_c": {
+   "charge": 0,
+   "formula": "C3H7NO2S"
+  },
+  "cys__L_e": {
+   "charge": 0,
+   "formula": "C3H7NO2S"
+  },
+  "cys__L_p": {
+   "charge": 0,
+   "formula": "C3H7NO2S"
+  },
+  "cysi__L_c": {
+   "charge": 0,
+   "formula": "C6H12N2O4S2"
+  },
+  "cysi__L_e": {
+   "charge": 0,
+   "formula": "C6H12N2O4S2"
+  },
+  "cysi__L_p": {
+   "charge": 0,
+   "formula": "C6H12N2O4S2"
+  },
+  "cyst__L_c": {
+   "charge": 0,
+   "formula": "C7H14N2O4S"
+  },
+  "cytd_c": {
+   "charge": 0,
+   "formula": "C9H13N3O5"
+  },
+  "cytd_e": {
+   "charge": 0,
+   "formula": "C9H13N3O5"
+  },
+  "cytd_p": {
+   "charge": 0,
+   "formula": "C9H13N3O5"
+  },
+  "dad_2_c": {
+   "charge": 0,
+   "formula": "C10H13N5O3"
+  },
+  "dad_2_e": {
+   "charge": 0,
+   "formula": "C10H13N5O3"
+  },
+  "dad_2_p": {
+   "charge": 0,
+   "formula": "C10H13N5O3"
+  },
+  "dad_5_c": {
+   "charge": 0,
+   "formula": "C10H13N5O3"
+  },
+  "dadp_c": {
+   "charge": -3,
+   "formula": "C10H12N5O9P2"
+  },
+  "damp_c": {
+   "charge": -2,
+   "formula": "C10H12N5O6P"
+  },
+  "damp_e": {
+   "charge": -2,
+   "formula": "C10H12N5O6P"
+  },
+  "damp_p": {
+   "charge": -2,
+   "formula": "C10H12N5O6P"
+  },
+  "dann_c": {
+   "charge": 1,
+   "formula": "C9H21N2O2"
+  },
+  "datp_c": {
+   "charge": -4,
+   "formula": "C10H12N5O12P3"
+  },
+  "db4p_c": {
+   "charge": -2,
+   "formula": "C4H7O6P"
+  },
+  "dc2coa_c": {
+   "charge": -4,
+   "formula": "C31H48N7O17P3S"
+  },
+  "dcaACP_c": {
+   "charge": -1,
+   "formula": "C21H39N2O8PRS"
+  },
+  "dca_c": {
+   "charge": -1,
+   "formula": "C10H19O2"
+  },
+  "dca_e": {
+   "charge": -1,
+   "formula": "C10H19O2"
+  },
+  "dca_p": {
+   "charge": -1,
+   "formula": "C10H19O2"
+  },
+  "dcacoa_c": {
+   "charge": -4,
+   "formula": "C31H50N7O17P3S"
+  },
+  "dcamp_c": {
+   "charge": -4,
+   "formula": "C14H14N5O11P"
+  },
+  "dcdp_c": {
+   "charge": -3,
+   "formula": "C9H12N3O10P2"
+  },
+  "dcmp_c": {
+   "charge": -2,
+   "formula": "C9H12N3O7P"
+  },
+  "dcmp_e": {
+   "charge": -2,
+   "formula": "C9H12N3O7P"
+  },
+  "dcmp_p": {
+   "charge": -2,
+   "formula": "C9H12N3O7P"
+  },
+  "dctp_c": {
+   "charge": -4,
+   "formula": "C9H12N3O13P3"
+  },
+  "dcyt_c": {
+   "charge": 0,
+   "formula": "C9H13N3O4"
+  },
+  "dcyt_e": {
+   "charge": 0,
+   "formula": "C9H13N3O4"
+  },
+  "dcyt_p": {
+   "charge": 0,
+   "formula": "C9H13N3O4"
+  },
+  "dd2coa_c": {
+   "charge": -4,
+   "formula": "C33H52N7O17P3S"
+  },
+  "ddcaACP_c": {
+   "charge": -1,
+   "formula": "C23H43N2O8PRS"
+  },
+  "ddca_c": {
+   "charge": -1,
+   "formula": "C12H23O2"
+  },
+  "ddca_e": {
+   "charge": -1,
+   "formula": "C12H23O2"
+  },
+  "ddca_p": {
+   "charge": -1,
+   "formula": "C12H23O2"
+  },
+  "ddcacoa_c": {
+   "charge": -4,
+   "formula": "C33H54N7O17P3S"
+  },
+  "ddcap_c": {
+   "charge": -1,
+   "formula": "C12H24O5P1"
+  },
+  "dgdp_c": {
+   "charge": -3,
+   "formula": "C10H12N5O10P2"
+  },
+  "dgmp_c": {
+   "charge": -2,
+   "formula": "C10H12N5O7P"
+  },
+  "dgmp_e": {
+   "charge": -2,
+   "formula": "C10H12N5O7P"
+  },
+  "dgmp_p": {
+   "charge": -2,
+   "formula": "C10H12N5O7P"
+  },
+  "dgslnt_c": {
+   "charge": -2,
+   "formula": "C20H30N6O12S2Se"
+  },
+  "dgsn_c": {
+   "charge": 0,
+   "formula": "C10H13N5O4"
+  },
+  "dgsn_e": {
+   "charge": 0,
+   "formula": "C10H13N5O4"
+  },
+  "dgsn_p": {
+   "charge": 0,
+   "formula": "C10H13N5O4"
+  },
+  "dgtp_c": {
+   "charge": -4,
+   "formula": "C10H12N5O13P3"
+  },
+  "dha_c": {
+   "charge": 0,
+   "formula": "C3H6O3"
+  },
+  "dha_e": {
+   "charge": 0,
+   "formula": "C3H6O3"
+  },
+  "dha_p": {
+   "charge": 0,
+   "formula": "C3H6O3"
+  },
+  "dhap_c": {
+   "charge": -2,
+   "formula": "C3H5O6P"
+  },
+  "dhcholn_c": {
+   "charge": -1,
+   "formula": "C24H37O5"
+  },
+  "dhcinnm_c": {
+   "charge": -1,
+   "formula": "C9H7O4"
+  },
+  "dhcur_c": {
+   "charge": 0,
+   "formula": "C21H22O6"
+  },
+  "dhf_c": {
+   "charge": -2,
+   "formula": "C19H19N7O6"
+  },
+  "dhgly_c": {
+   "charge": -1,
+   "formula": "C2H2NO2"
+  },
+  "dhmpt_c": {
+   "charge": 0,
+   "formula": "C9H13N5O4"
+  },
+  "dhmptp_c": {
+   "charge": -4,
+   "formula": "C9H12N5O13P3"
+  },
+  "dhna_c": {
+   "charge": -1,
+   "formula": "C11H7O4"
+  },
+  "dhnpt_c": {
+   "charge": 0,
+   "formula": "C9H13N5O4"
+  },
+  "dhor__S_c": {
+   "charge": -1,
+   "formula": "C5H5N2O4"
+  },
+  "dhpmp_c": {
+   "charge": -2,
+   "formula": "C9H12N5O7P"
+  },
+  "dhpppn_c": {
+   "charge": -1,
+   "formula": "C9H9O4"
+  },
+  "dhps_c": {
+   "charge": -1,
+   "formula": "C3H7O5S"
+  },
+  "dhps_e": {
+   "charge": -1,
+   "formula": "C3H7O5S"
+  },
+  "dhps_p": {
+   "charge": -1,
+   "formula": "C3H7O5S"
+  },
+  "dhpt_c": {
+   "charge": -1,
+   "formula": "C14H13N6O3"
+  },
+  "dhptd_c": {
+   "charge": 0,
+   "formula": "C5H8O4"
+  },
+  "dhptdd_c": {
+   "charge": -2,
+   "formula": "C5H7O7P"
+  },
+  "dhptdn_c": {
+   "charge": 0,
+   "formula": "C6H6N4"
+  },
+  "dhptdp_c": {
+   "charge": -2,
+   "formula": "C5H7O7P"
+  },
+  "didp_c": {
+   "charge": -3,
+   "formula": "C10H11N4O10P2"
+  },
+  "dimp_c": {
+   "charge": -2,
+   "formula": "C10H11N4O7P"
+  },
+  "dimp_e": {
+   "charge": -2,
+   "formula": "C10H11N4O7P"
+  },
+  "dimp_p": {
+   "charge": -2,
+   "formula": "C10H11N4O7P"
+  },
+  "din_c": {
+   "charge": 0,
+   "formula": "C10H12N4O4"
+  },
+  "din_e": {
+   "charge": 0,
+   "formula": "C10H12N4O4"
+  },
+  "din_p": {
+   "charge": 0,
+   "formula": "C10H12N4O4"
+  },
+  "ditp_c": {
+   "charge": -4,
+   "formula": "C10H11N4O13P3"
+  },
+  "dkdglcn_c": {
+   "charge": -1,
+   "formula": "C6H7O6"
+  },
+  "dmbzid_c": {
+   "charge": 0,
+   "formula": "C9H10N2"
+  },
+  "dmlz_c": {
+   "charge": 0,
+   "formula": "C13H18N4O6"
+  },
+  "dmpp_c": {
+   "charge": -3,
+   "formula": "C5H9O7P2"
+  },
+  "dms_c": {
+   "charge": 0,
+   "formula": "C2H6S"
+  },
+  "dms_e": {
+   "charge": 0,
+   "formula": "C2H6S"
+  },
+  "dms_p": {
+   "charge": 0,
+   "formula": "C2H6S"
+  },
+  "dmso_c": {
+   "charge": 0,
+   "formula": "C2H6OS"
+  },
+  "dmso_e": {
+   "charge": 0,
+   "formula": "C2H6OS"
+  },
+  "dmso_p": {
+   "charge": 0,
+   "formula": "C2H6OS"
+  },
+  "dnad_c": {
+   "charge": -2,
+   "formula": "C21H24N6O15P2"
+  },
+  "dopa_e": {
+   "charge": 1,
+   "formula": "C8H12NO2"
+  },
+  "dopa_p": {
+   "charge": 1,
+   "formula": "C8H12NO2"
+  },
+  "doxrbcn_e": {
+   "charge": 0,
+   "formula": "C27H29NO11"
+  },
+  "doxrbcn_p": {
+   "charge": 0,
+   "formula": "C27H29NO11"
+  },
+  "dpcoa_c": {
+   "charge": -2,
+   "formula": "C21H33N7O13P2S"
+  },
+  "dsbaox_p": {
+   "charge": 0,
+   "formula": "X"
+  },
+  "dsbard_p": {
+   "charge": 0,
+   "formula": "XH2"
+  },
+  "dsbcox_p": {
+   "charge": 0,
+   "formula": "X"
+  },
+  "dsbcrd_p": {
+   "charge": 0,
+   "formula": "XH2"
+  },
+  "dsbdox_c": {
+   "charge": 0,
+   "formula": "X"
+  },
+  "dsbdrd_c": {
+   "charge": 0,
+   "formula": "XH2"
+  },
+  "dsbgox_p": {
+   "charge": 0,
+   "formula": "X"
+  },
+  "dsbgrd_p": {
+   "charge": 0,
+   "formula": "XH2"
+  },
+  "dscl_c": {
+   "charge": -7,
+   "formula": "C42H41N4O16"
+  },
+  "dt5hsu_c": {
+   "charge": -1,
+   "formula": "C6H7O6"
+  },
+  "dtbt_c": {
+   "charge": -1,
+   "formula": "C10H17N2O3"
+  },
+  "dtdp4aaddg_c": {
+   "charge": -2,
+   "formula": "C18H27N3O15P2"
+  },
+  "dtdp4addg_c": {
+   "charge": -1,
+   "formula": "C16H26N3O14P2"
+  },
+  "dtdp4d6dg_c": {
+   "charge": -2,
+   "formula": "C16H22N2O15P2"
+  },
+  "dtdp4d6dm_c": {
+   "charge": -2,
+   "formula": "C16H22N2O15P2"
+  },
+  "dtdp_c": {
+   "charge": -3,
+   "formula": "C10H13N2O11P2"
+  },
+  "dtdpglu_c": {
+   "charge": -2,
+   "formula": "C16H24N2O16P2"
+  },
+  "dtdprmn_c": {
+   "charge": -2,
+   "formula": "C16H24N2O15P2"
+  },
+  "dtgcl_c": {
+   "charge": 0,
+   "formula": "C4H10O2S2"
+  },
+  "dtmp_c": {
+   "charge": -2,
+   "formula": "C10H13N2O8P"
+  },
+  "dtmp_e": {
+   "charge": -2,
+   "formula": "C10H13N2O8P"
+  },
+  "dtmp_p": {
+   "charge": -2,
+   "formula": "C10H13N2O8P"
+  },
+  "dttp_c": {
+   "charge": -4,
+   "formula": "C10H13N2O14P3"
+  },
+  "dudp_c": {
+   "charge": -3,
+   "formula": "C9H11N2O11P2"
+  },
+  "dump_c": {
+   "charge": -2,
+   "formula": "C9H11N2O8P"
+  },
+  "dump_e": {
+   "charge": -2,
+   "formula": "C9H11N2O8P"
+  },
+  "dump_p": {
+   "charge": -2,
+   "formula": "C9H11N2O8P"
+  },
+  "duri_c": {
+   "charge": 0,
+   "formula": "C9H12N2O5"
+  },
+  "duri_e": {
+   "charge": 0,
+   "formula": "C9H12N2O5"
+  },
+  "duri_p": {
+   "charge": 0,
+   "formula": "C9H12N2O5"
+  },
+  "dutp_c": {
+   "charge": -4,
+   "formula": "C9H11N2O14P3"
+  },
+  "dxyl5p_c": {
+   "charge": -2,
+   "formula": "C5H9O7P"
+  },
+  "dxyl_c": {
+   "charge": 0,
+   "formula": "C5H10O4"
+  },
+  "dxylnt_c": {
+   "charge": -1,
+   "formula": "C5H9O6"
+  },
+  "dxylnt_e": {
+   "charge": -1,
+   "formula": "C5H9O6"
+  },
+  "dxylnt_p": {
+   "charge": -1,
+   "formula": "C5H9O6"
+  },
+  "e4p_c": {
+   "charge": -2,
+   "formula": "C4H7O7P"
+  },
+  "eca2und_p": {
+   "charge": -4,
+   "formula": "C103H162N6O37P2"
+  },
+  "eca3und_p": {
+   "charge": -5,
+   "formula": "C127H198N9O52P2"
+  },
+  "eca4colipa_e": {
+   "charge": -15,
+   "formula": "C272H447N14O160P4"
+  },
+  "eca4colipa_p": {
+   "charge": -15,
+   "formula": "C272H447N14O160P4"
+  },
+  "eca4und_p": {
+   "charge": -6,
+   "formula": "C151H234N12O67P2"
+  },
+  "egmeACP_c": {
+   "charge": -1,
+   "formula": "C17H27N2O10PRS"
+  },
+  "eig3p_c": {
+   "charge": -2,
+   "formula": "C6H9N2O6P"
+  },
+  "enlipa_e": {
+   "charge": -6,
+   "formula": "C112H202N3O42P3"
+  },
+  "enlipa_p": {
+   "charge": -6,
+   "formula": "C112H202N3O42P3"
+  },
+  "enter_c": {
+   "charge": 0,
+   "formula": "C30H27N3O15"
+  },
+  "enter_e": {
+   "charge": 0,
+   "formula": "C30H27N3O15"
+  },
+  "enter_p": {
+   "charge": 0,
+   "formula": "C30H27N3O15"
+  },
+  "epmeACP_c": {
+   "charge": -1,
+   "formula": "C19H31N2O10PRS"
+  },
+  "erthrs_c": {
+   "charge": 0,
+   "formula": "C4H8O4"
+  },
+  "etha_c": {
+   "charge": 1,
+   "formula": "C2H8NO"
+  },
+  "etha_e": {
+   "charge": 1,
+   "formula": "C2H8NO"
+  },
+  "etha_p": {
+   "charge": 1,
+   "formula": "C2H8NO"
+  },
+  "ethso3_c": {
+   "charge": -1,
+   "formula": "C2H5O3S"
+  },
+  "ethso3_e": {
+   "charge": -1,
+   "formula": "C2H5O3S"
+  },
+  "ethso3_p": {
+   "charge": -1,
+   "formula": "C2H5O3S"
+  },
+  "etoh_c": {
+   "charge": 0,
+   "formula": "C2H6O"
+  },
+  "etoh_e": {
+   "charge": 0,
+   "formula": "C2H6O"
+  },
+  "etoh_p": {
+   "charge": 0,
+   "formula": "C2H6O"
+  },
+  "f1p_c": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "f6p_c": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "f6p_e": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "f6p_p": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "f_c": {
+   "charge": -1,
+   "formula": "F"
+  },
+  "f_e": {
+   "charge": -1,
+   "formula": "F"
+  },
+  "f_p": {
+   "charge": -1,
+   "formula": "F"
+  },
+  "fad_c": {
+   "charge": -2,
+   "formula": "C27H31N9O15P2"
+  },
+  "fad_e": {
+   "charge": -2,
+   "formula": "C27H31N9O15P2"
+  },
+  "fad_p": {
+   "charge": -2,
+   "formula": "C27H31N9O15P2"
+  },
+  "fadh2_c": {
+   "charge": -2,
+   "formula": "C27H33N9O15P2"
+  },
+  "fald_c": {
+   "charge": 0,
+   "formula": "CH2O"
+  },
+  "fald_e": {
+   "charge": 0,
+   "formula": "CH2O"
+  },
+  "fald_p": {
+   "charge": 0,
+   "formula": "CH2O"
+  },
+  "fc1p_c": {
+   "charge": -2,
+   "formula": "C6H11O8P"
+  },
+  "fcl__L_c": {
+   "charge": 0,
+   "formula": "C6H12O5"
+  },
+  "fdp_c": {
+   "charge": -4,
+   "formula": "C6H10O12P2"
+  },
+  "fe2_c": {
+   "charge": 2,
+   "formula": "Fe"
+  },
+  "fe2_e": {
+   "charge": 2,
+   "formula": "Fe"
+  },
+  "fe2_p": {
+   "charge": 2,
+   "formula": "Fe"
+  },
+  "fe3_c": {
+   "charge": 3,
+   "formula": "Fe"
+  },
+  "fe3_e": {
+   "charge": 3,
+   "formula": "Fe"
+  },
+  "fe3_p": {
+   "charge": 3,
+   "formula": "Fe"
+  },
+  "fe3dcit_c": {
+   "charge": -3,
+   "formula": "C12H10FeO14"
+  },
+  "fe3dcit_e": {
+   "charge": -3,
+   "formula": "C12H10FeO14"
+  },
+  "fe3dcit_p": {
+   "charge": -3,
+   "formula": "C12H10FeO14"
+  },
+  "fe3dhbzs3_c": {
+   "charge": 3,
+   "formula": "C30H29FeN3O16"
+  },
+  "fe3dhbzs3_p": {
+   "charge": 3,
+   "formula": "C30H29FeN3O16"
+  },
+  "fe3dhbzs_e": {
+   "charge": 2,
+   "formula": "C10H10NO6Fe"
+  },
+  "fe3dhbzs_p": {
+   "charge": 2,
+   "formula": "C10H10NO6Fe"
+  },
+  "fe3hox_c": {
+   "charge": 0,
+   "formula": "C9H18O6N3Fe"
+  },
+  "fe3hox_e": {
+   "charge": 0,
+   "formula": "C9H18O6N3Fe"
+  },
+  "fe3hox_p": {
+   "charge": 0,
+   "formula": "C9H18O6N3Fe"
+  },
+  "fe3hox_un_c": {
+   "charge": -3,
+   "formula": "C9H18O6N3"
+  },
+  "fe3hox_un_e": {
+   "charge": -3,
+   "formula": "C9H18O6N3"
+  },
+  "fe3hox_un_p": {
+   "charge": -3,
+   "formula": "C9H18O6N3"
+  },
+  "fecrm_c": {
+   "charge": 0,
+   "formula": "C27H42FeN9O12"
+  },
+  "fecrm_e": {
+   "charge": 0,
+   "formula": "C27H42FeN9O12"
+  },
+  "fecrm_p": {
+   "charge": 0,
+   "formula": "C27H42FeN9O12"
+  },
+  "fecrm_un_c": {
+   "charge": -3,
+   "formula": "C27H42N9O12"
+  },
+  "fecrm_un_e": {
+   "charge": -3,
+   "formula": "C27H42N9O12"
+  },
+  "fecrm_un_p": {
+   "charge": -3,
+   "formula": "C27H42N9O12"
+  },
+  "feenter_c": {
+   "charge": 3,
+   "formula": "C30H27FeN3O15"
+  },
+  "feenter_e": {
+   "charge": 3,
+   "formula": "C30H27FeN3O15"
+  },
+  "feenter_p": {
+   "charge": 3,
+   "formula": "C30H27FeN3O15"
+  },
+  "feoxam_c": {
+   "charge": 1,
+   "formula": "C25H46FeN6O8"
+  },
+  "feoxam_e": {
+   "charge": 1,
+   "formula": "C25H46FeN6O8"
+  },
+  "feoxam_p": {
+   "charge": 1,
+   "formula": "C25H46FeN6O8"
+  },
+  "feoxam_un_c": {
+   "charge": -2,
+   "formula": "C25H46N6O8"
+  },
+  "feoxam_un_e": {
+   "charge": -2,
+   "formula": "C25H46N6O8"
+  },
+  "feoxam_un_p": {
+   "charge": -2,
+   "formula": "C25H46N6O8"
+  },
+  "fgam_c": {
+   "charge": -2,
+   "formula": "C8H13N2O9P"
+  },
+  "flxr_c": {
+   "charge": -1,
+   "formula": "XH"
+  },
+  "flxso_c": {
+   "charge": 0,
+   "formula": "XH"
+  },
+  "fmn_c": {
+   "charge": -2,
+   "formula": "C17H19N4O9P"
+  },
+  "fmn_e": {
+   "charge": -2,
+   "formula": "C17H19N4O9P"
+  },
+  "fmn_p": {
+   "charge": -2,
+   "formula": "C17H19N4O9P"
+  },
+  "fmnh2_c": {
+   "charge": -2,
+   "formula": "C17H21N4O9P"
+  },
+  "for_c": {
+   "charge": -1,
+   "formula": "CH1O2"
+  },
+  "for_e": {
+   "charge": -1,
+   "formula": "CH1O2"
+  },
+  "for_p": {
+   "charge": -1,
+   "formula": "CH1O2"
+  },
+  "forcoa_c": {
+   "charge": -4,
+   "formula": "C22H32N7O17P3S"
+  },
+  "fpram_c": {
+   "charge": -1,
+   "formula": "C8H15N3O8P"
+  },
+  "fprica_c": {
+   "charge": -2,
+   "formula": "C10H13N4O9P"
+  },
+  "frdp_c": {
+   "charge": -3,
+   "formula": "C15H25O7P2"
+  },
+  "fru_c": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "fru_e": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "fru_p": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "frulys_c": {
+   "charge": 1,
+   "formula": "C12H25N2O7"
+  },
+  "frulys_e": {
+   "charge": 1,
+   "formula": "C12H25N2O7"
+  },
+  "frulys_p": {
+   "charge": 1,
+   "formula": "C12H25N2O7"
+  },
+  "frulysp_c": {
+   "charge": -1,
+   "formula": "C12H24N2O10P"
+  },
+  "fruur_c": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "fruur_e": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "fruur_p": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "fuc__L_c": {
+   "charge": 0,
+   "formula": "C6H12O5"
+  },
+  "fuc__L_e": {
+   "charge": 0,
+   "formula": "C6H12O5"
+  },
+  "fuc__L_p": {
+   "charge": 0,
+   "formula": "C6H12O5"
+  },
+  "fum_c": {
+   "charge": -2,
+   "formula": "C4H2O4"
+  },
+  "fum_e": {
+   "charge": -2,
+   "formula": "C4H2O4"
+  },
+  "fum_p": {
+   "charge": -2,
+   "formula": "C4H2O4"
+  },
+  "fusa_e": {
+   "charge": 0,
+   "formula": "C31H48O5"
+  },
+  "fusa_p": {
+   "charge": 0,
+   "formula": "C31H48O5"
+  },
+  "g1p_c": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "g1p_e": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "g1p_p": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "g3p_c": {
+   "charge": -2,
+   "formula": "C3H5O6P"
+  },
+  "g3pc_c": {
+   "charge": 0,
+   "formula": "C8H20NO6P"
+  },
+  "g3pc_e": {
+   "charge": 0,
+   "formula": "C8H20NO6P"
+  },
+  "g3pc_p": {
+   "charge": 0,
+   "formula": "C8H20NO6P"
+  },
+  "g3pe_c": {
+   "charge": 0,
+   "formula": "C5H14NO6P"
+  },
+  "g3pe_e": {
+   "charge": 0,
+   "formula": "C5H14NO6P"
+  },
+  "g3pe_p": {
+   "charge": 0,
+   "formula": "C5H14NO6P"
+  },
+  "g3pg_c": {
+   "charge": -1,
+   "formula": "C6H14O8P"
+  },
+  "g3pg_e": {
+   "charge": -1,
+   "formula": "C6H14O8P"
+  },
+  "g3pg_p": {
+   "charge": -1,
+   "formula": "C6H14O8P"
+  },
+  "g3pi_c": {
+   "charge": -1,
+   "formula": "C9H18O11P"
+  },
+  "g3pi_e": {
+   "charge": -1,
+   "formula": "C9H18O11P"
+  },
+  "g3pi_p": {
+   "charge": -1,
+   "formula": "C9H18O11P"
+  },
+  "g3ps_c": {
+   "charge": -1,
+   "formula": "C6H13NO8P"
+  },
+  "g3ps_e": {
+   "charge": -1,
+   "formula": "C6H13NO8P"
+  },
+  "g3ps_p": {
+   "charge": -1,
+   "formula": "C6H13NO8P"
+  },
+  "g6p_c": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "g6p_e": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "g6p_p": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "gagicolipa_c": {
+   "charge": -11,
+   "formula": "C157H271N2O84P4"
+  },
+  "gal1p_c": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "gal1p_e": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "gal1p_p": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "gal_bD_e": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "gal_bD_p": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "gal_c": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "gal_e": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "gal_p": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "galct__D_c": {
+   "charge": -2,
+   "formula": "C6H8O8"
+  },
+  "galct__D_e": {
+   "charge": -2,
+   "formula": "C6H8O8"
+  },
+  "galct__D_p": {
+   "charge": -2,
+   "formula": "C6H8O8"
+  },
+  "galctn__D_c": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "galctn__D_e": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "galctn__D_p": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "galctn__L_c": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "galctn__L_e": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "galctn__L_p": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "galt1p_c": {
+   "charge": -2,
+   "formula": "C6H13O9P"
+  },
+  "galt_e": {
+   "charge": 0,
+   "formula": "C6H14O6"
+  },
+  "galt_p": {
+   "charge": 0,
+   "formula": "C6H14O6"
+  },
+  "galur_c": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "galur_e": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "galur_p": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "gam1p_c": {
+   "charge": -1,
+   "formula": "C6H13NO8P"
+  },
+  "gam6p_c": {
+   "charge": -1,
+   "formula": "C6H13NO8P"
+  },
+  "gam6p_e": {
+   "charge": -1,
+   "formula": "C6H13NO8P"
+  },
+  "gam6p_p": {
+   "charge": -1,
+   "formula": "C6H13NO8P"
+  },
+  "gam_c": {
+   "charge": 1,
+   "formula": "C6H14NO5"
+  },
+  "gam_e": {
+   "charge": 1,
+   "formula": "C6H14NO5"
+  },
+  "gam_p": {
+   "charge": 1,
+   "formula": "C6H14NO5"
+  },
+  "gar_c": {
+   "charge": -1,
+   "formula": "C7H14N2O8P"
+  },
+  "garagund_c": {
+   "charge": -2,
+   "formula": "C77H125N1O22P2"
+  },
+  "gbbtn_c": {
+   "charge": 0,
+   "formula": "C7H15NO2"
+  },
+  "gbbtn_e": {
+   "charge": 0,
+   "formula": "C7H15NO2"
+  },
+  "gbbtn_p": {
+   "charge": 0,
+   "formula": "C7H15NO2"
+  },
+  "gcald_c": {
+   "charge": 0,
+   "formula": "C2H4O2"
+  },
+  "gdp_c": {
+   "charge": -3,
+   "formula": "C10H12N5O11P2"
+  },
+  "gdp_e": {
+   "charge": -3,
+   "formula": "C10H12N5O11P2"
+  },
+  "gdp_p": {
+   "charge": -3,
+   "formula": "C10H12N5O11P2"
+  },
+  "gdpddman_c": {
+   "charge": -2,
+   "formula": "C16H21N5O15P2"
+  },
+  "gdpfuc_c": {
+   "charge": -2,
+   "formula": "C16H23N5O15P2"
+  },
+  "gdpmann_c": {
+   "charge": -2,
+   "formula": "C16H23N5O16P2"
+  },
+  "gdpofuc_c": {
+   "charge": -2,
+   "formula": "C16H21N5O15P2"
+  },
+  "gdptp_c": {
+   "charge": -7,
+   "formula": "C10H11N5O20P5"
+  },
+  "gfgaragund_c": {
+   "charge": -2,
+   "formula": "C83H135N1O27P2"
+  },
+  "gg4abut_c": {
+   "charge": -1,
+   "formula": "C9H15O5N2"
+  },
+  "ggagicolipa_c": {
+   "charge": -11,
+   "formula": "C163H281N2O89P4"
+  },
+  "ggbutal_c": {
+   "charge": 0,
+   "formula": "C9H16O4N2"
+  },
+  "gggagicolipa_c": {
+   "charge": -11,
+   "formula": "C169H291N2O94P4"
+  },
+  "ggptrc_c": {
+   "charge": 1,
+   "formula": "C9H20O3N3"
+  },
+  "ghb_c": {
+   "charge": -1,
+   "formula": "C4H7O3"
+  },
+  "gicolipa_c": {
+   "charge": -11,
+   "formula": "C151H261N2O79P4"
+  },
+  "glc__D_c": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "glc__D_e": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "glc__D_p": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "glcn_c": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "glcn_e": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "glcn_p": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "glcr_c": {
+   "charge": -2,
+   "formula": "C6H8O8"
+  },
+  "glcr_e": {
+   "charge": -2,
+   "formula": "C6H8O8"
+  },
+  "glcr_p": {
+   "charge": -2,
+   "formula": "C6H8O8"
+  },
+  "glcur1p_e": {
+   "charge": -3,
+   "formula": "C6H8O10P"
+  },
+  "glcur1p_p": {
+   "charge": -3,
+   "formula": "C6H8O10P"
+  },
+  "glcur_c": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "glcur_e": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "glcur_p": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "gln__L_c": {
+   "charge": 0,
+   "formula": "C5H10N2O3"
+  },
+  "gln__L_e": {
+   "charge": 0,
+   "formula": "C5H10N2O3"
+  },
+  "gln__L_p": {
+   "charge": 0,
+   "formula": "C5H10N2O3"
+  },
+  "glu1sa_c": {
+   "charge": 0,
+   "formula": "C5H9NO3"
+  },
+  "glu5p_c": {
+   "charge": -2,
+   "formula": "C5H8NO7P"
+  },
+  "glu5sa_c": {
+   "charge": 0,
+   "formula": "C5H9NO3"
+  },
+  "glu__D_c": {
+   "charge": -1,
+   "formula": "C5H8NO4"
+  },
+  "glu__L_c": {
+   "charge": -1,
+   "formula": "C5H8NO4"
+  },
+  "glu__L_e": {
+   "charge": -1,
+   "formula": "C5H8NO4"
+  },
+  "glu__L_p": {
+   "charge": -1,
+   "formula": "C5H8NO4"
+  },
+  "glucys_c": {
+   "charge": -1,
+   "formula": "C8H13N2O5S"
+  },
+  "glutrna_c": {
+   "charge": 0,
+   "formula": "C5H7NO3R"
+  },
+  "glx_c": {
+   "charge": -1,
+   "formula": "C2H1O3"
+  },
+  "gly_c": {
+   "charge": 0,
+   "formula": "C2H5NO2"
+  },
+  "gly_e": {
+   "charge": 0,
+   "formula": "C2H5NO2"
+  },
+  "gly_p": {
+   "charge": 0,
+   "formula": "C2H5NO2"
+  },
+  "glyald_c": {
+   "charge": 0,
+   "formula": "C3H6O3"
+  },
+  "glyald_e": {
+   "charge": 0,
+   "formula": "C3H6O3"
+  },
+  "glyald_p": {
+   "charge": 0,
+   "formula": "C3H6O3"
+  },
+  "glyb_c": {
+   "charge": 0,
+   "formula": "C5H11NO2"
+  },
+  "glyb_e": {
+   "charge": 0,
+   "formula": "C5H11NO2"
+  },
+  "glyb_p": {
+   "charge": 0,
+   "formula": "C5H11NO2"
+  },
+  "glyc2p_c": {
+   "charge": -2,
+   "formula": "C3H7O6P"
+  },
+  "glyc2p_e": {
+   "charge": -2,
+   "formula": "C3H7O6P"
+  },
+  "glyc2p_p": {
+   "charge": -2,
+   "formula": "C3H7O6P"
+  },
+  "glyc3p_c": {
+   "charge": -2,
+   "formula": "C3H7O6P"
+  },
+  "glyc3p_e": {
+   "charge": -2,
+   "formula": "C3H7O6P"
+  },
+  "glyc3p_p": {
+   "charge": -2,
+   "formula": "C3H7O6P"
+  },
+  "glyc__R_c": {
+   "charge": -1,
+   "formula": "C3H5O4"
+  },
+  "glyc__R_e": {
+   "charge": -1,
+   "formula": "C3H5O4"
+  },
+  "glyc__R_p": {
+   "charge": -1,
+   "formula": "C3H5O4"
+  },
+  "glyc_c": {
+   "charge": 0,
+   "formula": "C3H8O3"
+  },
+  "glyc_e": {
+   "charge": 0,
+   "formula": "C3H8O3"
+  },
+  "glyc_p": {
+   "charge": 0,
+   "formula": "C3H8O3"
+  },
+  "glyclt_c": {
+   "charge": -1,
+   "formula": "C2H3O3"
+  },
+  "glyclt_e": {
+   "charge": -1,
+   "formula": "C2H3O3"
+  },
+  "glyclt_p": {
+   "charge": -1,
+   "formula": "C2H3O3"
+  },
+  "glycogen_c": {
+   "charge": 0,
+   "formula": "C6H10O5"
+  },
+  "gmeACP_c": {
+   "charge": -1,
+   "formula": "C17H29N2O10PRS"
+  },
+  "gmhep17bp_c": {
+   "charge": -4,
+   "formula": "C7H12O13P2"
+  },
+  "gmhep1p_c": {
+   "charge": -2,
+   "formula": "C7H13O10P"
+  },
+  "gmhep7p_c": {
+   "charge": -2,
+   "formula": "C7H13O10P"
+  },
+  "gmp_c": {
+   "charge": -2,
+   "formula": "C10H12N5O8P"
+  },
+  "gmp_e": {
+   "charge": -2,
+   "formula": "C10H12N5O8P"
+  },
+  "gmp_p": {
+   "charge": -2,
+   "formula": "C10H12N5O8P"
+  },
+  "gmplys_c": {
+   "charge": -1,
+   "formula": "C19H29N7O10P"
+  },
+  "gp4g_c": {
+   "charge": -4,
+   "formula": "C20H24N10O21P4"
+  },
+  "grdp_c": {
+   "charge": -3,
+   "formula": "C10H17O7P2"
+  },
+  "grxox_c": {
+   "charge": 0,
+   "formula": "X"
+  },
+  "grxrd_c": {
+   "charge": 0,
+   "formula": "XH2"
+  },
+  "gslnt_c": {
+   "charge": -1,
+   "formula": "C10H16N3O6SSe"
+  },
+  "gsn_c": {
+   "charge": 0,
+   "formula": "C10H13N5O5"
+  },
+  "gsn_e": {
+   "charge": 0,
+   "formula": "C10H13N5O5"
+  },
+  "gsn_p": {
+   "charge": 0,
+   "formula": "C10H13N5O5"
+  },
+  "gthox_c": {
+   "charge": -2,
+   "formula": "C20H30N6O12S2"
+  },
+  "gthox_e": {
+   "charge": -2,
+   "formula": "C20H30N6O12S2"
+  },
+  "gthox_p": {
+   "charge": -2,
+   "formula": "C20H30N6O12S2"
+  },
+  "gthrd_c": {
+   "charge": -1,
+   "formula": "C10H16N3O6S"
+  },
+  "gthrd_e": {
+   "charge": -1,
+   "formula": "C10H16N3O6S"
+  },
+  "gthrd_p": {
+   "charge": -1,
+   "formula": "C10H16N3O6S"
+  },
+  "gtp_c": {
+   "charge": -4,
+   "formula": "C10H12N5O14P3"
+  },
+  "gtp_e": {
+   "charge": -4,
+   "formula": "C10H12N5O14P3"
+  },
+  "gtp_p": {
+   "charge": -4,
+   "formula": "C10H12N5O14P3"
+  },
+  "gtspmd_c": {
+   "charge": 2,
+   "formula": "C17H36N6O5S"
+  },
+  "gua_c": {
+   "charge": 0,
+   "formula": "C5H5N5O"
+  },
+  "gua_e": {
+   "charge": 0,
+   "formula": "C5H5N5O"
+  },
+  "gua_p": {
+   "charge": 0,
+   "formula": "C5H5N5O"
+  },
+  "h2_c": {
+   "charge": 0,
+   "formula": "H2"
+  },
+  "h2_e": {
+   "charge": 0,
+   "formula": "H2"
+  },
+  "h2_p": {
+   "charge": 0,
+   "formula": "H2"
+  },
+  "h2mb4p_c": {
+   "charge": -3,
+   "formula": "C5H9O8P2"
+  },
+  "h2o2_c": {
+   "charge": 0,
+   "formula": "H2O2"
+  },
+  "h2o2_e": {
+   "charge": 0,
+   "formula": "H2O2"
+  },
+  "h2o2_p": {
+   "charge": 0,
+   "formula": "H2O2"
+  },
+  "h2o_c": {
+   "charge": 0,
+   "formula": "H2O"
+  },
+  "h2o_e": {
+   "charge": 0,
+   "formula": "H2O"
+  },
+  "h2o_p": {
+   "charge": 0,
+   "formula": "H2O"
+  },
+  "h2s_c": {
+   "charge": 0,
+   "formula": "H2S"
+  },
+  "h2s_e": {
+   "charge": 0,
+   "formula": "H2S"
+  },
+  "h2s_p": {
+   "charge": 0,
+   "formula": "H2S"
+  },
+  "h_c": {
+   "charge": 1,
+   "formula": "H"
+  },
+  "h_e": {
+   "charge": 1,
+   "formula": "H"
+  },
+  "h_p": {
+   "charge": 1,
+   "formula": "H"
+  },
+  "hacolipa_e": {
+   "charge": -11,
+   "formula": "C192H333N2O101P4"
+  },
+  "halipa_e": {
+   "charge": -6,
+   "formula": "C126H226N2O40P2"
+  },
+  "hco3_c": {
+   "charge": -1,
+   "formula": "CHO3"
+  },
+  "hcys__L_c": {
+   "charge": 0,
+   "formula": "C4H9NO2S"
+  },
+  "hdca_c": {
+   "charge": -1,
+   "formula": "C16H31O2"
+  },
+  "hdca_e": {
+   "charge": -1,
+   "formula": "C16H31O2"
+  },
+  "hdca_p": {
+   "charge": -1,
+   "formula": "C16H31O2"
+  },
+  "hdcap_c": {
+   "charge": -1,
+   "formula": "C16H32O5P"
+  },
+  "hdcea_c": {
+   "charge": -1,
+   "formula": "C16H29O2"
+  },
+  "hdcea_e": {
+   "charge": -1,
+   "formula": "C16H29O2"
+  },
+  "hdcea_p": {
+   "charge": -1,
+   "formula": "C16H29O2"
+  },
+  "hdceap_c": {
+   "charge": -1,
+   "formula": "C16H30O5P"
+  },
+  "hdcoa_c": {
+   "charge": -4,
+   "formula": "C37H60N7O17P3S"
+  },
+  "hdd2coa_c": {
+   "charge": -4,
+   "formula": "C37H60N7O17P3S"
+  },
+  "hdeACP_c": {
+   "charge": -1,
+   "formula": "C27H49N2O8PRS"
+  },
+  "hemeO_c": {
+   "charge": -2,
+   "formula": "C49H56FeN4O5"
+  },
+  "hexACP_c": {
+   "charge": -1,
+   "formula": "C17H31N2O8PRS"
+  },
+  "hg2_c": {
+   "charge": 2,
+   "formula": "Hg"
+  },
+  "hg2_e": {
+   "charge": 2,
+   "formula": "Hg"
+  },
+  "hg2_p": {
+   "charge": 2,
+   "formula": "Hg"
+  },
+  "hgmeACP_c": {
+   "charge": -1,
+   "formula": "C17H29N2O11PRS"
+  },
+  "hhlipa_c": {
+   "charge": -6,
+   "formula": "C124H220N2O51P2"
+  },
+  "his__L_c": {
+   "charge": 0,
+   "formula": "C6H9N3O2"
+  },
+  "his__L_e": {
+   "charge": 0,
+   "formula": "C6H9N3O2"
+  },
+  "his__L_p": {
+   "charge": 0,
+   "formula": "C6H9N3O2"
+  },
+  "hisp_c": {
+   "charge": -1,
+   "formula": "C6H11N3O4P"
+  },
+  "histd_c": {
+   "charge": 1,
+   "formula": "C6H12N3O"
+  },
+  "hkndd_c": {
+   "charge": -2,
+   "formula": "C9H8O6"
+  },
+  "hkntd_c": {
+   "charge": -2,
+   "formula": "C9H6O6"
+  },
+  "hlipa_c": {
+   "charge": -6,
+   "formula": "C117H208N2O45P2"
+  },
+  "hmbil_c": {
+   "charge": -8,
+   "formula": "C40H38N4O17"
+  },
+  "hmgth_c": {
+   "charge": -1,
+   "formula": "C11H18N3O7S"
+  },
+  "hom__L_c": {
+   "charge": 0,
+   "formula": "C4H9NO3"
+  },
+  "hom__L_e": {
+   "charge": 0,
+   "formula": "C4H9NO3"
+  },
+  "hom__L_p": {
+   "charge": 0,
+   "formula": "C4H9NO3"
+  },
+  "hphhlipa_c": {
+   "charge": -8,
+   "formula": "C131H231N2O60P3"
+  },
+  "hpmeACP_c": {
+   "charge": -1,
+   "formula": "C19H33N2O11PRS"
+  },
+  "hpyr_c": {
+   "charge": -1,
+   "formula": "C3H3O4"
+  },
+  "hqn_c": {
+   "charge": 0,
+   "formula": "C6H6O2"
+  },
+  "hx2coa_c": {
+   "charge": -4,
+   "formula": "C27H40N7O17P3S"
+  },
+  "hxa_c": {
+   "charge": -1,
+   "formula": "C6H11O2"
+  },
+  "hxa_e": {
+   "charge": -1,
+   "formula": "C6H11O2"
+  },
+  "hxa_p": {
+   "charge": -1,
+   "formula": "C6H11O2"
+  },
+  "hxan_c": {
+   "charge": 0,
+   "formula": "C5H4N4O"
+  },
+  "hxan_e": {
+   "charge": 0,
+   "formula": "C5H4N4O"
+  },
+  "hxan_p": {
+   "charge": 0,
+   "formula": "C5H4N4O"
+  },
+  "hxcoa_c": {
+   "charge": -4,
+   "formula": "C27H42N7O17P3S"
+  },
+  "iasp_c": {
+   "charge": -2,
+   "formula": "C4H3NO4"
+  },
+  "ichor_c": {
+   "charge": -2,
+   "formula": "C10H8O6"
+  },
+  "icit_c": {
+   "charge": -3,
+   "formula": "C6H5O7"
+  },
+  "icolipa_c": {
+   "charge": -11,
+   "formula": "C145H251N2O74P4"
+  },
+  "idon__L_c": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "idon__L_e": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "idon__L_p": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "idp_c": {
+   "charge": -3,
+   "formula": "C10H11N4O11P2"
+  },
+  "ile__L_c": {
+   "charge": 0,
+   "formula": "C6H13NO2"
+  },
+  "ile__L_e": {
+   "charge": 0,
+   "formula": "C6H13NO2"
+  },
+  "ile__L_p": {
+   "charge": 0,
+   "formula": "C6H13NO2"
+  },
+  "imacp_c": {
+   "charge": -2,
+   "formula": "C6H7N2O5P"
+  },
+  "imp_c": {
+   "charge": -2,
+   "formula": "C10H11N4O8P"
+  },
+  "imp_e": {
+   "charge": -2,
+   "formula": "C10H11N4O8P"
+  },
+  "imp_p": {
+   "charge": -2,
+   "formula": "C10H11N4O8P"
+  },
+  "indole_c": {
+   "charge": 0,
+   "formula": "C8H7N"
+  },
+  "indole_e": {
+   "charge": 0,
+   "formula": "C8H7N"
+  },
+  "indole_p": {
+   "charge": 0,
+   "formula": "C8H7N"
+  },
+  "inost_c": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "inost_e": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "inost_p": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "ins_c": {
+   "charge": 0,
+   "formula": "C10H12N4O5"
+  },
+  "ins_e": {
+   "charge": 0,
+   "formula": "C10H12N4O5"
+  },
+  "ins_p": {
+   "charge": 0,
+   "formula": "C10H12N4O5"
+  },
+  "ipdp_c": {
+   "charge": -3,
+   "formula": "C5H9O7P2"
+  },
+  "iprimv_c": {
+   "charge": 0,
+   "formula": "C11H20O10"
+  },
+  "iscs_c": {
+   "charge": 0,
+   "formula": "HSR"
+  },
+  "iscssh_c": {
+   "charge": 0,
+   "formula": "HS2R"
+  },
+  "iscu_2fe2s2_c": {
+   "charge": -4,
+   "formula": "O2S10Fe4R"
+  },
+  "iscu_2fe2s_c": {
+   "charge": -2,
+   "formula": "H4O2S8Fe2R"
+  },
+  "iscu_4fe4s_c": {
+   "charge": -2,
+   "formula": "H4O2S10Fe4R"
+  },
+  "iscu_c": {
+   "charge": 0,
+   "formula": "H8O2S6R"
+  },
+  "isetac_c": {
+   "charge": -1,
+   "formula": "C2H5O4S"
+  },
+  "isetac_e": {
+   "charge": -1,
+   "formula": "C2H5O4S"
+  },
+  "isetac_p": {
+   "charge": -1,
+   "formula": "C2H5O4S"
+  },
+  "itp_c": {
+   "charge": -4,
+   "formula": "C10H11N4O14P3"
+  },
+  "k_c": {
+   "charge": 1,
+   "formula": "K"
+  },
+  "k_e": {
+   "charge": 1,
+   "formula": "K"
+  },
+  "k_p": {
+   "charge": 1,
+   "formula": "K"
+  },
+  "kdo2lipid4L_c": {
+   "charge": -6,
+   "formula": "C96H170N2O38P2"
+  },
+  "kdo2lipid4_c": {
+   "charge": -6,
+   "formula": "C84H148N2O37P2"
+  },
+  "kdo2lipid4_e": {
+   "charge": -6,
+   "formula": "C84H148N2O37P2"
+  },
+  "kdo2lipid4_p": {
+   "charge": -6,
+   "formula": "C84H148N2O37P2"
+  },
+  "kdo2lipid4p_c": {
+   "charge": -6,
+   "formula": "C100H176N2O38P2"
+  },
+  "kdo8p_c": {
+   "charge": -3,
+   "formula": "C8H12O11P"
+  },
+  "kdo_c": {
+   "charge": -1,
+   "formula": "C8H13O8"
+  },
+  "kdolipid4_c": {
+   "charge": -5,
+   "formula": "C76H137N2O30P2"
+  },
+  "kphphhlipa_c": {
+   "charge": -11,
+   "formula": "C139H241N2O70P4"
+  },
+  "lac__D_c": {
+   "charge": -1,
+   "formula": "C3H5O3"
+  },
+  "lac__D_e": {
+   "charge": -1,
+   "formula": "C3H5O3"
+  },
+  "lac__D_p": {
+   "charge": -1,
+   "formula": "C3H5O3"
+  },
+  "lac__L_c": {
+   "charge": -1,
+   "formula": "C3H5O3"
+  },
+  "lac__L_e": {
+   "charge": -1,
+   "formula": "C3H5O3"
+  },
+  "lac__L_p": {
+   "charge": -1,
+   "formula": "C3H5O3"
+  },
+  "lald__D_c": {
+   "charge": 0,
+   "formula": "C3H6O2"
+  },
+  "lald__L_c": {
+   "charge": 0,
+   "formula": "C3H6O2"
+  },
+  "lcts_c": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "lcts_e": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "lcts_p": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "leu__L_c": {
+   "charge": 0,
+   "formula": "C6H13NO2"
+  },
+  "leu__L_e": {
+   "charge": 0,
+   "formula": "C6H13NO2"
+  },
+  "leu__L_p": {
+   "charge": 0,
+   "formula": "C6H13NO2"
+  },
+  "lgt__S_c": {
+   "charge": -1,
+   "formula": "C13H20N3O8S"
+  },
+  "lipa_c": {
+   "charge": -6,
+   "formula": "C110H196N2O39P2"
+  },
+  "lipa_cold_c": {
+   "charge": -6,
+   "formula": "C114H202N2O39P2"
+  },
+  "lipa_cold_e": {
+   "charge": -6,
+   "formula": "C114H202N2O39P2"
+  },
+  "lipa_cold_p": {
+   "charge": -6,
+   "formula": "C114H202N2O39P2"
+  },
+  "lipa_e": {
+   "charge": -6,
+   "formula": "C110H196N2O39P2"
+  },
+  "lipa_p": {
+   "charge": -6,
+   "formula": "C110H196N2O39P2"
+  },
+  "lipidA_c": {
+   "charge": -4,
+   "formula": "C68H126N2O23P2"
+  },
+  "lipidAds_c": {
+   "charge": -2,
+   "formula": "C68H127N2O20P"
+  },
+  "lipidX_c": {
+   "charge": -2,
+   "formula": "C34H64NO12P"
+  },
+  "lipoamp_c": {
+   "charge": -1,
+   "formula": "C18H25N5O8PS2"
+  },
+  "lipoate_c": {
+   "charge": 0,
+   "formula": "C8H14O2S2"
+  },
+  "lipoate_e": {
+   "charge": 0,
+   "formula": "C8H14O2S2"
+  },
+  "lipoate_p": {
+   "charge": 0,
+   "formula": "C8H14O2S2"
+  },
+  "lipopb_c": {
+   "charge": 1,
+   "formula": "C8H13OS2"
+  },
+  "lkdr_c": {
+   "charge": -1,
+   "formula": "C6H9O5"
+  },
+  "lpp_p": {
+   "charge": 0,
+   "formula": "XC16H30O1"
+  },
+  "lys__L_c": {
+   "charge": 1,
+   "formula": "C6H15N2O2"
+  },
+  "lys__L_e": {
+   "charge": 1,
+   "formula": "C6H15N2O2"
+  },
+  "lys__L_p": {
+   "charge": 1,
+   "formula": "C6H15N2O2"
+  },
+  "lyx__L_c": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "lyx__L_e": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "lyx__L_p": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "malACP_c": {
+   "charge": -2,
+   "formula": "C14H22N2O10PRS"
+  },
+  "mal__D_c": {
+   "charge": -2,
+   "formula": "C4H4O5"
+  },
+  "mal__D_e": {
+   "charge": -2,
+   "formula": "C4H4O5"
+  },
+  "mal__D_p": {
+   "charge": -2,
+   "formula": "C4H4O5"
+  },
+  "mal__L_c": {
+   "charge": -2,
+   "formula": "C4H4O5"
+  },
+  "mal__L_e": {
+   "charge": -2,
+   "formula": "C4H4O5"
+  },
+  "mal__L_p": {
+   "charge": -2,
+   "formula": "C4H4O5"
+  },
+  "malcoa_c": {
+   "charge": -5,
+   "formula": "C24H33N7O19P3S"
+  },
+  "malcoame_c": {
+   "charge": -4,
+   "formula": "C25H36N7O19P3S"
+  },
+  "malt6p_c": {
+   "charge": -2,
+   "formula": "C12H21O14P"
+  },
+  "malt_c": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "malt_e": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "malt_p": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "malthp_c": {
+   "charge": 0,
+   "formula": "C42H72O36"
+  },
+  "malthx_c": {
+   "charge": 0,
+   "formula": "C36H62O31"
+  },
+  "malthx_e": {
+   "charge": 0,
+   "formula": "C36H62O31"
+  },
+  "malthx_p": {
+   "charge": 0,
+   "formula": "C36H62O31"
+  },
+  "maltpt_c": {
+   "charge": 0,
+   "formula": "C30H52O26"
+  },
+  "maltpt_e": {
+   "charge": 0,
+   "formula": "C30H52O26"
+  },
+  "maltpt_p": {
+   "charge": 0,
+   "formula": "C30H52O26"
+  },
+  "malttr_c": {
+   "charge": 0,
+   "formula": "C18H32O16"
+  },
+  "malttr_e": {
+   "charge": 0,
+   "formula": "C18H32O16"
+  },
+  "malttr_p": {
+   "charge": 0,
+   "formula": "C18H32O16"
+  },
+  "maltttr_c": {
+   "charge": 0,
+   "formula": "C24H42O21"
+  },
+  "maltttr_e": {
+   "charge": 0,
+   "formula": "C24H42O21"
+  },
+  "maltttr_p": {
+   "charge": 0,
+   "formula": "C24H42O21"
+  },
+  "man1p_c": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "man6p_c": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "man6p_e": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "man6p_p": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "man6pglyc_c": {
+   "charge": -3,
+   "formula": "C9H14O12P"
+  },
+  "man_c": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "man_e": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "man_p": {
+   "charge": 0,
+   "formula": "C6H12O6"
+  },
+  "mana_c": {
+   "charge": -1,
+   "formula": "C6H11O7"
+  },
+  "manglyc_e": {
+   "charge": -1,
+   "formula": "C9H15O9"
+  },
+  "manglyc_p": {
+   "charge": -1,
+   "formula": "C9H15O9"
+  },
+  "mchtbs6p_c": {
+   "charge": -1,
+   "formula": "C14H26N2O13P"
+  },
+  "mdhdhf_c": {
+   "charge": 0,
+   "formula": "C5H8O4"
+  },
+  "melib_c": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "melib_e": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "melib_p": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "meoh_c": {
+   "charge": 0,
+   "formula": "CH4O1"
+  },
+  "meoh_e": {
+   "charge": 0,
+   "formula": "CH4O1"
+  },
+  "meoh_p": {
+   "charge": 0,
+   "formula": "CH4O1"
+  },
+  "mepn_c": {
+   "charge": -1,
+   "formula": "CH4O3P"
+  },
+  "mepn_e": {
+   "charge": -1,
+   "formula": "CH4O3P"
+  },
+  "mepn_p": {
+   "charge": -1,
+   "formula": "CH4O3P"
+  },
+  "mercpeth_c": {
+   "charge": 0,
+   "formula": "C2H6OS"
+  },
+  "mercppyr_c": {
+   "charge": -1,
+   "formula": "C3H3O3S"
+  },
+  "met__D_c": {
+   "charge": 0,
+   "formula": "C5H10NO2S"
+  },
+  "met__D_e": {
+   "charge": 0,
+   "formula": "C5H10NO2S"
+  },
+  "met__D_p": {
+   "charge": 0,
+   "formula": "C5H10NO2S"
+  },
+  "met__L_c": {
+   "charge": 0,
+   "formula": "C5H11NO2S"
+  },
+  "met__L_e": {
+   "charge": 0,
+   "formula": "C5H11NO2S"
+  },
+  "met__L_p": {
+   "charge": 0,
+   "formula": "C5H11NO2S"
+  },
+  "metglcur_c": {
+   "charge": -1,
+   "formula": "C7H11O7"
+  },
+  "metglcur_e": {
+   "charge": -1,
+   "formula": "C7H11O7"
+  },
+  "metglcur_p": {
+   "charge": -1,
+   "formula": "C7H11O7"
+  },
+  "methf_c": {
+   "charge": -1,
+   "formula": "C20H20N7O6"
+  },
+  "metsox_R__L_c": {
+   "charge": 0,
+   "formula": "C5H11NO3S"
+  },
+  "metsox_R__L_e": {
+   "charge": 0,
+   "formula": "C5H11NO3S"
+  },
+  "metsox_R__L_p": {
+   "charge": 0,
+   "formula": "C5H11NO3S"
+  },
+  "metsox_S__L_c": {
+   "charge": 0,
+   "formula": "C5H11NO3S"
+  },
+  "metsox_S__L_e": {
+   "charge": 0,
+   "formula": "C5H11NO3S"
+  },
+  "metsox_S__L_p": {
+   "charge": 0,
+   "formula": "C5H11NO3S"
+  },
+  "mg2_c": {
+   "charge": 2,
+   "formula": "Mg"
+  },
+  "mg2_e": {
+   "charge": 2,
+   "formula": "Mg"
+  },
+  "mg2_p": {
+   "charge": 2,
+   "formula": "Mg"
+  },
+  "mi1p__D_c": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "micit_c": {
+   "charge": -3,
+   "formula": "C7H7O7"
+  },
+  "mincyc_e": {
+   "charge": 0,
+   "formula": "C23H27N3O7"
+  },
+  "mincyc_p": {
+   "charge": 0,
+   "formula": "C23H27N3O7"
+  },
+  "minohp_e": {
+   "charge": -12,
+   "formula": "C6H6O24P6"
+  },
+  "minohp_p": {
+   "charge": -12,
+   "formula": "C6H6O24P6"
+  },
+  "mlthf_c": {
+   "charge": -2,
+   "formula": "C20H21N7O6"
+  },
+  "mmcoa__S_c": {
+   "charge": -5,
+   "formula": "C25H35N7O19P3S"
+  },
+  "mmet_c": {
+   "charge": 1,
+   "formula": "C6H14NO2S"
+  },
+  "mmet_e": {
+   "charge": 1,
+   "formula": "C6H14NO2S"
+  },
+  "mmet_p": {
+   "charge": 1,
+   "formula": "C6H14NO2S"
+  },
+  "mn2_c": {
+   "charge": 2,
+   "formula": "Mn"
+  },
+  "mn2_e": {
+   "charge": 2,
+   "formula": "Mn"
+  },
+  "mn2_p": {
+   "charge": 2,
+   "formula": "Mn"
+  },
+  "mnl1p_c": {
+   "charge": -2,
+   "formula": "C6H13O9P"
+  },
+  "mnl_e": {
+   "charge": 0,
+   "formula": "C6H14O6"
+  },
+  "mnl_p": {
+   "charge": 0,
+   "formula": "C6H14O6"
+  },
+  "moadamp_c": {
+   "charge": -1,
+   "formula": "C11H12N5O8P1X"
+  },
+  "moadcoo_c": {
+   "charge": -1,
+   "formula": "C1O2X"
+  },
+  "moadcosh_c": {
+   "charge": 0,
+   "formula": "C1H1O1S1X"
+  },
+  "mobd_c": {
+   "charge": -2,
+   "formula": "MoO4"
+  },
+  "mobd_e": {
+   "charge": -2,
+   "formula": "MoO4"
+  },
+  "mobd_p": {
+   "charge": -2,
+   "formula": "MoO4"
+  },
+  "moco_c": {
+   "charge": -2,
+   "formula": "C10H10N5O8PS2Mo"
+  },
+  "mococdp_c": {
+   "charge": -2,
+   "formula": "C19H22N8O15P2S2Mo"
+  },
+  "mocogdp_c": {
+   "charge": -2,
+   "formula": "C20H22N10O15P2S2Mo"
+  },
+  "mpt_c": {
+   "charge": -2,
+   "formula": "C10H10N5O6PS2Cu"
+  },
+  "mptamp_c": {
+   "charge": -2,
+   "formula": "C20H22N10O12P2S2Cu"
+  },
+  "mql8_c": {
+   "charge": 0,
+   "formula": "C51H74O2"
+  },
+  "mqn8_c": {
+   "charge": 0,
+   "formula": "C51H72O2"
+  },
+  "msa_c": {
+   "charge": -1,
+   "formula": "C3H3O3"
+  },
+  "mso3_c": {
+   "charge": -1,
+   "formula": "CH3O3S"
+  },
+  "mso3_e": {
+   "charge": -1,
+   "formula": "CH3O3S"
+  },
+  "mso3_p": {
+   "charge": -1,
+   "formula": "CH3O3S"
+  },
+  "mteo2_c": {
+   "charge": -1,
+   "formula": "CH3O3Te"
+  },
+  "mthgxl_c": {
+   "charge": 0,
+   "formula": "C3H4O2"
+  },
+  "mththf_c": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "mththf_e": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "mththf_p": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "murein3p3p_p": {
+   "charge": -4,
+   "formula": "C68H104N12O38"
+  },
+  "murein3px3p_p": {
+   "charge": -4,
+   "formula": "C68H102N12O37"
+  },
+  "murein3px4p_p": {
+   "charge": -4,
+   "formula": "C71H107N13O38"
+  },
+  "murein4p3p_p": {
+   "charge": -4,
+   "formula": "C71H109N13O39"
+  },
+  "murein4p4p_p": {
+   "charge": -4,
+   "formula": "C74H114N14O40"
+  },
+  "murein4px4p4p_p": {
+   "charge": -6,
+   "formula": "C111H169N21O59"
+  },
+  "murein4px4p_p": {
+   "charge": -4,
+   "formula": "C74H112N14O39"
+  },
+  "murein4px4px4p_p": {
+   "charge": -6,
+   "formula": "C111H167N21O58"
+  },
+  "murein5p3p_p": {
+   "charge": -4,
+   "formula": "C74H114N14O40"
+  },
+  "murein5p4p_p": {
+   "charge": -4,
+   "formula": "C77H119N15O41"
+  },
+  "murein5p5p5p_p": {
+   "charge": -6,
+   "formula": "C120H186N24O63"
+  },
+  "murein5p5p_p": {
+   "charge": -4,
+   "formula": "C80H124N16O42"
+  },
+  "murein5px3p_p": {
+   "charge": -4,
+   "formula": "C74H112N14O39"
+  },
+  "murein5px4p_p": {
+   "charge": -4,
+   "formula": "C77H117N15O40"
+  },
+  "murein5px4px4p_p": {
+   "charge": -6,
+   "formula": "C114H172N22O59"
+  },
+  "myrsACP_c": {
+   "charge": -1,
+   "formula": "C25H47N2O8PRS"
+  },
+  "n2o_c": {
+   "charge": 0,
+   "formula": "N2O"
+  },
+  "n2o_e": {
+   "charge": 0,
+   "formula": "N2O"
+  },
+  "n2o_p": {
+   "charge": 0,
+   "formula": "N2O"
+  },
+  "n8aspmd_c": {
+   "charge": 2,
+   "formula": "C9H23N3O"
+  },
+  "na15dap_c": {
+   "charge": 3,
+   "formula": "C8H24N3"
+  },
+  "na1_c": {
+   "charge": 1,
+   "formula": "Na"
+  },
+  "na1_e": {
+   "charge": 1,
+   "formula": "Na"
+  },
+  "na1_p": {
+   "charge": 1,
+   "formula": "Na"
+  },
+  "nac_c": {
+   "charge": -1,
+   "formula": "C6H4NO2"
+  },
+  "nac_e": {
+   "charge": -1,
+   "formula": "C6H4NO2"
+  },
+  "nac_p": {
+   "charge": -1,
+   "formula": "C6H4NO2"
+  },
+  "nad_c": {
+   "charge": -1,
+   "formula": "C21H26N7O14P2"
+  },
+  "nadh_c": {
+   "charge": -2,
+   "formula": "C21H27N7O14P2"
+  },
+  "nadhx__R_c": {
+   "charge": -2,
+   "formula": "C21H29N7O15P2"
+  },
+  "nadhx__S_c": {
+   "charge": -2,
+   "formula": "C21H29N7O15P2"
+  },
+  "nadp_c": {
+   "charge": -3,
+   "formula": "C21H25N7O17P3"
+  },
+  "nadph_c": {
+   "charge": -4,
+   "formula": "C21H26N7O17P3"
+  },
+  "nadphx__R_c": {
+   "charge": -4,
+   "formula": "C21H28N7O18P3"
+  },
+  "nadphx__S_c": {
+   "charge": -4,
+   "formula": "C21H28N7O18P3"
+  },
+  "nalme_c": {
+   "charge": 1,
+   "formula": "C9H19N2O3"
+  },
+  "ncam_c": {
+   "charge": 0,
+   "formula": "C6H6N2O"
+  },
+  "nh4_c": {
+   "charge": 1,
+   "formula": "H4N"
+  },
+  "nh4_e": {
+   "charge": 1,
+   "formula": "H4N"
+  },
+  "nh4_p": {
+   "charge": 1,
+   "formula": "H4N"
+  },
+  "ni2_c": {
+   "charge": 2,
+   "formula": "Ni"
+  },
+  "ni2_e": {
+   "charge": 2,
+   "formula": "Ni"
+  },
+  "ni2_p": {
+   "charge": 2,
+   "formula": "Ni"
+  },
+  "nicrnt_c": {
+   "charge": -2,
+   "formula": "C11H12NO9P"
+  },
+  "nmn_c": {
+   "charge": -1,
+   "formula": "C11H14N2O8P"
+  },
+  "nmn_e": {
+   "charge": -1,
+   "formula": "C11H14N2O8P"
+  },
+  "nmn_p": {
+   "charge": -1,
+   "formula": "C11H14N2O8P"
+  },
+  "no2_c": {
+   "charge": -1,
+   "formula": "NO2"
+  },
+  "no2_e": {
+   "charge": -1,
+   "formula": "NO2"
+  },
+  "no2_p": {
+   "charge": -1,
+   "formula": "NO2"
+  },
+  "no3_c": {
+   "charge": -1,
+   "formula": "NO3"
+  },
+  "no3_e": {
+   "charge": -1,
+   "formula": "NO3"
+  },
+  "no3_p": {
+   "charge": -1,
+   "formula": "NO3"
+  },
+  "no_c": {
+   "charge": 0,
+   "formula": "NO"
+  },
+  "no_e": {
+   "charge": 0,
+   "formula": "NO"
+  },
+  "no_p": {
+   "charge": 0,
+   "formula": "NO"
+  },
+  "novbcn_e": {
+   "charge": 0,
+   "formula": "C31H36N2O11"
+  },
+  "novbcn_p": {
+   "charge": 0,
+   "formula": "C31H36N2O11"
+  },
+  "o16a2und_p": {
+   "charge": -2,
+   "formula": "C123H200N2O57P2"
+  },
+  "o16a3und_p": {
+   "charge": -2,
+   "formula": "C157H255N3O82P2"
+  },
+  "o16a4colipa_e": {
+   "charge": -11,
+   "formula": "C312H523N6O200P4"
+  },
+  "o16a4colipa_p": {
+   "charge": -11,
+   "formula": "C312H523N6O200P4"
+  },
+  "o16a4und_p": {
+   "charge": -2,
+   "formula": "C191H310N4O107P2"
+  },
+  "o16aund_c": {
+   "charge": -2,
+   "formula": "C89H145N1O32P2"
+  },
+  "o16aund_p": {
+   "charge": -2,
+   "formula": "C89H145N1O32P2"
+  },
+  "o2_c": {
+   "charge": 0,
+   "formula": "O2"
+  },
+  "o2_e": {
+   "charge": 0,
+   "formula": "O2"
+  },
+  "o2_p": {
+   "charge": 0,
+   "formula": "O2"
+  },
+  "o2s_c": {
+   "charge": -1,
+   "formula": "O2"
+  },
+  "o2s_e": {
+   "charge": -1,
+   "formula": "O2"
+  },
+  "o2s_p": {
+   "charge": -1,
+   "formula": "O2"
+  },
+  "oaa_c": {
+   "charge": -2,
+   "formula": "C4H2O5"
+  },
+  "oc2coa_c": {
+   "charge": -4,
+   "formula": "C29H44N7O17P3S"
+  },
+  "ocACP_c": {
+   "charge": -1,
+   "formula": "C19H35N2O8PRS"
+  },
+  "occoa_c": {
+   "charge": -4,
+   "formula": "C29H46N7O17P3S"
+  },
+  "ocdcaACP_c": {
+   "charge": -1,
+   "formula": "C29H55N2O8PRS"
+  },
+  "ocdca_c": {
+   "charge": -1,
+   "formula": "C18H35O2"
+  },
+  "ocdca_e": {
+   "charge": -1,
+   "formula": "C18H35O2"
+  },
+  "ocdca_p": {
+   "charge": -1,
+   "formula": "C18H35O2"
+  },
+  "ocdcap_c": {
+   "charge": -1,
+   "formula": "C18H36O5P"
+  },
+  "ocdcea_c": {
+   "charge": -1,
+   "formula": "C18H33O2"
+  },
+  "ocdcea_e": {
+   "charge": -1,
+   "formula": "C18H33O2"
+  },
+  "ocdcea_p": {
+   "charge": -1,
+   "formula": "C18H33O2"
+  },
+  "ocdceap_c": {
+   "charge": -1,
+   "formula": "C18H34O5P"
+  },
+  "octa_c": {
+   "charge": -1,
+   "formula": "C8H15O2"
+  },
+  "octa_e": {
+   "charge": -1,
+   "formula": "C8H15O2"
+  },
+  "octa_p": {
+   "charge": -1,
+   "formula": "C8H15O2"
+  },
+  "octapb_c": {
+   "charge": 1,
+   "formula": "C8H15O"
+  },
+  "octdp_c": {
+   "charge": -3,
+   "formula": "C40H65O7P2"
+  },
+  "octeACP_c": {
+   "charge": -1,
+   "formula": "C29H53N2O8PRS"
+  },
+  "od2coa_c": {
+   "charge": -4,
+   "formula": "C39H64N7O17P3S"
+  },
+  "odecoa_c": {
+   "charge": -4,
+   "formula": "C39H64N7O17P3S"
+  },
+  "ogmeACP_c": {
+   "charge": -1,
+   "formula": "C17H27N2O11PRS"
+  },
+  "ohpb_c": {
+   "charge": -3,
+   "formula": "C4H4O8P"
+  },
+  "op4en_c": {
+   "charge": -1,
+   "formula": "C5H5O3"
+  },
+  "opmeACP_c": {
+   "charge": -1,
+   "formula": "C19H31N2O11PRS"
+  },
+  "orn_c": {
+   "charge": 1,
+   "formula": "C5H13N2O2"
+  },
+  "orn_e": {
+   "charge": 1,
+   "formula": "C5H13N2O2"
+  },
+  "orn_p": {
+   "charge": 1,
+   "formula": "C5H13N2O2"
+  },
+  "orot5p_c": {
+   "charge": -3,
+   "formula": "C10H10N2O11P"
+  },
+  "orot_c": {
+   "charge": -1,
+   "formula": "C5H3N2O4"
+  },
+  "orot_e": {
+   "charge": -1,
+   "formula": "C5H3N2O4"
+  },
+  "orot_p": {
+   "charge": -1,
+   "formula": "C5H3N2O4"
+  },
+  "oxa_c": {
+   "charge": -2,
+   "formula": "C2O4"
+  },
+  "oxadpcoa_c": {
+   "charge": -5,
+   "formula": "C27H37N7O20P3S"
+  },
+  "oxalcoa_c": {
+   "charge": -5,
+   "formula": "C23H31N7O19P3S"
+  },
+  "oxam_c": {
+   "charge": -1,
+   "formula": "C2H2NO3"
+  },
+  "oxur_c": {
+   "charge": -1,
+   "formula": "C3H3N2O4"
+  },
+  "pa120_c": {
+   "charge": -2,
+   "formula": "C27H51O8P1"
+  },
+  "pa120_p": {
+   "charge": -2,
+   "formula": "C27H51O8P1"
+  },
+  "pa140_c": {
+   "charge": -2,
+   "formula": "C31H59O8P1"
+  },
+  "pa140_p": {
+   "charge": -2,
+   "formula": "C31H59O8P1"
+  },
+  "pa141_c": {
+   "charge": -2,
+   "formula": "C31H55O8P1"
+  },
+  "pa141_p": {
+   "charge": -2,
+   "formula": "C31H55O8P1"
+  },
+  "pa160_c": {
+   "charge": -2,
+   "formula": "C35H67O8P1"
+  },
+  "pa160_p": {
+   "charge": -2,
+   "formula": "C35H67O8P1"
+  },
+  "pa161_c": {
+   "charge": -2,
+   "formula": "C35H63O8P1"
+  },
+  "pa161_p": {
+   "charge": -2,
+   "formula": "C35H63O8P1"
+  },
+  "pa180_c": {
+   "charge": -2,
+   "formula": "C39H75O8P1"
+  },
+  "pa180_p": {
+   "charge": -2,
+   "formula": "C39H75O8P1"
+  },
+  "pa181_c": {
+   "charge": -2,
+   "formula": "C39H71O8P1"
+  },
+  "pa181_p": {
+   "charge": -2,
+   "formula": "C39H71O8P1"
+  },
+  "pac_c": {
+   "charge": -1,
+   "formula": "C8H7O2"
+  },
+  "pacald_c": {
+   "charge": 0,
+   "formula": "C8H8O"
+  },
+  "pacald_e": {
+   "charge": 0,
+   "formula": "C8H8O"
+  },
+  "pacald_p": {
+   "charge": 0,
+   "formula": "C8H8O"
+  },
+  "palmACP_c": {
+   "charge": -1,
+   "formula": "C27H51N2O8PRS"
+  },
+  "pan4p_c": {
+   "charge": -2,
+   "formula": "C11H21N2O7PS"
+  },
+  "pant__R_c": {
+   "charge": -1,
+   "formula": "C6H11O4"
+  },
+  "pap_c": {
+   "charge": -4,
+   "formula": "C10H11N5O10P2"
+  },
+  "paps_c": {
+   "charge": -4,
+   "formula": "C10H11N5O13P2S"
+  },
+  "pdx5p_c": {
+   "charge": -2,
+   "formula": "C8H10NO6P"
+  },
+  "pe120_c": {
+   "charge": 0,
+   "formula": "C29H58N1O8P1"
+  },
+  "pe120_p": {
+   "charge": 0,
+   "formula": "C29H58N1O8P1"
+  },
+  "pe140_c": {
+   "charge": 0,
+   "formula": "C33H66N1O8P1"
+  },
+  "pe140_p": {
+   "charge": 0,
+   "formula": "C33H66N1O8P1"
+  },
+  "pe141_c": {
+   "charge": 0,
+   "formula": "C33H62N1O8P1"
+  },
+  "pe141_p": {
+   "charge": 0,
+   "formula": "C33H62N1O8P1"
+  },
+  "pe160_c": {
+   "charge": 0,
+   "formula": "C37H74N1O8P1"
+  },
+  "pe160_p": {
+   "charge": 0,
+   "formula": "C37H74N1O8P1"
+  },
+  "pe161_c": {
+   "charge": 0,
+   "formula": "C37H70N1O8P1"
+  },
+  "pe161_p": {
+   "charge": 0,
+   "formula": "C37H70N1O8P1"
+  },
+  "pe180_c": {
+   "charge": 0,
+   "formula": "C41H82N1O8P1"
+  },
+  "pe180_p": {
+   "charge": 0,
+   "formula": "C41H82N1O8P1"
+  },
+  "pe181_c": {
+   "charge": 0,
+   "formula": "C41H78N1O8P1"
+  },
+  "pe181_p": {
+   "charge": 0,
+   "formula": "C41H78N1O8P1"
+  },
+  "peamn_e": {
+   "charge": 1,
+   "formula": "C8H12N"
+  },
+  "peamn_p": {
+   "charge": 1,
+   "formula": "C8H12N"
+  },
+  "pep_c": {
+   "charge": -3,
+   "formula": "C3H2O6P"
+  },
+  "pg120_c": {
+   "charge": -1,
+   "formula": "C30H58O10P1"
+  },
+  "pg120_p": {
+   "charge": -1,
+   "formula": "C30H58O10P1"
+  },
+  "pg140_c": {
+   "charge": -1,
+   "formula": "C34H66O10P1"
+  },
+  "pg140_p": {
+   "charge": -1,
+   "formula": "C34H66O10P1"
+  },
+  "pg141_c": {
+   "charge": -1,
+   "formula": "C34H62O10P1"
+  },
+  "pg141_p": {
+   "charge": -1,
+   "formula": "C34H62O10P1"
+  },
+  "pg160_c": {
+   "charge": -1,
+   "formula": "C38H74O10P1"
+  },
+  "pg160_p": {
+   "charge": -1,
+   "formula": "C38H74O10P1"
+  },
+  "pg161_c": {
+   "charge": -1,
+   "formula": "C38H70O10P1"
+  },
+  "pg161_p": {
+   "charge": -1,
+   "formula": "C38H70O10P1"
+  },
+  "pg180_c": {
+   "charge": -1,
+   "formula": "C42H82O10P1"
+  },
+  "pg180_p": {
+   "charge": -1,
+   "formula": "C42H82O10P1"
+  },
+  "pg181_c": {
+   "charge": -1,
+   "formula": "C42H78O10P1"
+  },
+  "pg181_p": {
+   "charge": -1,
+   "formula": "C42H78O10P1"
+  },
+  "pgp120_c": {
+   "charge": -3,
+   "formula": "C30H57O13P2"
+  },
+  "pgp120_p": {
+   "charge": -3,
+   "formula": "C30H57O13P2"
+  },
+  "pgp140_c": {
+   "charge": -3,
+   "formula": "C34H65O13P2"
+  },
+  "pgp140_p": {
+   "charge": -3,
+   "formula": "C34H65O13P2"
+  },
+  "pgp141_c": {
+   "charge": -3,
+   "formula": "C34H61O13P2"
+  },
+  "pgp141_p": {
+   "charge": -3,
+   "formula": "C34H61O13P2"
+  },
+  "pgp160_c": {
+   "charge": -3,
+   "formula": "C38H73O13P2"
+  },
+  "pgp160_p": {
+   "charge": -3,
+   "formula": "C38H73O13P2"
+  },
+  "pgp161_c": {
+   "charge": -3,
+   "formula": "C38H69O13P2"
+  },
+  "pgp161_p": {
+   "charge": -3,
+   "formula": "C38H69O13P2"
+  },
+  "pgp180_c": {
+   "charge": -3,
+   "formula": "C42H81O13P2"
+  },
+  "pgp180_p": {
+   "charge": -3,
+   "formula": "C42H81O13P2"
+  },
+  "pgp181_c": {
+   "charge": -3,
+   "formula": "C42H77O13P2"
+  },
+  "pgp181_p": {
+   "charge": -3,
+   "formula": "C42H77O13P2"
+  },
+  "phaccoa_c": {
+   "charge": -4,
+   "formula": "C29H38N7O17P3S"
+  },
+  "phe__L_c": {
+   "charge": 0,
+   "formula": "C9H11NO2"
+  },
+  "phe__L_e": {
+   "charge": 0,
+   "formula": "C9H11NO2"
+  },
+  "phe__L_p": {
+   "charge": 0,
+   "formula": "C9H11NO2"
+  },
+  "pheme_c": {
+   "charge": -2,
+   "formula": "C34H30FeN4O4"
+  },
+  "pheme_e": {
+   "charge": -2,
+   "formula": "C34H30FeN4O4"
+  },
+  "pheme_p": {
+   "charge": -2,
+   "formula": "C34H30FeN4O4"
+  },
+  "phhlipa_c": {
+   "charge": -8,
+   "formula": "C124H219N2O54P3"
+  },
+  "phom_c": {
+   "charge": -2,
+   "formula": "C4H8NO6P"
+  },
+  "phphhlipa_c": {
+   "charge": -10,
+   "formula": "C131H230N2O63P4"
+  },
+  "phpyr_c": {
+   "charge": -1,
+   "formula": "C9H7O3"
+  },
+  "phthr_c": {
+   "charge": -2,
+   "formula": "C4H8NO7P"
+  },
+  "pi_c": {
+   "charge": -2,
+   "formula": "HO4P"
+  },
+  "pi_e": {
+   "charge": -2,
+   "formula": "HO4P"
+  },
+  "pi_p": {
+   "charge": -2,
+   "formula": "HO4P"
+  },
+  "pimACP_c": {
+   "charge": -1,
+   "formula": "C18H31N2O10PRS"
+  },
+  "pmeACP_c": {
+   "charge": -1,
+   "formula": "C19H33N2O10PRS"
+  },
+  "pmtcoa_c": {
+   "charge": -4,
+   "formula": "C37H62N7O17P3S"
+  },
+  "pnto__R_c": {
+   "charge": -1,
+   "formula": "C9H16NO5"
+  },
+  "pnto__R_e": {
+   "charge": -1,
+   "formula": "C9H16NO5"
+  },
+  "pnto__R_p": {
+   "charge": -1,
+   "formula": "C9H16NO5"
+  },
+  "poaac_c": {
+   "charge": 0,
+   "formula": "C3H5NO3"
+  },
+  "ppa_c": {
+   "charge": -1,
+   "formula": "C3H5O2"
+  },
+  "ppa_e": {
+   "charge": -1,
+   "formula": "C3H5O2"
+  },
+  "ppa_p": {
+   "charge": -1,
+   "formula": "C3H5O2"
+  },
+  "ppal_c": {
+   "charge": 0,
+   "formula": "C3H6O"
+  },
+  "ppal_e": {
+   "charge": 0,
+   "formula": "C3H6O"
+  },
+  "ppal_p": {
+   "charge": 0,
+   "formula": "C3H6O"
+  },
+  "ppap_c": {
+   "charge": -2,
+   "formula": "C3H5O5P"
+  },
+  "ppbng_c": {
+   "charge": -1,
+   "formula": "C10H13N2O4"
+  },
+  "ppcoa_c": {
+   "charge": -4,
+   "formula": "C24H36N7O17P3S"
+  },
+  "ppgpp_c": {
+   "charge": -6,
+   "formula": "C10H11N5O17P4"
+  },
+  "pphn_c": {
+   "charge": -2,
+   "formula": "C10H8O6"
+  },
+  "ppi_c": {
+   "charge": -3,
+   "formula": "HO7P2"
+  },
+  "ppp9_c": {
+   "charge": -2,
+   "formula": "C34H32N4O4"
+  },
+  "pppg9_c": {
+   "charge": -2,
+   "formula": "C34H38N4O4"
+  },
+  "pppi_c": {
+   "charge": -4,
+   "formula": "HO10P3"
+  },
+  "pppn_c": {
+   "charge": -1,
+   "formula": "C9H9O2"
+  },
+  "pppn_e": {
+   "charge": -1,
+   "formula": "C9H9O2"
+  },
+  "pppn_p": {
+   "charge": -1,
+   "formula": "C9H9O2"
+  },
+  "ppt_e": {
+   "charge": -2,
+   "formula": "HO3P"
+  },
+  "ppt_p": {
+   "charge": -2,
+   "formula": "HO3P"
+  },
+  "pram_c": {
+   "charge": -1,
+   "formula": "C5H11NO7P"
+  },
+  "pran_c": {
+   "charge": -3,
+   "formula": "C12H13NO9P"
+  },
+  "prbamp_c": {
+   "charge": -4,
+   "formula": "C15H19N5O14P2"
+  },
+  "prbatp_c": {
+   "charge": -6,
+   "formula": "C15H19N5O20P4"
+  },
+  "prcp_c": {
+   "charge": -3,
+   "formula": "C5H7O10P2"
+  },
+  "preq0_c": {
+   "charge": 0,
+   "formula": "C7H5N5O"
+  },
+  "preq1_c": {
+   "charge": 1,
+   "formula": "C7H10N5O"
+  },
+  "prfp_c": {
+   "charge": -4,
+   "formula": "C15H21N5O15P2"
+  },
+  "prlp_c": {
+   "charge": -4,
+   "formula": "C15H21N5O15P2"
+  },
+  "pro__L_c": {
+   "charge": 0,
+   "formula": "C5H9NO2"
+  },
+  "pro__L_e": {
+   "charge": 0,
+   "formula": "C5H9NO2"
+  },
+  "pro__L_p": {
+   "charge": 0,
+   "formula": "C5H9NO2"
+  },
+  "progly_c": {
+   "charge": 0,
+   "formula": "C7H12N2O3"
+  },
+  "progly_e": {
+   "charge": 0,
+   "formula": "C7H12N2O3"
+  },
+  "progly_p": {
+   "charge": 0,
+   "formula": "C7H12N2O3"
+  },
+  "prpmn_c": {
+   "charge": -3,
+   "formula": "C6H11O10P2"
+  },
+  "prpncoa_c": {
+   "charge": -4,
+   "formula": "C24H34N7O17P3S"
+  },
+  "prpp_c": {
+   "charge": -5,
+   "formula": "C5H8O14P3"
+  },
+  "ps120_c": {
+   "charge": -1,
+   "formula": "C30H57N1O10P1"
+  },
+  "ps140_c": {
+   "charge": -1,
+   "formula": "C34H65N1O10P1"
+  },
+  "ps141_c": {
+   "charge": -1,
+   "formula": "C34H61N1O10P1"
+  },
+  "ps160_c": {
+   "charge": -1,
+   "formula": "C38H73N1O10P1"
+  },
+  "ps161_c": {
+   "charge": -1,
+   "formula": "C38H69N1O10P1"
+  },
+  "ps180_c": {
+   "charge": -1,
+   "formula": "C42H81N1O10P1"
+  },
+  "ps181_c": {
+   "charge": -1,
+   "formula": "C42H77N1O10P1"
+  },
+  "psclys_c": {
+   "charge": 1,
+   "formula": "C12H25N2O7"
+  },
+  "psclys_e": {
+   "charge": 1,
+   "formula": "C12H25N2O7"
+  },
+  "psclys_p": {
+   "charge": 1,
+   "formula": "C12H25N2O7"
+  },
+  "psd5p_c": {
+   "charge": -2,
+   "formula": "C9H11N2O9P"
+  },
+  "pser__L_c": {
+   "charge": -2,
+   "formula": "C3H6NO6P"
+  },
+  "pser__L_e": {
+   "charge": -2,
+   "formula": "C3H6NO6P"
+  },
+  "pser__L_p": {
+   "charge": -2,
+   "formula": "C3H6NO6P"
+  },
+  "psuri_c": {
+   "charge": 0,
+   "formula": "C9H12N2O6"
+  },
+  "psuri_e": {
+   "charge": 0,
+   "formula": "C9H12N2O6"
+  },
+  "psuri_p": {
+   "charge": 0,
+   "formula": "C9H12N2O6"
+  },
+  "ptrc_c": {
+   "charge": 2,
+   "formula": "C4H14N2"
+  },
+  "ptrc_e": {
+   "charge": 2,
+   "formula": "C4H14N2"
+  },
+  "ptrc_p": {
+   "charge": 2,
+   "formula": "C4H14N2"
+  },
+  "puacgam_c": {
+   "charge": 1,
+   "formula": "C8N1O5H14R"
+  },
+  "puacgam_p": {
+   "charge": 1,
+   "formula": "C8N1O5H14R"
+  },
+  "pyam5p_c": {
+   "charge": -1,
+   "formula": "C8H12N2O5P"
+  },
+  "pydam_c": {
+   "charge": 1,
+   "formula": "C8H13N2O2"
+  },
+  "pydam_e": {
+   "charge": 1,
+   "formula": "C8H13N2O2"
+  },
+  "pydam_p": {
+   "charge": 1,
+   "formula": "C8H13N2O2"
+  },
+  "pydx5p_c": {
+   "charge": -2,
+   "formula": "C8H8NO6P"
+  },
+  "pydx_c": {
+   "charge": 0,
+   "formula": "C8H9NO3"
+  },
+  "pydx_e": {
+   "charge": 0,
+   "formula": "C8H9NO3"
+  },
+  "pydx_p": {
+   "charge": 0,
+   "formula": "C8H9NO3"
+  },
+  "pydxn_c": {
+   "charge": 0,
+   "formula": "C8H11NO3"
+  },
+  "pydxn_e": {
+   "charge": 0,
+   "formula": "C8H11NO3"
+  },
+  "pydxn_p": {
+   "charge": 0,
+   "formula": "C8H11NO3"
+  },
+  "pyr_c": {
+   "charge": -1,
+   "formula": "C3H3O3"
+  },
+  "pyr_e": {
+   "charge": -1,
+   "formula": "C3H3O3"
+  },
+  "pyr_p": {
+   "charge": -1,
+   "formula": "C3H3O3"
+  },
+  "q8_c": {
+   "charge": 0,
+   "formula": "C49H74O4"
+  },
+  "q8h2_c": {
+   "charge": 0,
+   "formula": "C49H76O4"
+  },
+  "quin_c": {
+   "charge": 0,
+   "formula": "C7H12O6"
+  },
+  "quin_e": {
+   "charge": 0,
+   "formula": "C7H12O6"
+  },
+  "quin_p": {
+   "charge": 0,
+   "formula": "C7H12O6"
+  },
+  "quln_c": {
+   "charge": -2,
+   "formula": "C7H3NO4"
+  },
+  "r15bp_c": {
+   "charge": -4,
+   "formula": "C5H8O11P2"
+  },
+  "r1p_c": {
+   "charge": -2,
+   "formula": "C5H9O8P"
+  },
+  "r2hglut_c": {
+   "charge": -2,
+   "formula": "C5H6O5"
+  },
+  "r5p_c": {
+   "charge": -2,
+   "formula": "C5H9O8P"
+  },
+  "r5p_e": {
+   "charge": -2,
+   "formula": "C5H9O8P"
+  },
+  "r5p_p": {
+   "charge": -2,
+   "formula": "C5H9O8P"
+  },
+  "ragund_c": {
+   "charge": -2,
+   "formula": "C69H113N1O16P2"
+  },
+  "rbflvrd_c": {
+   "charge": 0,
+   "formula": "C17H22N4O6"
+  },
+  "rbl__D_c": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "rbl__L_c": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "rdmbzi_c": {
+   "charge": 0,
+   "formula": "C14H18N2O4"
+  },
+  "rephaccoa_c": {
+   "charge": -4,
+   "formula": "C29H38N7O18P3S"
+  },
+  "rfamp_e": {
+   "charge": 0,
+   "formula": "C43H58N4O12"
+  },
+  "rfamp_p": {
+   "charge": 0,
+   "formula": "C43H58N4O12"
+  },
+  "rhcys_c": {
+   "charge": 0,
+   "formula": "C9H17NO6S"
+  },
+  "rhmn_c": {
+   "charge": -1,
+   "formula": "C6H11O6"
+  },
+  "rib__D_c": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "rib__D_e": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "rib__D_p": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "ribflv_c": {
+   "charge": 0,
+   "formula": "C17H20N4O6"
+  },
+  "ribflv_p": {
+   "charge": 0,
+   "formula": "C17H20N4O6"
+  },
+  "rml1p_c": {
+   "charge": -2,
+   "formula": "C6H11O8P"
+  },
+  "rml_c": {
+   "charge": 0,
+   "formula": "C6H12O5"
+  },
+  "rmn_c": {
+   "charge": 0,
+   "formula": "C6H12O5"
+  },
+  "rmn_e": {
+   "charge": 0,
+   "formula": "C6H12O5"
+  },
+  "rmn_p": {
+   "charge": 0,
+   "formula": "C6H12O5"
+  },
+  "rpntp_c": {
+   "charge": -5,
+   "formula": "C6H11O16P4"
+  },
+  "ru5p__D_c": {
+   "charge": -2,
+   "formula": "C5H9O8P"
+  },
+  "ru5p__L_c": {
+   "charge": -2,
+   "formula": "C5H9O8P"
+  },
+  "s17bp_c": {
+   "charge": -4,
+   "formula": "C7H12O13P2"
+  },
+  "s7p_c": {
+   "charge": -2,
+   "formula": "C7H13O10P"
+  },
+  "sarcs_c": {
+   "charge": 0,
+   "formula": "C3H7NO2"
+  },
+  "sbt6p_c": {
+   "charge": -2,
+   "formula": "C6H13O9P"
+  },
+  "sbt__D_e": {
+   "charge": 0,
+   "formula": "C6H14O6"
+  },
+  "sbt__D_p": {
+   "charge": 0,
+   "formula": "C6H14O6"
+  },
+  "sbzcoa_c": {
+   "charge": -5,
+   "formula": "C32H39N7O20P3S"
+  },
+  "scl_c": {
+   "charge": -7,
+   "formula": "C42H39N4O16"
+  },
+  "sel_c": {
+   "charge": -2,
+   "formula": "O4Se"
+  },
+  "sel_e": {
+   "charge": -2,
+   "formula": "O4Se"
+  },
+  "sel_p": {
+   "charge": -2,
+   "formula": "O4Se"
+  },
+  "seln_c": {
+   "charge": -1,
+   "formula": "HSe"
+  },
+  "selnp_c": {
+   "charge": -1,
+   "formula": "H2O3PSe"
+  },
+  "ser__D_c": {
+   "charge": 0,
+   "formula": "C3H7NO3"
+  },
+  "ser__D_e": {
+   "charge": 0,
+   "formula": "C3H7NO3"
+  },
+  "ser__D_p": {
+   "charge": 0,
+   "formula": "C3H7NO3"
+  },
+  "ser__L_c": {
+   "charge": 0,
+   "formula": "C3H7NO3"
+  },
+  "ser__L_e": {
+   "charge": 0,
+   "formula": "C3H7NO3"
+  },
+  "ser__L_p": {
+   "charge": 0,
+   "formula": "C3H7NO3"
+  },
+  "seramp_c": {
+   "charge": 0,
+   "formula": "C13H19N6O9P"
+  },
+  "sf_c": {
+   "charge": -1,
+   "formula": "C6H11O8S"
+  },
+  "sfp_c": {
+   "charge": -3,
+   "formula": "C6H10O11PS"
+  },
+  "sheme_c": {
+   "charge": -8,
+   "formula": "C42H36FeN4O16"
+  },
+  "skm5p_c": {
+   "charge": -3,
+   "formula": "C7H8O8P"
+  },
+  "skm_c": {
+   "charge": -1,
+   "formula": "C7H9O5"
+  },
+  "skm_e": {
+   "charge": -1,
+   "formula": "C7H9O5"
+  },
+  "skm_p": {
+   "charge": -1,
+   "formula": "C7H9O5"
+  },
+  "sl26da_c": {
+   "charge": -2,
+   "formula": "C11H16N2O7"
+  },
+  "sl2a6o_c": {
+   "charge": -3,
+   "formula": "C11H12NO8"
+  },
+  "sla_c": {
+   "charge": -1,
+   "formula": "C3H5O5S"
+  },
+  "slnt_c": {
+   "charge": -2,
+   "formula": "O3Se"
+  },
+  "slnt_e": {
+   "charge": -2,
+   "formula": "O3Se"
+  },
+  "slnt_p": {
+   "charge": -2,
+   "formula": "O3Se"
+  },
+  "so2_c": {
+   "charge": 0,
+   "formula": "O2S"
+  },
+  "so2_e": {
+   "charge": 0,
+   "formula": "O2S"
+  },
+  "so2_p": {
+   "charge": 0,
+   "formula": "O2S"
+  },
+  "so3_c": {
+   "charge": -2,
+   "formula": "O3S"
+  },
+  "so3_e": {
+   "charge": -2,
+   "formula": "O3S"
+  },
+  "so3_p": {
+   "charge": -2,
+   "formula": "O3S"
+  },
+  "so4_c": {
+   "charge": -2,
+   "formula": "O4S"
+  },
+  "so4_e": {
+   "charge": -2,
+   "formula": "O4S"
+  },
+  "so4_p": {
+   "charge": -2,
+   "formula": "O4S"
+  },
+  "spmd_c": {
+   "charge": 3,
+   "formula": "C7H22N3"
+  },
+  "spmd_e": {
+   "charge": 3,
+   "formula": "C7H22N3"
+  },
+  "spmd_p": {
+   "charge": 3,
+   "formula": "C7H22N3"
+  },
+  "sq_c": {
+   "charge": -1,
+   "formula": "C6H11O8S"
+  },
+  "sq_e": {
+   "charge": -1,
+   "formula": "C6H11O8S"
+  },
+  "sq_p": {
+   "charge": -1,
+   "formula": "C6H11O8S"
+  },
+  "sqg_c": {
+   "charge": -1,
+   "formula": "C9H17O10S"
+  },
+  "stcoa_c": {
+   "charge": -4,
+   "formula": "C39H66N7O17P3S"
+  },
+  "suc6p_c": {
+   "charge": -2,
+   "formula": "C12H21O14P"
+  },
+  "sucarg_c": {
+   "charge": -1,
+   "formula": "C10H17N4O5"
+  },
+  "sucbz_c": {
+   "charge": -2,
+   "formula": "C11H8O5"
+  },
+  "succ_c": {
+   "charge": -2,
+   "formula": "C4H4O4"
+  },
+  "succ_e": {
+   "charge": -2,
+   "formula": "C4H4O4"
+  },
+  "succ_p": {
+   "charge": -2,
+   "formula": "C4H4O4"
+  },
+  "succoa_c": {
+   "charge": -5,
+   "formula": "C25H35N7O19P3S"
+  },
+  "sucglu_c": {
+   "charge": -3,
+   "formula": "C9H10NO7"
+  },
+  "sucgsa_c": {
+   "charge": -2,
+   "formula": "C9H11NO6"
+  },
+  "suchms_c": {
+   "charge": -1,
+   "formula": "C8H12NO6"
+  },
+  "sucorn_c": {
+   "charge": -1,
+   "formula": "C9H15N2O5"
+  },
+  "sucr_e": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "sucr_p": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "sucsal_c": {
+   "charge": -1,
+   "formula": "C4H5O3"
+  },
+  "sufbcd_2fe2s2_c": {
+   "charge": -4,
+   "formula": "O2S10Fe4R"
+  },
+  "sufbcd_2fe2s_c": {
+   "charge": -2,
+   "formula": "H4O2S8Fe2R"
+  },
+  "sufbcd_4fe4s_c": {
+   "charge": -2,
+   "formula": "H4O2S10Fe4R"
+  },
+  "sufbcd_c": {
+   "charge": 0,
+   "formula": "H8O2S6R"
+  },
+  "sufse_c": {
+   "charge": 0,
+   "formula": "HSR"
+  },
+  "sufsesh_c": {
+   "charge": 0,
+   "formula": "HS2R"
+  },
+  "sulfac_c": {
+   "charge": -2,
+   "formula": "C2H2O5S"
+  },
+  "sulfac_e": {
+   "charge": -2,
+   "formula": "C2H2O5S"
+  },
+  "sulfac_p": {
+   "charge": -2,
+   "formula": "C2H2O5S"
+  },
+  "t3c11vaceACP_c": {
+   "charge": -1,
+   "formula": "C29H51N2O8PRS"
+  },
+  "t3c5ddeceACP_c": {
+   "charge": -1,
+   "formula": "C23H39N2O8PRS"
+  },
+  "t3c7mrseACP_c": {
+   "charge": -1,
+   "formula": "C25H43N2O8PRS"
+  },
+  "t3c9palmeACP_c": {
+   "charge": -1,
+   "formula": "C27H47N2O8PRS"
+  },
+  "tag6p__D_c": {
+   "charge": -2,
+   "formula": "C6H11O9P"
+  },
+  "tagdp__D_c": {
+   "charge": -4,
+   "formula": "C6H10O12P2"
+  },
+  "tagur_c": {
+   "charge": -1,
+   "formula": "C6H9O7"
+  },
+  "tartr__D_c": {
+   "charge": -2,
+   "formula": "C4H4O6"
+  },
+  "tartr__D_e": {
+   "charge": -2,
+   "formula": "C4H4O6"
+  },
+  "tartr__D_p": {
+   "charge": -2,
+   "formula": "C4H4O6"
+  },
+  "tartr__L_c": {
+   "charge": -2,
+   "formula": "C4H4O6"
+  },
+  "tartr__L_e": {
+   "charge": -2,
+   "formula": "C4H4O6"
+  },
+  "tartr__L_p": {
+   "charge": -2,
+   "formula": "C4H4O6"
+  },
+  "taur_c": {
+   "charge": 0,
+   "formula": "C2H7NO3S"
+  },
+  "taur_e": {
+   "charge": 0,
+   "formula": "C2H7NO3S"
+  },
+  "taur_p": {
+   "charge": 0,
+   "formula": "C2H7NO3S"
+  },
+  "tcynt_c": {
+   "charge": -1,
+   "formula": "CNS"
+  },
+  "tcynt_e": {
+   "charge": -1,
+   "formula": "CNS"
+  },
+  "tcynt_p": {
+   "charge": -1,
+   "formula": "CNS"
+  },
+  "td2coa_c": {
+   "charge": -4,
+   "formula": "C35H56N7O17P3S"
+  },
+  "tdcoa_c": {
+   "charge": -4,
+   "formula": "C35H58N7O17P3S"
+  },
+  "tddec2eACP_c": {
+   "charge": -1,
+   "formula": "C23H41N2O8PRS"
+  },
+  "tdeACP_c": {
+   "charge": -1,
+   "formula": "C25H45N2O8PRS"
+  },
+  "tdec2eACP_c": {
+   "charge": -1,
+   "formula": "C21H37N2O8PRS"
+  },
+  "tdecoa_c": {
+   "charge": -4,
+   "formula": "C35H56N7O17P3S"
+  },
+  "teo2_c": {
+   "charge": -2,
+   "formula": "O3Te"
+  },
+  "thcur_c": {
+   "charge": 0,
+   "formula": "C21H24O6"
+  },
+  "thdp_c": {
+   "charge": -2,
+   "formula": "C7H7NO4"
+  },
+  "thex2eACP_c": {
+   "charge": -1,
+   "formula": "C17H29N2O8PRS"
+  },
+  "thf_c": {
+   "charge": -2,
+   "formula": "C19H21N7O6"
+  },
+  "thm_c": {
+   "charge": 1,
+   "formula": "C12H17N4OS"
+  },
+  "thm_e": {
+   "charge": 1,
+   "formula": "C12H17N4OS"
+  },
+  "thm_p": {
+   "charge": 1,
+   "formula": "C12H17N4OS"
+  },
+  "thmmp_c": {
+   "charge": -1,
+   "formula": "C12H16N4O4PS"
+  },
+  "thmnp_c": {
+   "charge": 0,
+   "formula": "C9H15N5O4"
+  },
+  "thmpp_c": {
+   "charge": -2,
+   "formula": "C12H16N4O7P2S"
+  },
+  "thptdn_c": {
+   "charge": 2,
+   "formula": "C6H10N4"
+  },
+  "thr__L_c": {
+   "charge": 0,
+   "formula": "C4H9NO3"
+  },
+  "thr__L_e": {
+   "charge": 0,
+   "formula": "C4H9NO3"
+  },
+  "thr__L_p": {
+   "charge": 0,
+   "formula": "C4H9NO3"
+  },
+  "thrp_e": {
+   "charge": -2,
+   "formula": "C4H8NO6P"
+  },
+  "thrp_p": {
+   "charge": -2,
+   "formula": "C4H8NO6P"
+  },
+  "thym_c": {
+   "charge": 0,
+   "formula": "C5H6N2O2"
+  },
+  "thym_e": {
+   "charge": 0,
+   "formula": "C5H6N2O2"
+  },
+  "thym_p": {
+   "charge": 0,
+   "formula": "C5H6N2O2"
+  },
+  "thymd_c": {
+   "charge": 0,
+   "formula": "C10H14N2O5"
+  },
+  "thymd_e": {
+   "charge": 0,
+   "formula": "C10H14N2O5"
+  },
+  "thymd_p": {
+   "charge": 0,
+   "formula": "C10H14N2O5"
+  },
+  "tma_c": {
+   "charge": 1,
+   "formula": "C3H10N"
+  },
+  "tma_e": {
+   "charge": 1,
+   "formula": "C3H10N"
+  },
+  "tma_p": {
+   "charge": 1,
+   "formula": "C3H10N"
+  },
+  "tmao_c": {
+   "charge": 0,
+   "formula": "C3H9NO"
+  },
+  "tmao_e": {
+   "charge": 0,
+   "formula": "C3H9NO"
+  },
+  "tmao_p": {
+   "charge": 0,
+   "formula": "C3H9NO"
+  },
+  "tmrs2eACP_c": {
+   "charge": -1,
+   "formula": "C25H45N2O8PRS"
+  },
+  "toct2eACP_c": {
+   "charge": -1,
+   "formula": "C19H33N2O8PRS"
+  },
+  "toctd2eACP_c": {
+   "charge": -1,
+   "formula": "C29H53N2O8PRS"
+  },
+  "tpalm2eACP_c": {
+   "charge": -1,
+   "formula": "C27H49N2O8PRS"
+  },
+  "trdox_c": {
+   "charge": 0,
+   "formula": "X"
+  },
+  "trdrd_c": {
+   "charge": 0,
+   "formula": "XH2"
+  },
+  "tre6p_c": {
+   "charge": -2,
+   "formula": "C12H21O14P"
+  },
+  "tre_c": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "tre_e": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "tre_p": {
+   "charge": 0,
+   "formula": "C12H22O11"
+  },
+  "trnaglu_c": {
+   "charge": 0,
+   "formula": "R"
+  },
+  "trp__L_c": {
+   "charge": 0,
+   "formula": "C11H12N2O2"
+  },
+  "trp__L_e": {
+   "charge": 0,
+   "formula": "C11H12N2O2"
+  },
+  "trp__L_p": {
+   "charge": 0,
+   "formula": "C11H12N2O2"
+  },
+  "tsul_c": {
+   "charge": -2,
+   "formula": "O3S2"
+  },
+  "tsul_e": {
+   "charge": -2,
+   "formula": "O3S2"
+  },
+  "tsul_p": {
+   "charge": -2,
+   "formula": "O3S2"
+  },
+  "ttdca_c": {
+   "charge": -1,
+   "formula": "C14H27O2"
+  },
+  "ttdca_e": {
+   "charge": -1,
+   "formula": "C14H27O2"
+  },
+  "ttdca_p": {
+   "charge": -1,
+   "formula": "C14H27O2"
+  },
+  "ttdcap_c": {
+   "charge": -1,
+   "formula": "C14H28O5P"
+  },
+  "ttdcea_c": {
+   "charge": -1,
+   "formula": "C14H25O2"
+  },
+  "ttdcea_e": {
+   "charge": -1,
+   "formula": "C14H25O2"
+  },
+  "ttdcea_p": {
+   "charge": -1,
+   "formula": "C14H25O2"
+  },
+  "ttdceap_c": {
+   "charge": -1,
+   "formula": "C14H26O5P"
+  },
+  "ttrcyc_e": {
+   "charge": 0,
+   "formula": "C22H24N2O8"
+  },
+  "ttrcyc_p": {
+   "charge": 0,
+   "formula": "C22H24N2O8"
+  },
+  "tungs_c": {
+   "charge": -2,
+   "formula": "O4W1"
+  },
+  "tungs_e": {
+   "charge": -2,
+   "formula": "O4W1"
+  },
+  "tungs_p": {
+   "charge": -2,
+   "formula": "O4W1"
+  },
+  "tym_e": {
+   "charge": 1,
+   "formula": "C8H12NO"
+  },
+  "tym_p": {
+   "charge": 1,
+   "formula": "C8H12NO"
+  },
+  "tyr__L_c": {
+   "charge": 0,
+   "formula": "C9H11NO3"
+  },
+  "tyr__L_e": {
+   "charge": 0,
+   "formula": "C9H11NO3"
+  },
+  "tyr__L_p": {
+   "charge": 0,
+   "formula": "C9H11NO3"
+  },
+  "tyrp_e": {
+   "charge": -2,
+   "formula": "C9H10NO6P"
+  },
+  "tyrp_p": {
+   "charge": -2,
+   "formula": "C9H10NO6P"
+  },
+  "u23ga_c": {
+   "charge": -2,
+   "formula": "C43H75N3O20P2"
+  },
+  "u3aga_c": {
+   "charge": -2,
+   "formula": "C31H51N3O19P2"
+  },
+  "u3hga_c": {
+   "charge": -1,
+   "formula": "C29H50N3O18P2"
+  },
+  "uLa4fn_c": {
+   "charge": -1,
+   "formula": "C61H99N1O8P1"
+  },
+  "uLa4n_c": {
+   "charge": 0,
+   "formula": "C60H100N1O7P1"
+  },
+  "uLa4n_p": {
+   "charge": 0,
+   "formula": "C60H100N1O7P1"
+  },
+  "uaagmda_c": {
+   "charge": -4,
+   "formula": "C95H152N8O28P2"
+  },
+  "uaccg_c": {
+   "charge": -3,
+   "formula": "C20H26N3O19P2"
+  },
+  "uacgam_c": {
+   "charge": -2,
+   "formula": "C17H25N3O17P2"
+  },
+  "uacgam_e": {
+   "charge": -2,
+   "formula": "C17H25N3O17P2"
+  },
+  "uacgam_p": {
+   "charge": -2,
+   "formula": "C17H25N3O17P2"
+  },
+  "uacmam_c": {
+   "charge": -2,
+   "formula": "C17H25N3O17P2"
+  },
+  "uacmamu_c": {
+   "charge": -3,
+   "formula": "C17H22N3O18P2"
+  },
+  "uagmda_c": {
+   "charge": -4,
+   "formula": "C87H139N7O23P2"
+  },
+  "uama_c": {
+   "charge": -3,
+   "formula": "C23H33N4O20P2"
+  },
+  "uamag_c": {
+   "charge": -4,
+   "formula": "C28H39N5O23P2"
+  },
+  "uamr_c": {
+   "charge": -3,
+   "formula": "C20H28N3O19P2"
+  },
+  "udcpdp_c": {
+   "charge": -3,
+   "formula": "C55H89O7P2"
+  },
+  "udcpdp_p": {
+   "charge": -3,
+   "formula": "C55H89O7P2"
+  },
+  "udcpgl_c": {
+   "charge": -2,
+   "formula": "C61H100O12P2"
+  },
+  "udcpp_c": {
+   "charge": -2,
+   "formula": "C55H89O4P"
+  },
+  "udcpp_p": {
+   "charge": -2,
+   "formula": "C55H89O4P"
+  },
+  "udpLa4fn_c": {
+   "charge": -2,
+   "formula": "C15H21N3O16P2"
+  },
+  "udpLa4n_c": {
+   "charge": -1,
+   "formula": "C14H22N3O15P2"
+  },
+  "udpLa4o_c": {
+   "charge": -2,
+   "formula": "C14H18N2O16P2"
+  },
+  "udp_c": {
+   "charge": -3,
+   "formula": "C9H11N2O12P2"
+  },
+  "udpacgal_e": {
+   "charge": -2,
+   "formula": "C17H25N3O17P2"
+  },
+  "udpacgal_p": {
+   "charge": -2,
+   "formula": "C17H25N3O17P2"
+  },
+  "udpg_c": {
+   "charge": -2,
+   "formula": "C15H22N2O17P2"
+  },
+  "udpg_e": {
+   "charge": -2,
+   "formula": "C15H22N2O17P2"
+  },
+  "udpg_p": {
+   "charge": -2,
+   "formula": "C15H22N2O17P2"
+  },
+  "udpgal_c": {
+   "charge": -2,
+   "formula": "C15H22N2O17P2"
+  },
+  "udpgal_e": {
+   "charge": -2,
+   "formula": "C15H22N2O17P2"
+  },
+  "udpgal_p": {
+   "charge": -2,
+   "formula": "C15H22N2O17P2"
+  },
+  "udpgalfur_c": {
+   "charge": -2,
+   "formula": "C15H22N2O17P2"
+  },
+  "udpglcur_c": {
+   "charge": -3,
+   "formula": "C15H19N2O18P2"
+  },
+  "udpglcur_e": {
+   "charge": -3,
+   "formula": "C15H19N2O18P2"
+  },
+  "udpglcur_p": {
+   "charge": -3,
+   "formula": "C15H19N2O18P2"
+  },
+  "ugmd_c": {
+   "charge": -4,
+   "formula": "C35H51N7O26P2"
+  },
+  "ugmda_c": {
+   "charge": -4,
+   "formula": "C41H61N9O28P2"
+  },
+  "um4p_c": {
+   "charge": -4,
+   "formula": "C38H56N8O27P2"
+  },
+  "ump_c": {
+   "charge": -2,
+   "formula": "C9H11N2O9P"
+  },
+  "ump_e": {
+   "charge": -2,
+   "formula": "C9H11N2O9P"
+  },
+  "ump_p": {
+   "charge": -2,
+   "formula": "C9H11N2O9P"
+  },
+  "unaga_c": {
+   "charge": -2,
+   "formula": "C63H103NO12P2"
+  },
+  "unagamu_c": {
+   "charge": -3,
+   "formula": "C71H113N2O18P2"
+  },
+  "unagamuf_c": {
+   "charge": -3,
+   "formula": "C79H126N3O22P2"
+  },
+  "unagamuf_p": {
+   "charge": -3,
+   "formula": "C79H126N3O22P2"
+  },
+  "uppg3_c": {
+   "charge": -8,
+   "formula": "C40H36N4O16"
+  },
+  "ura_c": {
+   "charge": 0,
+   "formula": "C4H4N2O2"
+  },
+  "ura_e": {
+   "charge": 0,
+   "formula": "C4H4N2O2"
+  },
+  "ura_p": {
+   "charge": 0,
+   "formula": "C4H4N2O2"
+  },
+  "uracp_c": {
+   "charge": 0,
+   "formula": "C4H6N2O4"
+  },
+  "urate_c": {
+   "charge": 0,
+   "formula": "C5H4N4O3"
+  },
+  "urate_e": {
+   "charge": 0,
+   "formula": "C5H4N4O3"
+  },
+  "urate_p": {
+   "charge": 0,
+   "formula": "C5H4N4O3"
+  },
+  "urdgci_c": {
+   "charge": 0,
+   "formula": "C3H7N3O3"
+  },
+  "urdglyc_c": {
+   "charge": -1,
+   "formula": "C3H5N2O4"
+  },
+  "urea_c": {
+   "charge": 0,
+   "formula": "CH4N2O"
+  },
+  "urea_e": {
+   "charge": 0,
+   "formula": "CH4N2O"
+  },
+  "urea_p": {
+   "charge": 0,
+   "formula": "CH4N2O"
+  },
+  "uri_c": {
+   "charge": 0,
+   "formula": "C9H12N2O6"
+  },
+  "uri_e": {
+   "charge": 0,
+   "formula": "C9H12N2O6"
+  },
+  "uri_p": {
+   "charge": 0,
+   "formula": "C9H12N2O6"
+  },
+  "utp_c": {
+   "charge": -4,
+   "formula": "C9H11N2O15P3"
+  },
+  "val__L_c": {
+   "charge": 0,
+   "formula": "C5H11NO2"
+  },
+  "val__L_e": {
+   "charge": 0,
+   "formula": "C5H11NO2"
+  },
+  "val__L_p": {
+   "charge": 0,
+   "formula": "C5H11NO2"
+  },
+  "wco_c": {
+   "charge": -2,
+   "formula": "C10H10N5O8PS2W"
+  },
+  "xan_c": {
+   "charge": 0,
+   "formula": "C5H4N4O2"
+  },
+  "xan_e": {
+   "charge": 0,
+   "formula": "C5H4N4O2"
+  },
+  "xan_p": {
+   "charge": 0,
+   "formula": "C5H4N4O2"
+  },
+  "xdp_c": {
+   "charge": -3,
+   "formula": "C10H11N4O12P2"
+  },
+  "xmp_c": {
+   "charge": -2,
+   "formula": "C10H11N4O9P"
+  },
+  "xmp_e": {
+   "charge": -2,
+   "formula": "C10H11N4O9P"
+  },
+  "xmp_p": {
+   "charge": -2,
+   "formula": "C10H11N4O9P"
+  },
+  "xtp_c": {
+   "charge": -4,
+   "formula": "C10H11N4O15P3"
+  },
+  "xtsn_c": {
+   "charge": 0,
+   "formula": "C10H12N4O6"
+  },
+  "xtsn_e": {
+   "charge": 0,
+   "formula": "C10H12N4O6"
+  },
+  "xtsn_p": {
+   "charge": 0,
+   "formula": "C10H12N4O6"
+  },
+  "xu5p__D_c": {
+   "charge": -2,
+   "formula": "C5H9O8P"
+  },
+  "xu5p__L_c": {
+   "charge": -2,
+   "formula": "C5H9O8P"
+  },
+  "xyl__D_c": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "xyl__D_e": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "xyl__D_p": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "xylu__D_c": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "xylu__L_c": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "xylu__L_e": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "xylu__L_p": {
+   "charge": 0,
+   "formula": "C5H10O5"
+  },
+  "zn2_c": {
+   "charge": 2,
+   "formula": "Zn"
+  },
+  "zn2_e": {
+   "charge": 2,
+   "formula": "Zn"
+  },
+  "zn2_p": {
+   "charge": 2,
+   "formula": "Zn"
+  }
+ },
+ "exchange_count": 331,
+ "exchange_ids": [
+  "EX_12ppd__R_e",
+  "EX_12ppd__S_e",
+  "EX_14glucan_e",
+  "EX_15dap_e",
+  "EX_23camp_e",
+  "EX_23ccmp_e",
+  "EX_23cgmp_e",
+  "EX_23cump_e",
+  "EX_23dappa_e",
+  "EX_26dap__M_e",
+  "EX_2ddglcn_e",
+  "EX_2dglc_e",
+  "EX_34dhpac_e",
+  "EX_3amp_e",
+  "EX_3cmp_e",
+  "EX_3gmp_e",
+  "EX_3hcinnm_e",
+  "EX_3hpp_e",
+  "EX_3hpppn_e",
+  "EX_3ump_e",
+  "EX_4abut_e",
+  "EX_4abzglu_e",
+  "EX_4hoxpacd_e",
+  "EX_5dglcn_e",
+  "EX_5mtr_e",
+  "EX_LalaDgluMdapDala_e",
+  "EX_LalaDgluMdap_e",
+  "EX_LalaDglu_e",
+  "EX_LalaLglu_e",
+  "EX_ac_e",
+  "EX_acac_e",
+  "EX_acald_e",
+  "EX_acgal1p_e",
+  "EX_acgal_e",
+  "EX_acgam1p_e",
+  "EX_acgam_e",
+  "EX_acmana_e",
+  "EX_acmum_e",
+  "EX_acnam_e",
+  "EX_acser_e",
+  "EX_ade_e",
+  "EX_adn_e",
+  "EX_adocbl_e",
+  "EX_ag_e",
+  "EX_agm_e",
+  "EX_akg_e",
+  "EX_ala_B_e",
+  "EX_ala__D_e",
+  "EX_ala__L_e",
+  "EX_alaala_e",
+  "EX_all__D_e",
+  "EX_alltn_e",
+  "EX_amp_e",
+  "EX_anhgm_e",
+  "EX_arab__L_e",
+  "EX_arbt_e",
+  "EX_arbtn_e",
+  "EX_arbtn_fe3_e",
+  "EX_arg__L_e",
+  "EX_ascb__L_e",
+  "EX_asn__L_e",
+  "EX_aso3_e",
+  "EX_asp__L_e",
+  "EX_btn_e",
+  "EX_but_e",
+  "EX_butso3_e",
+  "EX_ca2_e",
+  "EX_cbi_e",
+  "EX_cbl1_e",
+  "EX_cd2_e",
+  "EX_cellb_e",
+  "EX_cgly_e",
+  "EX_ch4_e",
+  "EX_chol_e",
+  "EX_chtbs_e",
+  "EX_cit_e",
+  "EX_cl_e",
+  "EX_cm_e",
+  "EX_cmp_e",
+  "EX_co2_e",
+  "EX_cobalt2_e",
+  "EX_cpgn_e",
+  "EX_cpgn_un_e",
+  "EX_crn__D_e",
+  "EX_crn_e",
+  "EX_cs1_e",
+  "EX_csn_e",
+  "EX_cu2_e",
+  "EX_cu_e",
+  "EX_cyan_e",
+  "EX_cynt_e",
+  "EX_cys__D_e",
+  "EX_cys__L_e",
+  "EX_cytd_e",
+  "EX_dad_2_e",
+  "EX_damp_e",
+  "EX_dca_e",
+  "EX_dcmp_e",
+  "EX_dcyt_e",
+  "EX_ddca_e",
+  "EX_dgmp_e",
+  "EX_dgsn_e",
+  "EX_dha_e",
+  "EX_dhps_e",
+  "EX_dimp_e",
+  "EX_din_e",
+  "EX_dms_e",
+  "EX_dmso_e",
+  "EX_dopa_e",
+  "EX_doxrbcn_e",
+  "EX_dtmp_e",
+  "EX_dump_e",
+  "EX_duri_e",
+  "EX_dxylnt_e",
+  "EX_eca4colipa_e",
+  "EX_enlipa_e",
+  "EX_enter_e",
+  "EX_etha_e",
+  "EX_ethso3_e",
+  "EX_etoh_e",
+  "EX_f6p_e",
+  "EX_fad_e",
+  "EX_fald_e",
+  "EX_fe2_e",
+  "EX_fe3_e",
+  "EX_fe3dcit_e",
+  "EX_fe3dhbzs_e",
+  "EX_fe3hox_e",
+  "EX_fe3hox_un_e",
+  "EX_fecrm_e",
+  "EX_fecrm_un_e",
+  "EX_feenter_e",
+  "EX_feoxam_e",
+  "EX_feoxam_un_e",
+  "EX_fmn_e",
+  "EX_for_e",
+  "EX_fru_e",
+  "EX_frulys_e",
+  "EX_fruur_e",
+  "EX_fuc__L_e",
+  "EX_fum_e",
+  "EX_fusa_e",
+  "EX_g1p_e",
+  "EX_g3pc_e",
+  "EX_g3pe_e",
+  "EX_g3pg_e",
+  "EX_g3pi_e",
+  "EX_g3ps_e",
+  "EX_g6p_e",
+  "EX_gal1p_e",
+  "EX_gal_bD_e",
+  "EX_gal_e",
+  "EX_galct__D_e",
+  "EX_galctn__D_e",
+  "EX_galctn__L_e",
+  "EX_galt_e",
+  "EX_galur_e",
+  "EX_gam6p_e",
+  "EX_gam_e",
+  "EX_gbbtn_e",
+  "EX_gdp_e",
+  "EX_glc__D_e",
+  "EX_glcn_e",
+  "EX_glcr_e",
+  "EX_glcur1p_e",
+  "EX_glcur_e",
+  "EX_gln__L_e",
+  "EX_glu__L_e",
+  "EX_gly_e",
+  "EX_glyald_e",
+  "EX_glyb_e",
+  "EX_glyc2p_e",
+  "EX_glyc3p_e",
+  "EX_glyc__R_e",
+  "EX_glyc_e",
+  "EX_glyclt_e",
+  "EX_gmp_e",
+  "EX_gsn_e",
+  "EX_gthox_e",
+  "EX_gthrd_e",
+  "EX_gtp_e",
+  "EX_gua_e",
+  "EX_h2_e",
+  "EX_h2o2_e",
+  "EX_h2o_e",
+  "EX_h2s_e",
+  "EX_h_e",
+  "EX_hacolipa_e",
+  "EX_halipa_e",
+  "EX_hdca_e",
+  "EX_hdcea_e",
+  "EX_hg2_e",
+  "EX_his__L_e",
+  "EX_hom__L_e",
+  "EX_hxa_e",
+  "EX_hxan_e",
+  "EX_idon__L_e",
+  "EX_ile__L_e",
+  "EX_imp_e",
+  "EX_indole_e",
+  "EX_inost_e",
+  "EX_ins_e",
+  "EX_isetac_e",
+  "EX_k_e",
+  "EX_lac__D_e",
+  "EX_lac__L_e",
+  "EX_lcts_e",
+  "EX_leu__L_e",
+  "EX_lipoate_e",
+  "EX_lys__L_e",
+  "EX_lyx__L_e",
+  "EX_mal__D_e",
+  "EX_mal__L_e",
+  "EX_malt_e",
+  "EX_malthx_e",
+  "EX_maltpt_e",
+  "EX_malttr_e",
+  "EX_maltttr_e",
+  "EX_man6p_e",
+  "EX_man_e",
+  "EX_manglyc_e",
+  "EX_melib_e",
+  "EX_meoh_e",
+  "EX_mepn_e",
+  "EX_met__D_e",
+  "EX_met__L_e",
+  "EX_metglcur_e",
+  "EX_metsox_R__L_e",
+  "EX_metsox_S__L_e",
+  "EX_mg2_e",
+  "EX_mincyc_e",
+  "EX_minohp_e",
+  "EX_mmet_e",
+  "EX_mn2_e",
+  "EX_mnl_e",
+  "EX_mobd_e",
+  "EX_mso3_e",
+  "EX_mththf_e",
+  "EX_n2o_e",
+  "EX_na1_e",
+  "EX_nac_e",
+  "EX_nh4_e",
+  "EX_ni2_e",
+  "EX_nmn_e",
+  "EX_no2_e",
+  "EX_no3_e",
+  "EX_no_e",
+  "EX_novbcn_e",
+  "EX_o2_e",
+  "EX_o2s_e",
+  "EX_ocdca_e",
+  "EX_ocdcea_e",
+  "EX_octa_e",
+  "EX_orn_e",
+  "EX_orot_e",
+  "EX_pacald_e",
+  "EX_peamn_e",
+  "EX_phe__L_e",
+  "EX_pheme_e",
+  "EX_pi_e",
+  "EX_pnto__R_e",
+  "EX_ppa_e",
+  "EX_ppal_e",
+  "EX_pppn_e",
+  "EX_ppt_e",
+  "EX_pro__L_e",
+  "EX_progly_e",
+  "EX_psclys_e",
+  "EX_pser__L_e",
+  "EX_ptrc_e",
+  "EX_pydam_e",
+  "EX_pydx_e",
+  "EX_pydxn_e",
+  "EX_pyr_e",
+  "EX_quin_e",
+  "EX_r5p_e",
+  "EX_rfamp_e",
+  "EX_rib__D_e",
+  "EX_rmn_e",
+  "EX_sbt__D_e",
+  "EX_sel_e",
+  "EX_ser__D_e",
+  "EX_ser__L_e",
+  "EX_skm_e",
+  "EX_slnt_e",
+  "EX_so2_e",
+  "EX_so3_e",
+  "EX_so4_e",
+  "EX_spmd_e",
+  "EX_sq_e",
+  "EX_succ_e",
+  "EX_sucr_e",
+  "EX_sulfac_e",
+  "EX_tartr__D_e",
+  "EX_tartr__L_e",
+  "EX_taur_e",
+  "EX_tcynt_e",
+  "EX_thm_e",
+  "EX_thr__L_e",
+  "EX_thrp_e",
+  "EX_thym_e",
+  "EX_thymd_e",
+  "EX_tma_e",
+  "EX_tmao_e",
+  "EX_tre_e",
+  "EX_trp__L_e",
+  "EX_tsul_e",
+  "EX_ttdca_e",
+  "EX_ttdcea_e",
+  "EX_ttrcyc_e",
+  "EX_tungs_e",
+  "EX_tym_e",
+  "EX_tyr__L_e",
+  "EX_tyrp_e",
+  "EX_uacgam_e",
+  "EX_udpacgal_e",
+  "EX_udpg_e",
+  "EX_udpgal_e",
+  "EX_udpglcur_e",
+  "EX_ump_e",
+  "EX_ura_e",
+  "EX_urate_e",
+  "EX_urea_e",
+  "EX_uri_e",
+  "EX_val__L_e",
+  "EX_xan_e",
+  "EX_xmp_e",
+  "EX_xtsn_e",
+  "EX_xyl__D_e",
+  "EX_xylu__L_e",
+  "EX_zn2_e"
+ ],
+ "exchange_signature": "9021e77e094dd7a6bd8d23c9c9de1a600ef453acc2039361eda30b74a8674313",
+ "genes": 1516,
+ "metabolites": 1877,
+ "model_id": "iML1515",
+ "native_flux_capacity": {
+  "23dhb_c": 3.857057,
+  "23dhba_c": 1.537323,
+  "2amsa_c": 13.034285,
+  "2h3oppan_c": 13.034285,
+  "34dhpha_c": 0.0,
+  "34hpp_c": 2.961411,
+  "3hppnl_c": 0.0,
+  "3hpppn_c": 0.0,
+  "4abutn_c": 5.354605,
+  "4abz_c": 3.514208,
+  "4crsol_c": 1.856033,
+  "4hbz_c": 3.649369,
+  "accoa_c": 0.951882,
+  "acg5sa_c": 4.0392,
+  "anth_c": 3.514208,
+  "arbt6p_c": 0.0,
+  "aspsa_c": 7.459403,
+  "betald_c": 0.0,
+  "btal_c": 0.0,
+  "dhna_c": 2.346281,
+  "dhpppn_c": 0.0,
+  "e4p_c": 6.719802,
+  "ggbutal_c": 2.707905,
+  "glu1sa_c": 5.294844,
+  "glx_c": 18.335964,
+  "glyald_c": 8.917632,
+  "hqn_c": 0.0,
+  "lald__D_c": 7.880233,
+  "mthgxl_c": 8.91769,
+  "pac_c": 0.0,
+  "pacald_c": 0.0,
+  "pdx5p_c": 3.179745,
+  "phe__L_c": 2.704778,
+  "phpyr_c": 2.837428,
+  "pyam5p_c": 3.154375,
+  "pydam_c": 3.175489,
+  "pydx5p_c": 3.336273,
+  "pydx_c": 3.359901,
+  "pydxn_c": 3.201201,
+  "sucgsa_c": 2.928506,
+  "sucsal_c": 7.099463,
+  "trp__L_c": 2.227315,
+  "tyr__L_c": 2.817209
+ },
+ "reactions": 2712,
+ "solver": "glpk_interface",
+ "wild_type_biomass": 0.876997
+}

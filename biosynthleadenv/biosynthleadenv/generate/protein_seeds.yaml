@@ -1,0 +1,109 @@
+# Protein pair seeds for task generation (plan section 7.3).
+#
+# Each pair is an on-target plus a homologous or safety off-target panel, chosen so that
+# the catalog's reachable chemistry (flavonoids, stilbenes, catecholamines, pyrones) has
+# documented activity against it.  `cluster` is the protein-cluster id used by the split
+# assigner: MMseqs2 is not available here, so clusters are UniProt-family annotations and
+# the weaker method is recorded in the release (plan section 7.5 fallback).
+#
+# `chembl_id` is the ChEMBL target whose Ki records seed the Rung-B surrogate oracle.
+version: 1
+
+targets:
+  - target_id: COX1
+    uniprot: P23219
+    chembl_id: CHEMBL221
+    name: Prostaglandin G/H synthase 1 (COX-1)
+    cluster: peroxidase_cox
+  - target_id: COX2
+    uniprot: P35354
+    chembl_id: CHEMBL230
+    name: Prostaglandin G/H synthase 2 (COX-2)
+    cluster: peroxidase_cox
+  - target_id: HERG
+    uniprot: Q12809
+    chembl_id: CHEMBL240
+    name: hERG potassium channel (KCNH2)
+    cluster: kcnh_channel
+  - target_id: CYP3A4
+    uniprot: P08684
+    chembl_id: CHEMBL340
+    name: Cytochrome P450 3A4
+    cluster: cyp450
+  - target_id: ESR1
+    uniprot: P03372
+    chembl_id: CHEMBL206
+    name: Estrogen receptor alpha
+    cluster: nuclear_receptor_esr
+  - target_id: ESR2
+    uniprot: Q92731
+    chembl_id: CHEMBL242
+    name: Estrogen receptor beta
+    cluster: nuclear_receptor_esr
+  - target_id: MAOA
+    uniprot: P21397
+    chembl_id: CHEMBL1951
+    name: Monoamine oxidase A
+    cluster: monoamine_oxidase
+  - target_id: MAOB
+    uniprot: P27338
+    chembl_id: CHEMBL2039
+    name: Monoamine oxidase B
+    cluster: monoamine_oxidase
+  - target_id: CA2
+    uniprot: P00918
+    chembl_id: CHEMBL205
+    name: Carbonic anhydrase II
+    cluster: carbonic_anhydrase
+  - target_id: CA1
+    uniprot: P00915
+    chembl_id: CHEMBL261
+    name: Carbonic anhydrase I
+    cluster: carbonic_anhydrase
+  - target_id: XO
+    uniprot: P47989
+    chembl_id: CHEMBL1929
+    name: Xanthine dehydrogenase/oxidase
+    cluster: molybdo_oxidase
+  - target_id: CYP19A1
+    uniprot: P11511
+    chembl_id: CHEMBL1978
+    name: Aromatase (CYP19A1)
+    cluster: cyp450
+
+pairs:
+  - pair_id: COX2_over_COX1
+    on_target: COX2
+    off_targets: [COX1, HERG, CYP3A4]
+    rationale: >-
+      The specification's reference selectivity problem: COX-2 over the homologous COX-1,
+      with hERG and CYP3A4 as safety anti-targets.  Flavonoids and stilbenes have
+      documented activity on both isoforms.
+  - pair_id: ESR2_over_ESR1
+    on_target: ESR2
+    off_targets: [ESR1, HERG, CYP3A4]
+    rationale: >-
+      Phytoestrogen selectivity: isoflavones and stilbenes discriminate between the
+      estrogen receptor subtypes, which are close homologues.
+  - pair_id: MAOB_over_MAOA
+    on_target: MAOB
+    off_targets: [MAOA, HERG, CYP3A4]
+    rationale: >-
+      Catecholamine-adjacent chemistry from the alkaloid family; MAO-A/MAO-B selectivity
+      is the classical homologue discrimination problem for this scaffold class.
+  - pair_id: CA2_over_CA1
+    on_target: CA2
+    off_targets: [CA1, HERG]
+    rationale: Carbonic anhydrase isoform selectivity, a well-populated Ki dataset.
+  - pair_id: XO_selective
+    on_target: XO
+    off_targets: [CYP3A4, HERG]
+    rationale: >-
+      Xanthine oxidase inhibition by flavonols and pyrones, scored against metabolic and
+      cardiac safety anti-targets rather than a homologue.
+  - pair_id: CYP19A1_over_CYP3A4
+    on_target: CYP19A1
+    off_targets: [CYP3A4, HERG]
+    rationale: >-
+      Aromatase inhibition by flavones, with the homologous CYP3A4 as the off-target —
+      the hardest selectivity case in the panel because the two share a cluster.

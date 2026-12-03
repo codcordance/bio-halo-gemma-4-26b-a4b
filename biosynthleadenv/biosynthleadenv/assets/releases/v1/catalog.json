@@ -1,0 +1,920 @@
+{
+ "fragments": {
+  "COA": "SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc23)[C@H](O)[C@@H]1OP(=O)([O-])[O-]",
+  "COA_SMARTS": "SCCNC(=O)CCNC(=O)C(O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OCC1OC(n2cnc3c(N)ncnc23)C(O)C1OP(=O)([O-])[O-]",
+  "GLC": "[C@@H]1O[C@H](CO)[C@@H](O)[C@H](O)[C@H]1O"
+ },
+ "reactions": [
+  {
+   "cofactors_in": {
+    "h_c": 1
+   },
+   "cofactors_out": {
+    "nh4_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -39.828,
+   "dg_formula": "kegg:C00082 = kegg:C00811 + kegg:C00014",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 4.414,
+   "ec_number": "4.3.1.23",
+   "enzyme_name": "tyrosine ammonia-lyase",
+   "examples": [
+    "N[C@@H](Cc1ccc(O)cc1)C(=O)O"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "ammonia_lyase",
+   "rxn_id": "BSL_TAL",
+   "smirks": "[NX3;H2]-[CX4;H1:1](-[CX3:2](=[OX1:3])-[OX2;H1:4])-[CX4;H2:5]-[c:6]>>[CH:1](-[C:2](=[O:3])-[O:4])=[CH:5]-[c:6]",
+   "stereo_defined": false,
+   "substrate_filter": "[OX2;H1]-c1ccc(-[CH2]-[CX4;H1](-[NX3;H2])-[CX3](=O)-[OX2;H1])cc1",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h_c": 1
+   },
+   "cofactors_out": {
+    "nh4_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -3.715,
+   "dg_formula": "kegg:C00079 = kegg:C00423 + kegg:C00014",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 0.554,
+   "ec_number": "4.3.1.24",
+   "enzyme_name": "phenylalanine ammonia-lyase",
+   "examples": [
+    "N[C@@H](Cc1ccccc1)C(=O)O"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "ammonia_lyase",
+   "rxn_id": "BSL_PAL",
+   "smirks": "[NX3;H2]-[CX4;H1:1](-[CX3:2](=[OX1:3])-[OX2;H1:4])-[CX4;H2:5]-[c:6]>>[CH:1](-[C:2](=[O:3])-[O:4])=[CH:5]-[c:6]",
+   "stereo_defined": false,
+   "substrate_filter": "[cH]1[cH][cH][cH][cH]c1-[CH2]-[CX4;H1](-[NX3;H2])-[CX3](=O)-[OX2;H1]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h_c": 1,
+    "nadph_c": 1,
+    "o2_c": 1
+   },
+   "cofactors_out": {
+    "h2o_c": 1,
+    "nadp_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -433.269,
+   "dg_formula": "kegg:C00423 + kegg:C00005 + kegg:C00007 = kegg:C00811 + kegg:C00006 + kegg:C00001",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 5.433,
+   "ec_number": "1.14.14.91",
+   "enzyme_name": "cinnamate 4-hydroxylase",
+   "examples": [
+    "O=C(O)/C=C/c1ccccc1"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "aromatic_hydroxylation",
+   "rxn_id": "BSL_C4H",
+   "smirks": "[cH:1]1[cH:2][cH:3][c:4](-[CX3:5]=[CX3:6])[cH:7][cH:8]1>>[c:1]1(O)[cH:2][cH:3][c:4](-[C:5]=[C:6])[cH:7][cH:8]1",
+   "stereo_defined": false,
+   "substrate_filter": "[cH]1[cH][cH]c(-[CX3]=[CX3]-[CX3](=O)-[OX2;H1])[cH][cH]1",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h_c": 1,
+    "nadph_c": 1,
+    "o2_c": 1
+   },
+   "cofactors_out": {
+    "h2o_c": 1,
+    "nadp_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -439.759,
+   "dg_formula": "kegg:C00811 + kegg:C00005 + kegg:C00007 = kegg:C01197 + kegg:C00006 + kegg:C00001",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 3.759,
+   "ec_number": "1.14.14.-",
+   "enzyme_name": "4-coumarate 3-hydroxylase",
+   "examples": [
+    "O=C(O)/C=C/c1ccc(O)cc1"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "aromatic_hydroxylation",
+   "rxn_id": "BSL_C3H",
+   "smirks": "[OX2;H1:1]-[c:2]1[cH:3][cH:4][c:5](-[#6:6])[cH:7][cH:8]1>>[O:1]-[c:2]1[c:3](O)[cH:4][c:5](-[#6:6])[cH:7][cH:8]1",
+   "stereo_defined": false,
+   "substrate_filter": "[OX2;H1]-c1ccc(-[#6])cc1",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h_c": 1,
+    "nadph_c": 1,
+    "o2_c": 1
+   },
+   "cofactors_out": {
+    "h2o_c": 1,
+    "nadp_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -489.021,
+   "dg_formula": "kegg:C00082 + kegg:C00005 + kegg:C00007 = kegg:C00355 + kegg:C00006 + kegg:C00001",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 6.018,
+   "ec_number": "1.14.18.1",
+   "enzyme_name": "phenol 2-monooxygenase (tyrosinase-type)",
+   "examples": [
+    "N[C@@H](Cc1ccc(O)cc1)C(=O)O"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "aromatic_hydroxylation",
+   "rxn_id": "BSL_PH",
+   "smirks": "[OX2;H1:1]-[c:2][cH:3]>>[O:1]-[c:2][c:3]O",
+   "stereo_defined": false,
+   "substrate_filter": "[OX2;H1]-c1ccccc1",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "atp_c": 1,
+    "coa_c": 1
+   },
+   "cofactors_out": {
+    "amp_c": 1,
+    "h_c": 1,
+    "ppi_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -13.877,
+   "dg_formula": "kegg:C00811 + kegg:C00010 + kegg:C00002 = kegg:C00223 + kegg:C00020 + kegg:C00013",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 1.463,
+   "ec_number": "6.2.1.12",
+   "enzyme_name": "4-coumarate-CoA ligase",
+   "examples": [
+    "O=C(O)/C=C/c1ccc(O)cc1",
+    "O=C(O)/C=C/c1ccccc1"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "coa_ligase",
+   "rxn_id": "BSL_4CL",
+   "smirks": "[c:1]-[CX3;H1:2]=[CX3;H1:3]-[CX3:4](=[OX1:5])-[OX2;H1]>>[c:1]-[CH:2]=[CH:3]-[C:4](=[O:5])-SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc23)[C@H](O)[C@@H]1OP(=O)([O-])[O-]",
+   "stereo_defined": false,
+   "substrate_filter": "[c]-[CX3;H1]=[CX3;H1]-[CX3](=O)-[OX2;H1]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "atp_c": 1,
+    "coa_c": 1
+   },
+   "cofactors_out": {
+    "amp_c": 1,
+    "h_c": 1,
+    "ppi_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -6.783,
+   "dg_formula": "kegg:C00423 + kegg:C00010 + kegg:C00002 = kegg:C00540 + kegg:C00020 + kegg:C00013",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 4.681,
+   "ec_number": "6.2.1.30",
+   "enzyme_name": "arylacetate-CoA ligase",
+   "examples": [
+    "O=C(O)Cc1ccc(O)cc1"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "coa_ligase",
+   "rxn_id": "BSL_BZL",
+   "smirks": "[c:1]-[CX4;H2:2]-[CX3:3](=[OX1:4])-[OX2;H1]>>[c:1]-[CH2:2]-[C:3](=[O:4])-SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc23)[C@H](O)[C@@H]1OP(=O)([O-])[O-]",
+   "stereo_defined": false,
+   "substrate_filter": "[c]-[CX4;H2]-[CX3](=O)-[OX2;H1]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h2o_c": 1
+   },
+   "cofactors_out": {
+    "coa_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -36.378,
+   "dg_formula": "kegg:C00540 + kegg:C00001 = kegg:C00423 + kegg:C00010",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 4.686,
+   "ec_number": "3.1.2.20",
+   "enzyme_name": "acyl-CoA thioesterase",
+   "examples": [
+    "CC(C)(COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-])[C@@H](O)C(=O)NCCC(=O)NCCSC(=O)/C=C/c1ccc(O)cc1"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "thioesterase",
+   "rxn_id": "BSL_TE",
+   "smirks": "[CX3:1](=[OX1:2])-SCCNC(=O)CCNC(=O)C(O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OCC1OC(n2cnc3c(N)ncnc23)C(O)C1OP(=O)([O-])[O-]>>[C:1](=[O:2])O",
+   "stereo_defined": false,
+   "substrate_filter": null,
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h_c": 1,
+    "nadph_c": 1
+   },
+   "cofactors_out": {
+    "coa_c": 1,
+    "nadp_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": 14.193,
+   "dg_formula": "kegg:C00540 + kegg:C00005 = kegg:C00903 + kegg:C00010 + kegg:C00006",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 1.388,
+   "ec_number": "1.2.1.44",
+   "enzyme_name": "cinnamoyl-CoA reductase",
+   "examples": [
+    "CC(C)(COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-])[C@@H](O)C(=O)NCCC(=O)NCCSC(=O)/C=C/c1ccc(O)cc1"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "acyl_coa_reductase",
+   "rxn_id": "BSL_CCR",
+   "smirks": "[CX3:1](=[OX1:2])-SCCNC(=O)CCNC(=O)C(O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OCC1OC(n2cnc3c(N)ncnc23)C(O)C1OP(=O)([O-])[O-]>>[CH:1]=[O:2]",
+   "stereo_defined": false,
+   "substrate_filter": null,
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h_c": 1,
+    "nadph_c": 1
+   },
+   "cofactors_out": {
+    "nadp_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -18.065,
+   "dg_formula": "kegg:C00084 + kegg:C00005 = kegg:C00469 + kegg:C00006",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 0.464,
+   "ec_number": "1.1.1.195",
+   "enzyme_name": "cinnamyl alcohol dehydrogenase",
+   "examples": [
+    "O=C/C=C/c1ccc(O)cc1"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "aldehyde_reductase",
+   "rxn_id": "BSL_CAD",
+   "smirks": "[CX3;H1:1]=[OX1:2]>>[CH2:1]-[O:2]",
+   "stereo_defined": false,
+   "substrate_filter": "[CX3;H1]=[OX1]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h2o_c": 1,
+    "nad_c": 1
+   },
+   "cofactors_out": {
+    "h_c": 1,
+    "nadh_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -55.637,
+   "dg_formula": "kegg:C00084 + kegg:C00003 + kegg:C00001 = kegg:C00033 + kegg:C00004",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 1.29,
+   "ec_number": "1.2.1.3",
+   "enzyme_name": "aryl-aldehyde dehydrogenase",
+   "examples": [
+    "O=C/C=C/c1ccc(O)cc1"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "aldehyde_dehydrogenase",
+   "rxn_id": "BSL_ALDH",
+   "smirks": "[CX3;H1:1]=[OX1:2]>>[C:1](=[O:2])O",
+   "stereo_defined": false,
+   "substrate_filter": "[CX3;H1]=[OX1]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "udpg_c": 1
+   },
+   "cofactors_out": {
+    "h_c": 1,
+    "udp_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -3.538,
+   "dg_formula": "kegg:C00029 + kegg:C00095 = kegg:C00089 + kegg:C00015",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 0.988,
+   "ec_number": "2.4.1.35",
+   "enzyme_name": "UDP-glucose:phenol beta-glucosyltransferase",
+   "examples": [
+    "Oc1ccc(/C=C/c2cc(O)cc(O)c2)cc1"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "glycosyltransferase",
+   "rxn_id": "BSL_UGT",
+   "smirks": "[OX2;H1:1]-[c:2]>>[O:1](-[c:2])[C@@H]1O[C@H](CO)[C@@H](O)[C@H](O)[C@H]1O",
+   "stereo_defined": true,
+   "substrate_filter": "[OX2;H1]-[c]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "dmpp_c": 1
+   },
+   "cofactors_out": {
+    "ppi_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -79.854,
+   "dg_formula": "kegg:C00235 + kegg:C00129 = kegg:C00341 + kegg:C00013",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 2.795,
+   "ec_number": "2.5.1.-",
+   "enzyme_name": "aromatic prenyltransferase",
+   "examples": [
+    "Oc1ccc(/C=C/c2cc(O)cc(O)c2)cc1"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "prenyltransferase",
+   "rxn_id": "BSL_PT",
+   "smirks": "[OX2;H1:1]-[c:2][cH:3]>>[O:1]-[c:2][c:3]CC=C(C)C",
+   "stereo_defined": false,
+   "substrate_filter": "[OX2;H1]-c1ccccc1",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "amet_c": 1
+   },
+   "cofactors_out": {
+    "ahcys_c": 1,
+    "h_c": 1
+   },
+   "covered": true,
+   "covered_reason": "Component contribution cannot decompose S-adenosylmethionine or S-adenosyl- homocysteine: the eQuilibrator call for this reaction returns -10.408 kJ/mol with an uncertainty of 1.0e5, i.e. no estimate (measured and published in the build report). The value used here is the textbook standard transformed free energy of a SAM-dependent O-methyl transfer to a phenol, about -17 kJ/mol; SAM is a high-energy methyl donor and the transfer is strongly favourable.  Provenance is recorded as literature rather than component contribution so no reader mistakes it for an eQuilibrator number.",
+   "delta_g_kj_mol": -17.0,
+   "dg_formula": "kegg:C01197 + kegg:C00019 = kegg:C01494 + kegg:C00021",
+   "dg_source": "literature_estimate",
+   "dg_uncertainty_kj_mol": 12.0,
+   "ec_number": "2.1.1.68",
+   "enzyme_name": "caffeate O-methyltransferase",
+   "examples": [
+    "O=C(O)/C=C/c1ccc(O)c(O)c1"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "o_methyltransferase",
+   "rxn_id": "BSL_OMT",
+   "smirks": "[OX2;H1:1]-[c:2]>>[O:1](C)-[c:2]",
+   "stereo_defined": false,
+   "substrate_filter": "[OX2;H1]-[c]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h_c": 3,
+    "malcoa_c": 3
+   },
+   "cofactors_out": {
+    "co2_c": 3,
+    "coa_c": 4
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -170.699,
+   "dg_formula": "kegg:C00223 + 3 kegg:C00083 = kegg:C06561 + 3 kegg:C00011 + 4 kegg:C00010",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 16.289,
+   "ec_number": "2.3.1.74",
+   "enzyme_name": "chalcone synthase",
+   "examples": [
+    "CC(C)(COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-])[C@@H](O)C(=O)NCCC(=O)NCCSC(=O)/C=C/c1ccc(O)cc1",
+    "CC(C)(COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-])[C@@H](O)C(=O)NCCC(=O)NCCSC(=O)/C=C/c1ccccc1",
+    "CC(C)(COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-])[C@@H](O)C(=O)NCCC(=O)NCCSC(=O)/C=C/c1ccc(O)c(O)c1"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {
+    "DMZOKBALNZWDKI": "O=C(/C=C/c1ccc(O)cc1)c1c(O)cc(O)cc1O",
+    "JVNVHNHITFVWIX": "O=C(/C=C/c1ccccc1)c1c(O)cc(O)cc1O",
+    "QHRGJMIMHCLHRG": "O=C(/C=C/c1ccc(O)c(O)c1)c1c(O)cc(O)cc1O"
+   },
+   "mode": "lookup",
+   "reaction_class": "chalcone_synthase",
+   "rxn_id": "BSL_CHS",
+   "smirks": null,
+   "stereo_defined": false,
+   "substrate_filter": null,
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h_c": 3,
+    "malcoa_c": 3
+   },
+   "cofactors_out": {
+    "co2_c": 4,
+    "coa_c": 4
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -161.061,
+   "dg_formula": "kegg:C00223 + 3 kegg:C00083 = kegg:C03582 + 4 kegg:C00011 + 4 kegg:C00010",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 13.668,
+   "ec_number": "2.3.1.95",
+   "enzyme_name": "stilbene synthase",
+   "examples": [
+    "CC(C)(COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-])[C@@H](O)C(=O)NCCC(=O)NCCSC(=O)/C=C/c1ccc(O)cc1",
+    "CC(C)(COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-])[C@@H](O)C(=O)NCCC(=O)NCCSC(=O)/C=C/c1ccccc1",
+    "CC(C)(COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-])[C@@H](O)C(=O)NCCC(=O)NCCSC(=O)/C=C/c1ccc(O)c(O)c1"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {
+    "DMZOKBALNZWDKI": "Oc1ccc(/C=C/c2cc(O)cc(O)c2)cc1",
+    "JVNVHNHITFVWIX": "Oc1cc(O)cc(/C=C/c2ccccc2)c1",
+    "QHRGJMIMHCLHRG": "Oc1cc(O)cc(/C=C/c2ccc(O)c(O)c2)c1"
+   },
+   "mode": "lookup",
+   "reaction_class": "stilbene_synthase",
+   "rxn_id": "BSL_STS",
+   "smirks": null,
+   "stereo_defined": false,
+   "substrate_filter": null,
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {},
+   "cofactors_out": {},
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -27.095,
+   "dg_formula": "kegg:C06561 = kegg:C00509",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 9.387,
+   "ec_number": "5.5.1.6",
+   "enzyme_name": "chalcone isomerase",
+   "examples": [
+    "O=C(/C=C/c1ccc(O)cc1)c1c(O)cc(O)cc1O",
+    "O=C(/C=C/c1ccccc1)c1c(O)cc(O)cc1O",
+    "O=C(/C=C/c1ccc(O)c(O)c1)c1c(O)cc(O)cc1O"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {
+    "CRBYNQCDRNZCNX": "O=C1C[C@@H](c2ccc(O)c(O)c2)Oc2cc(O)cc(O)c21",
+    "LOYXTWZXLWHMBX": "O=C1C[C@H](c2ccccc2)Oc2cc(O)cc(O)c21",
+    "YQHMWTPYORBCMF": "O=C1C[C@@H](c2ccc(O)cc2)Oc2cc(O)cc(O)c21"
+   },
+   "mode": "lookup",
+   "reaction_class": "chalcone_isomerase",
+   "rxn_id": "BSL_CHI",
+   "smirks": null,
+   "stereo_defined": true,
+   "substrate_filter": null,
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "akg_c": 1,
+    "o2_c": 1
+   },
+   "cofactors_out": {
+    "co2_c": 1,
+    "succ_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -460.068,
+   "dg_formula": "kegg:C00509 + kegg:C00026 + kegg:C00007 = kegg:C00974 + kegg:C00042 + kegg:C00011",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 4.806,
+   "ec_number": "1.14.11.9",
+   "enzyme_name": "flavanone 3-dioxygenase",
+   "examples": [
+    "O=C1C[C@@H](c2ccc(O)cc2)Oc2cc(O)cc(O)c21",
+    "O=C1C[C@H](c2ccccc2)Oc2cc(O)cc(O)c21",
+    "O=C1C[C@@H](c2ccc(O)c(O)c2)Oc2cc(O)cc(O)c21"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {
+    "FTVWIRXFELQLPI": "O=C1c2c(O)cc(O)cc2O[C@H](c2ccc(O)cc2)[C@@H]1O",
+    "SBHXYTNGIZCORC": "O=C1c2c(O)cc(O)cc2O[C@H](c2ccc(O)c(O)c2)[C@@H]1O",
+    "URFCJEUYXNAHFI": "O=C1c2c(O)cc(O)cc2O[C@H](c2ccccc2)[C@@H]1O"
+   },
+   "mode": "lookup",
+   "reaction_class": "two_og_dioxygenase",
+   "rxn_id": "BSL_F3H",
+   "smirks": null,
+   "stereo_defined": true,
+   "substrate_filter": null,
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "akg_c": 1,
+    "o2_c": 1
+   },
+   "cofactors_out": {
+    "co2_c": 1,
+    "h2o_c": 1,
+    "succ_c": 1
+   },
+   "covered": true,
+   "covered_reason": "Component contribution returns no usable estimate for the flavone chromone system (the direct eQuilibrator call gives -348.410 with an uncertainty of 1.0e5).  The value used is a two-term cycle over covered reactions: the 2-oxoglutarate dioxygenase driving reaction on the same substrate (BSL_F3H, eQuilibrator -460.068 +/- 4.806) plus the organic dehydration term (BSL_DH, eQuilibrator +3.274 +/- 1.693).  The uncertainty is widened to 15 kJ/mol to cover the difference between inserting an oxygen and abstracting two hydrogens on the same ring system. The sign and magnitude are dominated by the covered dioxygenase term, so the check-3 gate decision does not depend on the organic term's precision.",
+   "delta_g_kj_mol": -456.794,
+   "dg_formula": "kegg:C00509 + kegg:C00026 + kegg:C00007 = kegg:C01477 + kegg:C00042 + kegg:C00011 + kegg:C00001",
+   "dg_source": "thermodynamic_cycle",
+   "dg_uncertainty_kj_mol": 15.0,
+   "ec_number": "1.14.20.5",
+   "enzyme_name": "flavone synthase",
+   "examples": [
+    "O=C1C[C@@H](c2ccc(O)cc2)Oc2cc(O)cc(O)c21",
+    "O=C1C[C@H](c2ccccc2)Oc2cc(O)cc(O)c21",
+    "O=C1C[C@@H](c2ccc(O)c(O)c2)Oc2cc(O)cc(O)c21"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {
+    "FTVWIRXFELQLPI": "O=c1cc(-c2ccc(O)cc2)oc2cc(O)cc(O)c12",
+    "SBHXYTNGIZCORC": "O=c1cc(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12",
+    "URFCJEUYXNAHFI": "O=c1cc(-c2ccccc2)oc2cc(O)cc(O)c12"
+   },
+   "mode": "lookup",
+   "reaction_class": "flavone_synthase",
+   "rxn_id": "BSL_FNS",
+   "smirks": null,
+   "stereo_defined": false,
+   "substrate_filter": null,
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "akg_c": 1,
+    "o2_c": 1
+   },
+   "cofactors_out": {
+    "co2_c": 1,
+    "h2o_c": 1,
+    "succ_c": 1
+   },
+   "covered": true,
+   "covered_reason": "Same cycle as BSL_FNS (BSL_F3H + BSL_DH over covered eQuilibrator values): this is the same flavanone-to-flavone desaturation acting on the 3-hydroxylated substrate. The uncertainty is widened further, to 18 kJ/mol, for the 3-OH substituent effect. Dominated by the covered dioxygenase term.",
+   "delta_g_kj_mol": -456.794,
+   "dg_formula": "kegg:C00974 + kegg:C00026 + kegg:C00007 = kegg:C01617 + kegg:C00042 + kegg:C00011 + kegg:C00001",
+   "dg_source": "thermodynamic_cycle",
+   "dg_uncertainty_kj_mol": 18.0,
+   "ec_number": "1.14.20.6",
+   "enzyme_name": "flavonol synthase",
+   "examples": [
+    "O=C1c2c(O)cc(O)cc2O[C@H](c2ccc(O)cc2)[C@@H]1O",
+    "O=C1c2c(O)cc(O)cc2O[C@H](c2ccc(O)c(O)c2)[C@@H]1O"
+   ],
+   "family": "phenylpropanoid",
+   "lookup": {
+    "CXQWRCVTCMQVQX": "O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12",
+    "PADQINQHPQKXNL": "O=c1c(O)c(-c2ccc(O)cc2)oc2cc(O)cc(O)c12"
+   },
+   "mode": "lookup",
+   "reaction_class": "flavonol_synthase",
+   "rxn_id": "BSL_FLS",
+   "smirks": null,
+   "stereo_defined": false,
+   "substrate_filter": null,
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {},
+   "cofactors_out": {
+    "co2_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -67.678,
+   "dg_formula": "kegg:C00082 = kegg:C00483 + kegg:C00011",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 5.098,
+   "ec_number": "4.1.1.28",
+   "enzyme_name": "aromatic-L-amino-acid decarboxylase",
+   "examples": [
+    "N[C@@H](Cc1ccc(O)cc1)C(=O)O"
+   ],
+   "family": "alkaloid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "aaa_decarboxylase",
+   "rxn_id": "BSL_TYDC",
+   "smirks": "[NX3;H2:1]-[CX4;H1:2](-[CX3](=[OX1])-[OX2;H1])-[CX4;H2:3]-[c:4]>>[N:1]-[CH2:2]-[CH2:3]-[c:4]",
+   "stereo_defined": false,
+   "substrate_filter": "[NX3;H2]-[CX4;H1](-[CX3](=O)-[OX2;H1])-[CH2]-[c]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {},
+   "cofactors_out": {
+    "co2_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -18.381,
+   "dg_formula": "kegg:C00355 = kegg:C03758 + kegg:C00011",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 3.088,
+   "ec_number": "4.1.1.28",
+   "enzyme_name": "DOPA decarboxylase",
+   "examples": [
+    "N[C@@H](Cc1ccc(O)c(O)c1)C(=O)O"
+   ],
+   "family": "alkaloid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "aaa_decarboxylase",
+   "rxn_id": "BSL_DDC",
+   "smirks": "[NX3;H2:1]-[CX4;H1:2](-[CX3](=[OX1])-[OX2;H1])-[CX4;H2:3]-[c:4]>>[N:1]-[CH2:2]-[CH2:3]-[c:4]",
+   "stereo_defined": false,
+   "substrate_filter": "[NX3;H2]-[CX4;H1](-[CX3](=O)-[OX2;H1])-[CH2]-c1ccc(O)c(O)c1",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h2o_c": 1,
+    "h_c": 1,
+    "o2_c": 1
+   },
+   "cofactors_out": {
+    "h2o2_c": 1,
+    "nh4_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -93.555,
+   "dg_formula": "kegg:C00483 + kegg:C00007 + kegg:C00001 = kegg:C03765 + kegg:C00014 + kegg:C00027",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 4.578,
+   "ec_number": "1.4.3.21",
+   "enzyme_name": "copper amine oxidase",
+   "examples": [
+    "NCCc1ccc(O)cc1"
+   ],
+   "family": "alkaloid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "amine_oxidase",
+   "rxn_id": "BSL_MAO",
+   "smirks": "[NX3;H2]-[CX4;H2:1]-[#6:2]>>[CH:1](=O)-[#6:2]",
+   "stereo_defined": false,
+   "substrate_filter": "[NX3;H2]-[CX4;H2]-[CX4;H2]-[c]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "amet_c": 1
+   },
+   "cofactors_out": {
+    "ahcys_c": 1,
+    "h_c": 1
+   },
+   "covered": true,
+   "covered_reason": "Same SAM/SAH group-decomposition gap as BSL_OMT (the eQuilibrator probe returns an uncertainty of 1.0e5).  N-methyl transfer from SAM to a primary amine is slightly more favourable than O-methylation; -20 kJ/mol with a 12 kJ/mol uncertainty.",
+   "delta_g_kj_mol": -20.0,
+   "dg_formula": "kegg:C00019 + kegg:C00001 = kegg:C00021 + kegg:C00132",
+   "dg_source": "literature_estimate",
+   "dg_uncertainty_kj_mol": 12.0,
+   "ec_number": "2.1.1.49",
+   "enzyme_name": "amine N-methyltransferase",
+   "examples": [
+    "NCCc1ccc(O)cc1"
+   ],
+   "family": "alkaloid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "n_methyltransferase",
+   "rxn_id": "BSL_NMT",
+   "smirks": "[NX3;H2:1]-[CX4:2]>>[N:1](C)-[C:2]",
+   "stereo_defined": false,
+   "substrate_filter": "[NX3;H2]-[CX4;H2]-[CX4;H2]-[c]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "accoa_c": 1
+   },
+   "cofactors_out": {
+    "coa_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -27.814,
+   "dg_formula": "kegg:C00024 + kegg:C00047 = kegg:C00010 + kegg:C02727",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 2.212,
+   "ec_number": "2.3.1.5",
+   "enzyme_name": "arylamine N-acetyltransferase",
+   "examples": [
+    "NCCc1ccc(O)cc1"
+   ],
+   "family": "alkaloid",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "acetyltransferase",
+   "rxn_id": "BSL_NAT",
+   "smirks": "[NX3;H2:1]-[CX4:2]>>[N:1](-[C:2])C(C)=O",
+   "stereo_defined": false,
+   "substrate_filter": "[NX3;H2]-[CX4;H2]-[CX4;H2]-[c]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h_c": 1,
+    "malcoa_c": 1
+   },
+   "cofactors_out": {
+    "co2_c": 1,
+    "coa_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": 12.472,
+   "dg_formula": "kegg:C00024 + kegg:C00083 = kegg:C00332 + kegg:C00011 + kegg:C00010",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 3.214,
+   "ec_number": "2.3.1.-",
+   "enzyme_name": "polyketide synthase chain extension module",
+   "examples": [
+    "CC(=O)SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-]",
+    "CC(=O)CC(=O)SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-]"
+   ],
+   "family": "polyketide",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "polyketide_extension",
+   "rxn_id": "BSL_PKS_EXT",
+   "smirks": "[CX3:1](=[OX1:2])-[SX2:3]-[CH2:4]>>[C:1](=[O:2])-[CH2]-C(=O)-[S:3]-[CH2:4]",
+   "stereo_defined": false,
+   "substrate_filter": "[CX3](=O)-[SX2]-[CH2]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h_c": 1,
+    "nadph_c": 1
+   },
+   "cofactors_out": {
+    "nadp_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -13.84,
+   "dg_formula": "kegg:C00332 + kegg:C00005 = kegg:C01144 + kegg:C00006",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 1.243,
+   "ec_number": "1.1.1.100",
+   "enzyme_name": "beta-ketoacyl reductase",
+   "examples": [
+    "CC(=O)CC(=O)SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-]"
+   ],
+   "family": "polyketide",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "ketoreductase",
+   "rxn_id": "BSL_KR",
+   "smirks": "[CX3:1](=[OX1:2])-[CH2:3]-[CX3:4](=[OX1:5])-[SX2:6]>>[CH:1](-[O:2])-[C:3]-[C:4](=[O:5])-[S:6]",
+   "stereo_defined": false,
+   "substrate_filter": "[CX3](=O)-[CH2]-[CX3](=O)-[SX2]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {},
+   "cofactors_out": {
+    "h2o_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": 3.274,
+   "dg_formula": "kegg:C01144 = kegg:C00877 + kegg:C00001",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 1.693,
+   "ec_number": "4.2.1.17",
+   "enzyme_name": "beta-hydroxyacyl dehydratase",
+   "examples": [
+    "CC(O)CC(=O)SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-]"
+   ],
+   "family": "polyketide",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "dehydratase",
+   "rxn_id": "BSL_DH",
+   "smirks": "[CX4;H1:1](-[OX2;H1])-[CX4;H2:2]-[CX3:3](=[OX1:4])-[SX2:5]>>[CH:1]=[CH:2]-[C:3](=[O:4])-[S:5]",
+   "stereo_defined": false,
+   "substrate_filter": "[CX4;H1](-[OX2;H1])-[CH2]-[CX3](=O)-[SX2]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {
+    "h_c": 1,
+    "nadph_c": 1
+   },
+   "cofactors_out": {
+    "nadp_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -50.636,
+   "dg_formula": "kegg:C00877 + kegg:C00005 = kegg:C00136 + kegg:C00006",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 2.66,
+   "ec_number": "1.3.1.44",
+   "enzyme_name": "enoyl reductase",
+   "examples": [
+    "C/C=C/C(=O)SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-]"
+   ],
+   "family": "polyketide",
+   "lookup": {},
+   "mode": "smirks",
+   "reaction_class": "enoyl_reductase",
+   "rxn_id": "BSL_ER",
+   "smirks": "[CX3;H1:1]=[CX3;H1:2]-[CX3:3](=[OX1:4])-[SX2:5]>>[CH2:1]-[CH2:2]-[C:3](=[O:4])-[S:5]",
+   "stereo_defined": false,
+   "substrate_filter": "[CX3;H1]=[CX3;H1]-[CX3](=O)-[SX2]",
+   "validated_pairs": []
+  },
+  {
+   "cofactors_in": {},
+   "cofactors_out": {
+    "coa_c": 1
+   },
+   "covered": true,
+   "covered_reason": null,
+   "delta_g_kj_mol": -41.063,
+   "dg_formula": "kegg:C00332 + kegg:C00001 = kegg:C00164 + kegg:C00010",
+   "dg_source": "equilibrator_api",
+   "dg_uncertainty_kj_mol": 1.412,
+   "ec_number": "4.2.1.-",
+   "enzyme_name": "polyketide lactone cyclase/thioesterase",
+   "examples": [
+    "CC(=O)CC(=O)CC(=O)SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-]",
+    "CC(=O)CC(=O)CC(=O)CC(=O)SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)([O-])[O-]"
+   ],
+   "family": "polyketide",
+   "lookup": {
+    "JDJPIOMYOXZZCD": "CC(=O)Cc1cc(O)cc(=O)o1",
+    "QQKCYOQBAJNRLM": "Cc1cc(O)cc(=O)o1"
+   },
+   "mode": "lookup",
+   "reaction_class": "lactonization",
+   "rxn_id": "BSL_LAC",
+   "smirks": null,
+   "stereo_defined": false,
+   "substrate_filter": null,
+   "validated_pairs": []
+  }
+ ],
+ "version": 1
+}

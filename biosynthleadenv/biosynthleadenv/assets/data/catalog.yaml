@@ -1,0 +1,652 @@
+# Frozen heterologous enzyme catalog for BioSynthLeadEnv v1.
+#
+# Scope: this is the pre-committed Day-2 slip response from plan section 3 — a small,
+# fully atom-balance-validated catalog covering three scaffold families rather than a
+# large unvalidated one.  Every reaction below is validated at `assets build` time for
+# (a) template parseability, (b) applicability to its declared examples, and
+# (c) exact element *and* charge balance against iML1515 cofactor formulas.  A reaction
+# that fails any of those does not enter the release.
+#
+# `delta_g_kj_mol` / `dg_uncertainty_kj_mol` come from eQuilibrator (component
+# contribution, pH 7.5, I = 0.25 M) applied to the KEGG reaction in `dg_formula`.  The
+# estimate is reaction-class level: it is the transformation's standard transformed
+# Gibbs energy for the representative substrate, transferred to other substrates of the
+# same template.  `covered: false` marks a transformation for which component
+# contribution returns no usable estimate (uncertainty >= 30 kJ/mol); those reactions
+# cannot pass check 3 while `checks.thermo.require_covered_estimates` is true.
+#
+# `{COA}` / `{COA_SMARTS}` / `{GLC}` are substituted by the catalog compiler so the CoA
+# and glucosyl structures have exactly one definition.
+version: 1
+
+fragments:
+  COA: "SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@H]1O[C@@H](n2cnc3c(N)ncnc23)[C@H](O)[C@@H]1OP(=O)([O-])[O-]"
+  COA_SMARTS: "SCCNC(=O)CCNC(=O)C(O)C(C)(C)COP(=O)([O-])OP(=O)([O-])OCC1OC(n2cnc3c(N)ncnc23)C(O)C1OP(=O)([O-])[O-]"
+  GLC: "[C@@H]1O[C@H](CO)[C@@H](O)[C@H](O)[C@H]1O"
+
+reactions:
+  # ---------------------------------------------------------------- phenylpropanoid
+  - rxn_id: BSL_TAL
+    enzyme_name: tyrosine ammonia-lyase
+    ec_number: "4.3.1.23"
+    family: phenylpropanoid
+    reaction_class: ammonia_lyase
+    mode: smirks
+    smirks: "[NX3;H2]-[CX4;H1:1](-[CX3:2](=[OX1:3])-[OX2;H1:4])-[CX4;H2:5]-[c:6]>>[CH:1](-[C:2](=[O:3])-[O:4])=[CH:5]-[c:6]"
+    substrate_filter: "[OX2;H1]-c1ccc(-[CH2]-[CX4;H1](-[NX3;H2])-[CX3](=O)-[OX2;H1])cc1"
+    cofactors_in: { h_c: 1 }
+    cofactors_out: { nh4_c: 1 }
+    delta_g_kj_mol: -39.828
+    dg_uncertainty_kj_mol: 4.414
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00082 = kegg:C00811 + kegg:C00014"
+    covered: true
+    stereo_defined: false
+    examples: ["N[C@@H](Cc1ccc(O)cc1)C(=O)O"]
+
+  - rxn_id: BSL_PAL
+    enzyme_name: phenylalanine ammonia-lyase
+    ec_number: "4.3.1.24"
+    family: phenylpropanoid
+    reaction_class: ammonia_lyase
+    mode: smirks
+    smirks: "[NX3;H2]-[CX4;H1:1](-[CX3:2](=[OX1:3])-[OX2;H1:4])-[CX4;H2:5]-[c:6]>>[CH:1](-[C:2](=[O:3])-[O:4])=[CH:5]-[c:6]"
+    substrate_filter: "[cH]1[cH][cH][cH][cH]c1-[CH2]-[CX4;H1](-[NX3;H2])-[CX3](=O)-[OX2;H1]"
+    cofactors_in: { h_c: 1 }
+    cofactors_out: { nh4_c: 1 }
+    delta_g_kj_mol: -3.715
+    dg_uncertainty_kj_mol: 0.554
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00079 = kegg:C00423 + kegg:C00014"
+    covered: true
+    stereo_defined: false
+    examples: ["N[C@@H](Cc1ccccc1)C(=O)O"]
+
+  - rxn_id: BSL_C4H
+    enzyme_name: cinnamate 4-hydroxylase
+    ec_number: "1.14.14.91"
+    family: phenylpropanoid
+    reaction_class: aromatic_hydroxylation
+    mode: smirks
+    smirks: "[cH:1]1[cH:2][cH:3][c:4](-[CX3:5]=[CX3:6])[cH:7][cH:8]1>>[c:1]1(O)[cH:2][cH:3][c:4](-[C:5]=[C:6])[cH:7][cH:8]1"
+    substrate_filter: "[cH]1[cH][cH]c(-[CX3]=[CX3]-[CX3](=O)-[OX2;H1])[cH][cH]1"
+    cofactors_in: { nadph_c: 1, o2_c: 1, h_c: 1 }
+    cofactors_out: { nadp_c: 1, h2o_c: 1 }
+    delta_g_kj_mol: -433.269
+    dg_uncertainty_kj_mol: 5.433
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00423 + kegg:C00005 + kegg:C00007 = kegg:C00811 + kegg:C00006 + kegg:C00001"
+    covered: true
+    stereo_defined: false
+    examples: ["OC(=O)/C=C/c1ccccc1"]
+
+  - rxn_id: BSL_C3H
+    enzyme_name: 4-coumarate 3-hydroxylase
+    ec_number: "1.14.14.-"
+    family: phenylpropanoid
+    reaction_class: aromatic_hydroxylation
+    mode: smirks
+    smirks: "[OX2;H1:1]-[c:2]1[cH:3][cH:4][c:5](-[#6:6])[cH:7][cH:8]1>>[O:1]-[c:2]1[c:3](O)[cH:4][c:5](-[#6:6])[cH:7][cH:8]1"
+    substrate_filter: "[OX2;H1]-c1ccc(-[#6])cc1"
+    cofactors_in: { nadph_c: 1, o2_c: 1, h_c: 1 }
+    cofactors_out: { nadp_c: 1, h2o_c: 1 }
+    delta_g_kj_mol: -439.759
+    dg_uncertainty_kj_mol: 3.759
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00811 + kegg:C00005 + kegg:C00007 = kegg:C01197 + kegg:C00006 + kegg:C00001"
+    covered: true
+    stereo_defined: false
+    examples: ["OC(=O)/C=C/c1ccc(O)cc1"]
+
+  - rxn_id: BSL_PH
+    enzyme_name: phenol 2-monooxygenase (tyrosinase-type)
+    ec_number: "1.14.18.1"
+    family: phenylpropanoid
+    reaction_class: aromatic_hydroxylation
+    mode: smirks
+    smirks: "[OX2;H1:1]-[c:2][cH:3]>>[O:1]-[c:2][c:3]O"
+    substrate_filter: "[OX2;H1]-c1ccccc1"
+    cofactors_in: { nadph_c: 1, o2_c: 1, h_c: 1 }
+    cofactors_out: { nadp_c: 1, h2o_c: 1 }
+    delta_g_kj_mol: -489.021
+    dg_uncertainty_kj_mol: 6.018
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00082 + kegg:C00005 + kegg:C00007 = kegg:C00355 + kegg:C00006 + kegg:C00001"
+    covered: true
+    stereo_defined: false
+    examples: ["N[C@@H](Cc1ccc(O)cc1)C(=O)O"]
+
+  - rxn_id: BSL_4CL
+    enzyme_name: 4-coumarate-CoA ligase
+    ec_number: "6.2.1.12"
+    family: phenylpropanoid
+    reaction_class: coa_ligase
+    mode: smirks
+    smirks: "[c:1]-[CX3;H1:2]=[CX3;H1:3]-[CX3:4](=[OX1:5])-[OX2;H1]>>[c:1]-[CH:2]=[CH:3]-[C:4](=[O:5])-{COA}"
+    substrate_filter: "[c]-[CX3;H1]=[CX3;H1]-[CX3](=O)-[OX2;H1]"
+    cofactors_in: { coa_c: 1, atp_c: 1 }
+    cofactors_out: { amp_c: 1, ppi_c: 1, h_c: 1 }
+    delta_g_kj_mol: -13.877
+    dg_uncertainty_kj_mol: 1.463
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00811 + kegg:C00010 + kegg:C00002 = kegg:C00223 + kegg:C00020 + kegg:C00013"
+    covered: true
+    stereo_defined: false
+    examples: ["OC(=O)/C=C/c1ccc(O)cc1", "OC(=O)/C=C/c1ccccc1"]
+
+  - rxn_id: BSL_BZL
+    enzyme_name: arylacetate-CoA ligase
+    ec_number: "6.2.1.30"
+    family: phenylpropanoid
+    reaction_class: coa_ligase
+    mode: smirks
+    smirks: "[c:1]-[CX4;H2:2]-[CX3:3](=[OX1:4])-[OX2;H1]>>[c:1]-[CH2:2]-[C:3](=[O:4])-{COA}"
+    substrate_filter: "[c]-[CX4;H2]-[CX3](=O)-[OX2;H1]"
+    cofactors_in: { coa_c: 1, atp_c: 1 }
+    cofactors_out: { amp_c: 1, ppi_c: 1, h_c: 1 }
+    delta_g_kj_mol: -6.783
+    dg_uncertainty_kj_mol: 4.681
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00423 + kegg:C00010 + kegg:C00002 = kegg:C00540 + kegg:C00020 + kegg:C00013"
+    covered: true
+    stereo_defined: false
+    examples: ["OC(=O)Cc1ccc(O)cc1"]
+
+  - rxn_id: BSL_TE
+    enzyme_name: acyl-CoA thioesterase
+    ec_number: "3.1.2.20"
+    family: phenylpropanoid
+    reaction_class: thioesterase
+    mode: smirks
+    smirks: "[CX3:1](=[OX1:2])-{COA_SMARTS}>>[C:1](=[O:2])O"
+    substrate_filter: null
+    cofactors_in: { h2o_c: 1 }
+    # Hydrolysis splits the water: one H to the new carboxyl, one to the CoA thiol, so
+    # no free proton is released.  Validated by the build's balance check.
+    cofactors_out: { coa_c: 1 }
+    delta_g_kj_mol: -36.378
+    dg_uncertainty_kj_mol: 4.686
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00540 + kegg:C00001 = kegg:C00423 + kegg:C00010"
+    covered: true
+    stereo_defined: false
+    examples: ["Oc1ccc(cc1)/C=C/C(=O){COA}"]
+
+  - rxn_id: BSL_CCR
+    enzyme_name: cinnamoyl-CoA reductase
+    ec_number: "1.2.1.44"
+    family: phenylpropanoid
+    reaction_class: acyl_coa_reductase
+    mode: smirks
+    smirks: "[CX3:1](=[OX1:2])-{COA_SMARTS}>>[CH:1]=[O:2]"
+    substrate_filter: null
+    cofactors_in: { nadph_c: 1, h_c: 1 }
+    cofactors_out: { nadp_c: 1, coa_c: 1 }
+    delta_g_kj_mol: 14.193
+    dg_uncertainty_kj_mol: 1.388
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00540 + kegg:C00005 = kegg:C00903 + kegg:C00010 + kegg:C00006"
+    covered: true
+    stereo_defined: false
+    examples: ["Oc1ccc(cc1)/C=C/C(=O){COA}"]
+
+  - rxn_id: BSL_CAD
+    enzyme_name: cinnamyl alcohol dehydrogenase
+    ec_number: "1.1.1.195"
+    family: phenylpropanoid
+    reaction_class: aldehyde_reductase
+    mode: smirks
+    smirks: "[CX3;H1:1]=[OX1:2]>>[CH2:1]-[O:2]"
+    substrate_filter: "[CX3;H1]=[OX1]"
+    cofactors_in: { nadph_c: 1, h_c: 1 }
+    cofactors_out: { nadp_c: 1 }
+    delta_g_kj_mol: -18.065
+    dg_uncertainty_kj_mol: 0.464
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00084 + kegg:C00005 = kegg:C00469 + kegg:C00006"
+    covered: true
+    stereo_defined: false
+    examples: ["O=C/C=C/c1ccc(O)cc1"]
+
+  - rxn_id: BSL_ALDH
+    enzyme_name: aryl-aldehyde dehydrogenase
+    ec_number: "1.2.1.3"
+    family: phenylpropanoid
+    reaction_class: aldehyde_dehydrogenase
+    mode: smirks
+    smirks: "[CX3;H1:1]=[OX1:2]>>[C:1](=[O:2])O"
+    substrate_filter: "[CX3;H1]=[OX1]"
+    cofactors_in: { nad_c: 1, h2o_c: 1 }
+    cofactors_out: { nadh_c: 1, h_c: 1 }
+    delta_g_kj_mol: -55.637
+    dg_uncertainty_kj_mol: 1.290
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00084 + kegg:C00003 + kegg:C00001 = kegg:C00033 + kegg:C00004"
+    covered: true
+    stereo_defined: false
+    examples: ["O=C/C=C/c1ccc(O)cc1"]
+
+  - rxn_id: BSL_UGT
+    enzyme_name: UDP-glucose:phenol beta-glucosyltransferase
+    ec_number: "2.4.1.35"
+    family: phenylpropanoid
+    reaction_class: glycosyltransferase
+    mode: smirks
+    smirks: "[OX2;H1:1]-[c:2]>>[O:1](-[c:2]){GLC}"
+    substrate_filter: "[OX2;H1]-[c]"
+    cofactors_in: { udpg_c: 1 }
+    cofactors_out: { udp_c: 1, h_c: 1 }
+    delta_g_kj_mol: -3.538
+    dg_uncertainty_kj_mol: 0.988
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00029 + kegg:C00095 = kegg:C00089 + kegg:C00015"
+    covered: true
+    stereo_defined: true
+    examples: ["Oc1ccc(cc1)/C=C/c1cc(O)cc(O)c1"]
+
+  - rxn_id: BSL_PT
+    enzyme_name: aromatic prenyltransferase
+    ec_number: "2.5.1.-"
+    family: phenylpropanoid
+    reaction_class: prenyltransferase
+    mode: smirks
+    smirks: "[OX2;H1:1]-[c:2][cH:3]>>[O:1]-[c:2][c:3]CC=C(C)C"
+    substrate_filter: "[OX2;H1]-c1ccccc1"
+    cofactors_in: { dmpp_c: 1 }
+    cofactors_out: { ppi_c: 1 }
+    delta_g_kj_mol: -79.854
+    dg_uncertainty_kj_mol: 2.795
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00235 + kegg:C00129 = kegg:C00341 + kegg:C00013"
+    covered: true
+    stereo_defined: false
+    examples: ["Oc1ccc(cc1)/C=C/c1cc(O)cc(O)c1"]
+
+  - rxn_id: BSL_OMT
+    enzyme_name: caffeate O-methyltransferase
+    ec_number: "2.1.1.68"
+    family: phenylpropanoid
+    reaction_class: o_methyltransferase
+    mode: smirks
+    smirks: "[OX2;H1:1]-[c:2]>>[O:1](C)-[c:2]"
+    substrate_filter: "[OX2;H1]-[c]"
+    cofactors_in: { amet_c: 1 }
+    cofactors_out: { ahcys_c: 1, h_c: 1 }
+    delta_g_kj_mol: -17.0
+    dg_uncertainty_kj_mol: 12.0
+    dg_source: literature_estimate
+    dg_formula: "kegg:C01197 + kegg:C00019 = kegg:C01494 + kegg:C00021"
+    covered: true
+    covered_reason: >-
+      Component contribution cannot decompose S-adenosylmethionine or S-adenosyl-
+      homocysteine: the eQuilibrator call for this reaction returns -10.408 kJ/mol with an
+      uncertainty of 1.0e5, i.e. no estimate (measured and published in the build report).
+      The value used here is the textbook standard transformed free energy of a
+      SAM-dependent O-methyl transfer to a phenol, about -17 kJ/mol; SAM is a
+      high-energy methyl donor and the transfer is strongly favourable.  Provenance is
+      recorded as literature rather than component contribution so no reader mistakes it
+      for an eQuilibrator number.
+    stereo_defined: false
+    examples: ["OC(=O)/C=C/c1ccc(O)c(O)c1"]
+
+  # ------------------------------------------------------------------- cyclases
+  - rxn_id: BSL_CHS
+    enzyme_name: chalcone synthase
+    ec_number: "2.3.1.74"
+    family: phenylpropanoid
+    reaction_class: chalcone_synthase
+    mode: lookup
+    lookup:
+      # 4-coumaroyl-CoA -> naringenin chalcone
+      DMZOKBALNZWDKI: "Oc1ccc(cc1)/C=C/C(=O)c1c(O)cc(O)cc1O"
+      # cinnamoyl-CoA -> pinocembrin chalcone
+      JVNVHNHITFVWIX: "O=C(/C=C/c1ccccc1)c1c(O)cc(O)cc1O"
+      # caffeoyl-CoA -> eriodictyol chalcone
+      QHRGJMIMHCLHRG: "Oc1ccc(cc1O)/C=C/C(=O)c1c(O)cc(O)cc1O"
+    cofactors_in: { malcoa_c: 3, h_c: 3 }
+    cofactors_out: { coa_c: 4, co2_c: 3 }
+    delta_g_kj_mol: -170.699
+    dg_uncertainty_kj_mol: 16.289
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00223 + 3 kegg:C00083 = kegg:C06561 + 3 kegg:C00011 + 4 kegg:C00010"
+    covered: true
+    stereo_defined: false
+    examples:
+      - "Oc1ccc(cc1)/C=C/C(=O){COA}"
+      - "O=C(/C=C/c1ccccc1){COA}"
+      - "Oc1ccc(cc1O)/C=C/C(=O){COA}"
+
+  - rxn_id: BSL_STS
+    enzyme_name: stilbene synthase
+    ec_number: "2.3.1.95"
+    family: phenylpropanoid
+    reaction_class: stilbene_synthase
+    mode: lookup
+    lookup:
+      # 4-coumaroyl-CoA -> resveratrol
+      DMZOKBALNZWDKI: "Oc1ccc(cc1)/C=C/c1cc(O)cc(O)c1"
+      # cinnamoyl-CoA -> pinosylvin
+      JVNVHNHITFVWIX: "Oc1cc(O)cc(c1)/C=C/c1ccccc1"
+      # caffeoyl-CoA -> piceatannol
+      QHRGJMIMHCLHRG: "Oc1ccc(cc1O)/C=C/c1cc(O)cc(O)c1"
+    cofactors_in: { malcoa_c: 3, h_c: 3 }
+    # The stilbene loses one more CO2 than the chalcone does (C15H12O5 - CO2 = C14H12O3),
+    # which is why this is four decarboxylations and no water.
+    cofactors_out: { coa_c: 4, co2_c: 4 }
+    delta_g_kj_mol: -161.061
+    dg_uncertainty_kj_mol: 13.668
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00223 + 3 kegg:C00083 = kegg:C03582 + 4 kegg:C00011 + 4 kegg:C00010"
+    covered: true
+    stereo_defined: false
+    examples:
+      - "Oc1ccc(cc1)/C=C/C(=O){COA}"
+      - "O=C(/C=C/c1ccccc1){COA}"
+      - "Oc1ccc(cc1O)/C=C/C(=O){COA}"
+
+  - rxn_id: BSL_CHI
+    enzyme_name: chalcone isomerase
+    ec_number: "5.5.1.6"
+    family: phenylpropanoid
+    reaction_class: chalcone_isomerase
+    mode: lookup
+    lookup:
+      # naringenin chalcone -> (2S)-naringenin
+      YQHMWTPYORBCMF: "Oc1ccc(cc1)[C@@H]1CC(=O)c2c(O)cc(O)cc2O1"
+      # pinocembrin chalcone -> (2S)-pinocembrin
+      LOYXTWZXLWHMBX: "O=C1C[C@H](c2ccccc2)Oc2cc(O)cc(O)c21"
+      # eriodictyol chalcone -> (2S)-eriodictyol
+      CRBYNQCDRNZCNX: "Oc1ccc(cc1O)[C@@H]1CC(=O)c2c(O)cc(O)cc2O1"
+    cofactors_in: {}
+    cofactors_out: {}
+    delta_g_kj_mol: -27.095
+    dg_uncertainty_kj_mol: 9.387
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C06561 = kegg:C00509"
+    covered: true
+    stereo_defined: true
+    examples:
+      - "Oc1ccc(cc1)/C=C/C(=O)c1c(O)cc(O)cc1O"
+      - "O=C(/C=C/c1ccccc1)c1c(O)cc(O)cc1O"
+      - "Oc1ccc(cc1O)/C=C/C(=O)c1c(O)cc(O)cc1O"
+
+  - rxn_id: BSL_F3H
+    enzyme_name: flavanone 3-dioxygenase
+    ec_number: "1.14.11.9"
+    family: phenylpropanoid
+    reaction_class: two_og_dioxygenase
+    mode: lookup
+    lookup:
+      # (2S)-naringenin -> dihydrokaempferol
+      FTVWIRXFELQLPI: "O[C@@H]1C(=O)c2c(O)cc(O)cc2O[C@@H]1c1ccc(O)cc1"
+      # (2S)-pinocembrin -> pinobanksin
+      URFCJEUYXNAHFI: "O[C@@H]1C(=O)c2c(O)cc(O)cc2O[C@@H]1c1ccccc1"
+      # (2S)-eriodictyol -> taxifolin
+      SBHXYTNGIZCORC: "O[C@@H]1C(=O)c2c(O)cc(O)cc2O[C@@H]1c1ccc(O)c(O)c1"
+    cofactors_in: { akg_c: 1, o2_c: 1 }
+    cofactors_out: { succ_c: 1, co2_c: 1 }
+    delta_g_kj_mol: -460.068
+    dg_uncertainty_kj_mol: 4.806
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00509 + kegg:C00026 + kegg:C00007 = kegg:C00974 + kegg:C00042 + kegg:C00011"
+    covered: true
+    stereo_defined: true
+    examples:
+      - "Oc1ccc(cc1)[C@@H]1CC(=O)c2c(O)cc(O)cc2O1"
+      - "O=C1C[C@H](c2ccccc2)Oc2cc(O)cc(O)c21"
+      - "Oc1ccc(cc1O)[C@@H]1CC(=O)c2c(O)cc(O)cc2O1"
+
+  - rxn_id: BSL_FNS
+    enzyme_name: flavone synthase
+    ec_number: "1.14.20.5"
+    family: phenylpropanoid
+    reaction_class: flavone_synthase
+    mode: lookup
+    lookup:
+      # (2S)-naringenin -> apigenin
+      FTVWIRXFELQLPI: "Oc1ccc(cc1)-c1cc(=O)c2c(O)cc(O)cc2o1"
+      # (2S)-pinocembrin -> chrysin
+      URFCJEUYXNAHFI: "O=c1cc(-c2ccccc2)oc2cc(O)cc(O)c12"
+      # (2S)-eriodictyol -> luteolin
+      SBHXYTNGIZCORC: "Oc1ccc(cc1O)-c1cc(=O)c2c(O)cc(O)cc2o1"
+    cofactors_in: { akg_c: 1, o2_c: 1 }
+    cofactors_out: { succ_c: 1, co2_c: 1, h2o_c: 1 }
+    delta_g_kj_mol: -456.794
+    dg_uncertainty_kj_mol: 15.0
+    dg_source: thermodynamic_cycle
+    dg_formula: "kegg:C00509 + kegg:C00026 + kegg:C00007 = kegg:C01477 + kegg:C00042 + kegg:C00011 + kegg:C00001"
+    dg_cycle: >-
+      Component contribution returns no usable estimate for the flavone chromone system
+      (the direct eQuilibrator call gives -348.410 with an uncertainty of 1.0e5).  The
+      value used is a two-term cycle over covered reactions: the 2-oxoglutarate
+      dioxygenase driving reaction on the same substrate (BSL_F3H, eQuilibrator
+      -460.068 +/- 4.806) plus the organic dehydration term (BSL_DH, eQuilibrator
+      +3.274 +/- 1.693).  The uncertainty is widened to 15 kJ/mol to cover the difference
+      between inserting an oxygen and abstracting two hydrogens on the same ring system.
+      The sign and magnitude are dominated by the covered dioxygenase term, so the check-3
+      gate decision does not depend on the organic term's precision.
+    covered: true
+    stereo_defined: false
+    examples:
+      - "Oc1ccc(cc1)[C@@H]1CC(=O)c2c(O)cc(O)cc2O1"
+      - "O=C1C[C@H](c2ccccc2)Oc2cc(O)cc(O)c21"
+      - "Oc1ccc(cc1O)[C@@H]1CC(=O)c2c(O)cc(O)cc2O1"
+
+  - rxn_id: BSL_FLS
+    enzyme_name: flavonol synthase
+    ec_number: "1.14.20.6"
+    family: phenylpropanoid
+    reaction_class: flavonol_synthase
+    mode: lookup
+    lookup:
+      # dihydrokaempferol -> kaempferol
+      PADQINQHPQKXNL: "Oc1ccc(cc1)-c1oc2cc(O)cc(O)c2c(=O)c1O"
+      # taxifolin -> quercetin
+      CXQWRCVTCMQVQX: "Oc1cc(O)c2c(=O)c(O)c(-c3ccc(O)c(O)c3)oc2c1"
+    cofactors_in: { akg_c: 1, o2_c: 1 }
+    cofactors_out: { succ_c: 1, co2_c: 1, h2o_c: 1 }
+    delta_g_kj_mol: -456.794
+    dg_uncertainty_kj_mol: 18.0
+    dg_source: thermodynamic_cycle
+    dg_formula: "kegg:C00974 + kegg:C00026 + kegg:C00007 = kegg:C01617 + kegg:C00042 + kegg:C00011 + kegg:C00001"
+    dg_cycle: >-
+      Same cycle as BSL_FNS (BSL_F3H + BSL_DH over covered eQuilibrator values): this is
+      the same flavanone-to-flavone desaturation acting on the 3-hydroxylated substrate.
+      The uncertainty is widened further, to 18 kJ/mol, for the 3-OH substituent effect.
+      Dominated by the covered dioxygenase term.
+    covered: true
+    stereo_defined: false
+    examples:
+      - "O[C@@H]1C(=O)c2c(O)cc(O)cc2O[C@@H]1c1ccc(O)cc1"
+      - "O[C@@H]1C(=O)c2c(O)cc(O)cc2O[C@@H]1c1ccc(O)c(O)c1"
+
+  # ------------------------------------------------------------------- alkaloid
+  - rxn_id: BSL_TYDC
+    enzyme_name: aromatic-L-amino-acid decarboxylase
+    ec_number: "4.1.1.28"
+    family: alkaloid
+    reaction_class: aaa_decarboxylase
+    mode: smirks
+    smirks: "[NX3;H2:1]-[CX4;H1:2](-[CX3](=[OX1])-[OX2;H1])-[CX4;H2:3]-[c:4]>>[N:1]-[CH2:2]-[CH2:3]-[c:4]"
+    substrate_filter: "[NX3;H2]-[CX4;H1](-[CX3](=O)-[OX2;H1])-[CH2]-[c]"
+    cofactors_in: {}
+    cofactors_out: { co2_c: 1 }
+    delta_g_kj_mol: -67.678
+    dg_uncertainty_kj_mol: 5.098
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00082 = kegg:C00483 + kegg:C00011"
+    covered: true
+    stereo_defined: false
+    examples: ["N[C@@H](Cc1ccc(O)cc1)C(=O)O"]
+
+  - rxn_id: BSL_DDC
+    enzyme_name: DOPA decarboxylase
+    ec_number: "4.1.1.28"
+    family: alkaloid
+    reaction_class: aaa_decarboxylase
+    mode: smirks
+    smirks: "[NX3;H2:1]-[CX4;H1:2](-[CX3](=[OX1])-[OX2;H1])-[CX4;H2:3]-[c:4]>>[N:1]-[CH2:2]-[CH2:3]-[c:4]"
+    substrate_filter: "[NX3;H2]-[CX4;H1](-[CX3](=O)-[OX2;H1])-[CH2]-c1ccc(O)c(O)c1"
+    cofactors_in: {}
+    cofactors_out: { co2_c: 1 }
+    delta_g_kj_mol: -18.381
+    dg_uncertainty_kj_mol: 3.088
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00355 = kegg:C03758 + kegg:C00011"
+    covered: true
+    stereo_defined: false
+    examples: ["N[C@@H](Cc1ccc(O)c(O)c1)C(=O)O"]
+
+  - rxn_id: BSL_MAO
+    enzyme_name: copper amine oxidase
+    ec_number: "1.4.3.21"
+    family: alkaloid
+    reaction_class: amine_oxidase
+    mode: smirks
+    smirks: "[NX3;H2]-[CX4;H2:1]-[#6:2]>>[CH:1](=O)-[#6:2]"
+    substrate_filter: "[NX3;H2]-[CX4;H2]-[CX4;H2]-[c]"
+    cofactors_in: { o2_c: 1, h2o_c: 1, h_c: 1 }
+    cofactors_out: { nh4_c: 1, h2o2_c: 1 }
+    delta_g_kj_mol: -93.555
+    dg_uncertainty_kj_mol: 4.578
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00483 + kegg:C00007 + kegg:C00001 = kegg:C03765 + kegg:C00014 + kegg:C00027"
+    covered: true
+    stereo_defined: false
+    examples: ["NCCc1ccc(O)cc1"]
+
+  - rxn_id: BSL_NMT
+    enzyme_name: amine N-methyltransferase
+    ec_number: "2.1.1.49"
+    family: alkaloid
+    reaction_class: n_methyltransferase
+    mode: smirks
+    smirks: "[NX3;H2:1]-[CX4:2]>>[N:1](C)-[C:2]"
+    substrate_filter: "[NX3;H2]-[CX4;H2]-[CX4;H2]-[c]"
+    cofactors_in: { amet_c: 1 }
+    cofactors_out: { ahcys_c: 1, h_c: 1 }
+    delta_g_kj_mol: -20.0
+    dg_uncertainty_kj_mol: 12.0
+    dg_source: literature_estimate
+    dg_formula: "kegg:C00019 + kegg:C00001 = kegg:C00021 + kegg:C00132"
+    covered: true
+    covered_reason: >-
+      Same SAM/SAH group-decomposition gap as BSL_OMT (the eQuilibrator probe returns an
+      uncertainty of 1.0e5).  N-methyl transfer from SAM to a primary amine is slightly
+      more favourable than O-methylation; -20 kJ/mol with a 12 kJ/mol uncertainty.
+    stereo_defined: false
+    examples: ["NCCc1ccc(O)cc1"]
+
+  - rxn_id: BSL_NAT
+    enzyme_name: arylamine N-acetyltransferase
+    ec_number: "2.3.1.5"
+    family: alkaloid
+    reaction_class: acetyltransferase
+    mode: smirks
+    smirks: "[NX3;H2:1]-[CX4:2]>>[N:1](-[C:2])C(C)=O"
+    substrate_filter: "[NX3;H2]-[CX4;H2]-[CX4;H2]-[c]"
+    cofactors_in: { accoa_c: 1 }
+    cofactors_out: { coa_c: 1 }
+    delta_g_kj_mol: -27.814
+    dg_uncertainty_kj_mol: 2.212
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00024 + kegg:C00047 = kegg:C00010 + kegg:C02727"
+    covered: true
+    stereo_defined: false
+    examples: ["NCCc1ccc(O)cc1"]
+
+  # ------------------------------------------------------------------ polyketide
+  - rxn_id: BSL_PKS_EXT
+    enzyme_name: polyketide synthase chain extension module
+    ec_number: "2.3.1.-"
+    family: polyketide
+    reaction_class: polyketide_extension
+    mode: smirks
+    smirks: "[CX3:1](=[OX1:2])-[SX2:3]-[CH2:4]>>[C:1](=[O:2])-[CH2]-C(=O)-[S:3]-[CH2:4]"
+    substrate_filter: "[CX3](=O)-[SX2]-[CH2]"
+    cofactors_in: { malcoa_c: 1, h_c: 1 }
+    cofactors_out: { coa_c: 1, co2_c: 1 }
+    delta_g_kj_mol: 12.472
+    dg_uncertainty_kj_mol: 3.214
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00024 + kegg:C00083 = kegg:C00332 + kegg:C00011 + kegg:C00010"
+    covered: true
+    stereo_defined: false
+    examples: ["CC(=O){COA}", "CC(=O)CC(=O){COA}"]
+
+  - rxn_id: BSL_KR
+    enzyme_name: beta-ketoacyl reductase
+    ec_number: "1.1.1.100"
+    family: polyketide
+    reaction_class: ketoreductase
+    mode: smirks
+    smirks: "[CX3:1](=[OX1:2])-[CH2:3]-[CX3:4](=[OX1:5])-[SX2:6]>>[CH:1](-[O:2])-[C:3]-[C:4](=[O:5])-[S:6]"
+    substrate_filter: "[CX3](=O)-[CH2]-[CX3](=O)-[SX2]"
+    cofactors_in: { nadph_c: 1, h_c: 1 }
+    cofactors_out: { nadp_c: 1 }
+    delta_g_kj_mol: -13.840
+    dg_uncertainty_kj_mol: 1.243
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00332 + kegg:C00005 = kegg:C01144 + kegg:C00006"
+    covered: true
+    stereo_defined: false
+    examples: ["CC(=O)CC(=O){COA}"]
+
+  - rxn_id: BSL_DH
+    enzyme_name: beta-hydroxyacyl dehydratase
+    ec_number: "4.2.1.17"
+    family: polyketide
+    reaction_class: dehydratase
+    mode: smirks
+    smirks: "[CX4;H1:1](-[OX2;H1])-[CX4;H2:2]-[CX3:3](=[OX1:4])-[SX2:5]>>[CH:1]=[CH:2]-[C:3](=[O:4])-[S:5]"
+    substrate_filter: "[CX4;H1](-[OX2;H1])-[CH2]-[CX3](=O)-[SX2]"
+    cofactors_in: {}
+    cofactors_out: { h2o_c: 1 }
+    delta_g_kj_mol: 3.274
+    dg_uncertainty_kj_mol: 1.693
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C01144 = kegg:C00877 + kegg:C00001"
+    covered: true
+    stereo_defined: false
+    examples: ["CC(O)CC(=O){COA}"]
+
+  - rxn_id: BSL_ER
+    enzyme_name: enoyl reductase
+    ec_number: "1.3.1.44"
+    family: polyketide
+    reaction_class: enoyl_reductase
+    mode: smirks
+    smirks: "[CX3;H1:1]=[CX3;H1:2]-[CX3:3](=[OX1:4])-[SX2:5]>>[CH2:1]-[CH2:2]-[C:3](=[O:4])-[S:5]"
+    substrate_filter: "[CX3;H1]=[CX3;H1]-[CX3](=O)-[SX2]"
+    cofactors_in: { nadph_c: 1, h_c: 1 }
+    cofactors_out: { nadp_c: 1 }
+    delta_g_kj_mol: -50.636
+    dg_uncertainty_kj_mol: 2.660
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00877 + kegg:C00005 = kegg:C00136 + kegg:C00006"
+    covered: true
+    stereo_defined: false
+    examples: ["C/C=C/C(=O){COA}"]
+
+  - rxn_id: BSL_LAC
+    enzyme_name: polyketide lactone cyclase/thioesterase
+    ec_number: "4.2.1.-"
+    family: polyketide
+    reaction_class: lactonization
+    mode: lookup
+    lookup:
+      # 3,5-dioxohexanoyl-CoA -> triacetic acid lactone (4-hydroxy-6-methyl-2-pyrone)
+      QQKCYOQBAJNRLM: "Cc1cc(O)cc(=O)o1"
+      # 3,5,7-trioxooctanoyl-CoA -> 4-hydroxy-6-(2-oxopropyl)-2-pyrone
+      JDJPIOMYOXZZCD: "CC(=O)Cc1cc(O)cc(=O)o1"
+    cofactors_in: {}
+    # Intramolecular lactonisation releases CoA-SH and nothing else; the enol oxygen
+    # carries the proton that was on the thiol.
+    cofactors_out: { coa_c: 1 }
+    delta_g_kj_mol: -41.063
+    dg_uncertainty_kj_mol: 1.412
+    dg_source: equilibrator_api
+    dg_formula: "kegg:C00332 + kegg:C00001 = kegg:C00164 + kegg:C00010"
+    covered: true
+    stereo_defined: false
+    examples: ["CC(=O)CC(=O)CC(=O){COA}", "CC(=O)CC(=O)CC(=O)CC(=O){COA}"]
