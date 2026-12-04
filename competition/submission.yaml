@@ -23,23 +23,26 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-gemma"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks:
+  - "modal"
+  - "nebius"
+  - "openrouter"
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Multi-Turn Bio-Chem RL & SFT Post-Training for Gemma 4 26B-A4B Across Calibrated Multi-Omics, Retrosynthesis, MoLFormer MedChem, and SynBio Environments"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "We built 4 verifiable multi-turn tool-use RL suites (65 families, 5,056 deterministic tasks) spanning generalist bioinformatics/multi-omics, organic retrosynthesis generalizations, MoLFormer-XL medicinal chemistry lead optimization, and molecular/synthetic biology sequence design. We calibrated 502 tasks at pass@8 on google/gemma-4-26B-A4B-it (109 strictly in 3/8-5/8, 192 in 2/8-6/8) via Modal H200 vLLM, OpenRouter, and Nebius Token Factory (DeepSeek-V4-Pro teacher), harvesting 4,104 audited Halo 1.3.0 trajectories for SFT and offline/online GRPO post-training."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -102,13 +105,16 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/hackhalogemmabio/gemma-4-26b-a4b-bio-halo" # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: ""            # path of the Halo config you trained with
   command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
+  dataset: "https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets" # where your FULL training dataset is, on HuggingFace
+  dataset_code: "bio_posttrain/" # path of the code that generated it
+  generated_with:       # models that generated the data, each as "<service>: <model>"
+    - "modal: google/gemma-4-26B-A4B-it"
+    - "openrouter: google/gemma-4-26b-a4b-it"
+    - "nebius: deepseek-ai/DeepSeek-V4-Pro-0813"
   eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
@@ -120,8 +126,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal (H200 vLLM servers for on-policy Gemma 4 pass@8 calibration, L4 GPUs for MoLFormer-XL ADMET oracle training & inference, parallel CPU bioinfo/RDKit/Biopython sandboxes), Nebius Token Factory (DeepSeek-V4-Pro-0813 teacher trajectory harvesting), OpenRouter (initial BixBench baseline & early Gemma 4 calibration)."
+  url: "https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -148,18 +154,34 @@ final_review: false
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+trajectories:
+  - "bio_posttrain/trajectories/trajectories_remy.tar.gz"
+builds_on:          # anyone else's published work you reused. You only get credit for what you add on top.
+  - "https://huggingface.co/ibm/MoLFormer-XL-both-10pct"
+  - "https://huggingface.co/datasets/LiteFold/RetroEnv-Curated"
+  - "https://huggingface.co/datasets/AdithyaSK/RetroEnv-SFT"
+  - "https://huggingface.co/datasets/scikit-fingerprints/TDC_herg_karim"
+  - "https://huggingface.co/datasets/scikit-fingerprints/TDC_solubility_aqsoldb"
+  - "https://huggingface.co/datasets/scikit-fingerprints/TDC_bbb_martins"
+  - "https://huggingface.co/datasets/scikit-fingerprints/TDC_ames"
+  - "https://huggingface.co/datasets/scikit-fingerprints/TDC_cyp3a4_veith"
+  - "https://huggingface.co/datasets/scikit-fingerprints/TDC_hlm"
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts:          # paths with logs, traces or profiles
+  - "bio_posttrain/reports/MASTER_REPORT.json"
+  - "bio_posttrain/reports/CALIBRATED_100_AT_50PCT_ENVS.jsonl"
+  - "bio_posttrain/reports/CALIBRATED_25_75_ENVS.jsonl"
+  - "bio_posttrain/reports/vllm_h200_benchmark.json"
+agents:             # coding agents used: - {name: "Claude Code", model: "..."}
+  - {name: "Antigravity CLI", model: "google/gemini"}
+notes: "Work in progress: environment factory, pass@8 Gemma 4 calibration (109 envs in 3/8-5/8, 192 in 2/8-6/8), and 4,104 audited Halo SFT kickstart traces completed; Halo 1.3.0 SFT/GRPO training and 3-seed eval pending."
+limitations: "Training and held-out 3-seed evaluation not yet completed; ChemOpt-MoLFormer uses learned ADMET surrogate oracles (mitigated via 5-head pessimistic bounds, Mahalanobis OOD gating, and independent Morgan-FP GBDT Oracle B with 79.9% agreement)."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra:
+  model: "google/gemma-4-26B-A4B-it"

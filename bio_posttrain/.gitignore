@@ -1,0 +1,7 @@
+# Keep large raw rollout outputs and secrets strictly out of Git (>10 MB limit!)
+envs/*/runs/
+hf_staging/
+*.env
+.env*
+__pycache__/
+*.pyc

@@ -1,0 +1,59 @@
+{
+  "measured_at_utc": "2026-12-04T22:42:00Z",
+  "gpu": "1x NVIDIA H200 (141 GB HBM3e, $4.54/hr on Modal)",
+  "model": "google/gemma-4-26B-A4B-it",
+  "vllm_image": "vllm/vllm-openai:v0.32.0",
+  "chat_template": "jinja-templates/gemma4/gemma4-reasoning-effort.jinja",
+  "reasoning_effort": "low",
+  "configs": {
+    "bf16_baseline": {
+      "flags": ["--dtype", "bfloat16", "--gpu-memory-utilization", "0.92", "--moe-backend", "triton", "--max-num-seqs", "256"],
+      "startup_sec": 248.2,
+      "kv_cache_tokens": 642970,
+      "max_32k_concurrency": 19.62,
+      "sweeps": [
+        {"concurrency": 32, "ok": 32, "valid_tool_call_rate": 1.0, "out_tok_per_sec": 696.8, "total_tok_per_sec": 1675.5, "p50_lat_sec": 6.8, "usd_per_1m_total_tok": 0.7527, "usd_per_1m_out_tok": 1.8098},
+        {"concurrency": 64, "ok": 64, "valid_tool_call_rate": 1.0, "out_tok_per_sec": 2656.3, "total_tok_per_sec": 6380.6, "p50_lat_sec": 2.1, "usd_per_1m_total_tok": 0.1976, "usd_per_1m_out_tok": 0.4748},
+        {"concurrency": 128, "ok": 128, "valid_tool_call_rate": 0.992, "out_tok_per_sec": 4193.7, "total_tok_per_sec": 10033.3, "p50_lat_sec": 2.7, "usd_per_1m_total_tok": 0.1257, "usd_per_1m_out_tok": 0.3007},
+        {"concurrency": 192, "ok": 192, "valid_tool_call_rate": 1.0, "out_tok_per_sec": 5684.4, "total_tok_per_sec": 14016.7, "p50_lat_sec": 3.3, "usd_per_1m_total_tok": 0.0900, "usd_per_1m_out_tok": 0.2219}
+      ]
+    },
+    "bf16_fp8_kv": {
+      "flags": ["--dtype", "bfloat16", "--kv-cache-dtype", "fp8", "--gpu-memory-utilization", "0.92", "--moe-backend", "triton", "--max-num-seqs", "256"],
+      "startup_sec": 184.1,
+      "kv_cache_tokens": 1270957,
+      "max_32k_concurrency": 38.79,
+      "sweeps": [
+        {"concurrency": 32, "ok": 32, "valid_tool_call_rate": 1.0, "out_tok_per_sec": 1222.7, "total_tok_per_sec": 3243.1, "p50_lat_sec": 2.2, "usd_per_1m_total_tok": 0.3889, "usd_per_1m_out_tok": 1.0314},
+        {"concurrency": 64, "ok": 64, "valid_tool_call_rate": 1.0, "out_tok_per_sec": 2223.5, "total_tok_per_sec": 5411.7, "p50_lat_sec": 2.3, "usd_per_1m_total_tok": 0.2330, "usd_per_1m_out_tok": 0.5672},
+        {"concurrency": 128, "ok": 128, "valid_tool_call_rate": 1.0, "out_tok_per_sec": 3919.1, "total_tok_per_sec": 9750.2, "p50_lat_sec": 3.3, "usd_per_1m_total_tok": 0.1293, "usd_per_1m_out_tok": 0.3218},
+        {"concurrency": 192, "ok": 192, "valid_tool_call_rate": 1.0, "out_tok_per_sec": 4962.5, "total_tok_per_sec": 12184.1, "p50_lat_sec": 4.1, "usd_per_1m_total_tok": 0.1035, "usd_per_1m_out_tok": 0.2541}
+      ]
+    },
+    "fp8_weights_fp8_kv": {
+      "flags": ["--dtype", "bfloat16", "--quantization", "fp8", "--kv-cache-dtype", "fp8", "--gpu-memory-utilization", "0.92", "--moe-backend", "triton", "--max-num-seqs", "256"],
+      "startup_sec": 200.1,
+      "kv_cache_tokens": 1644525,
+      "max_32k_concurrency": 50.19,
+      "sweeps": [
+        {"concurrency": 32, "ok": 32, "valid_tool_call_rate": 1.0, "out_tok_per_sec": 2100.6, "total_tok_per_sec": 5206.9, "p50_lat_sec": 1.4, "usd_per_1m_total_tok": 0.2422, "usd_per_1m_out_tok": 0.6003},
+        {"concurrency": 64, "ok": 64, "valid_tool_call_rate": 1.0, "out_tok_per_sec": 2772.9, "total_tok_per_sec": 6739.5, "p50_lat_sec": 2.5, "usd_per_1m_total_tok": 0.1871, "usd_per_1m_out_tok": 0.4548},
+        {"concurrency": 128, "ok": 128, "valid_tool_call_rate": 0.984, "out_tok_per_sec": 4490.7, "total_tok_per_sec": 10582.0, "p50_lat_sec": 2.8, "usd_per_1m_total_tok": 0.1192, "usd_per_1m_out_tok": 0.2808},
+        {"concurrency": 192, "ok": 192, "valid_tool_call_rate": 0.990, "out_tok_per_sec": 5420.4, "total_tok_per_sec": 13163.6, "p50_lat_sec": 3.6, "usd_per_1m_total_tok": 0.0958, "usd_per_1m_out_tok": 0.2327}
+      ]
+    }
+  },
+  "openrouter_reference": {
+    "measured_rollouts": 1104,
+    "total_tokens_m": 62.88,
+    "usd_per_1m_total_tok": 0.0972
+  },
+  "recommendations": {
+    "provider_priority": [
+      "1. Exhaust OpenRouter credits first for pass@8 calibration (~$0.097/1M) to preserve Modal credits for Halo GPU training.",
+      "2. Use Nebius Token Factory credits for DeepSeek-V4-Pro teacher trajectories ($0 Modal cost).",
+      "3. On Modal H200 vLLM, saturate 1-2 containers at concurrency=128-192 (16-24 tasks x 8 rollouts) using max_inputs=256 and --max-num-seqs 256.",
+      "4. Use bf16_baseline at high saturation (conc=128-192: 5,684 out tok/s, $0.090/1M, 100% Halo parity) or fp8_weights_fp8_kv at low/medium concurrency or very long 16-turn rollouts (3x faster at conc=32, 2.56x KV cache = 1.64M tokens)."
+    ]
+  }
+}
