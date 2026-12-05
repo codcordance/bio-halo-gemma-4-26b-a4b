@@ -647,42 +647,41 @@ class RetroGenWorker:
             return {"error": f"Invalid SMILES: {prod_smi}"}
         with self.lock:
             cached = self._cut_cache.get(cs)
-        if cached is None:
-            mp = Chem.MolFromSmiles(cs)
-            cuts = []
-            seen = set()
-            for _, freq, rxn in self.templates:
-                try:
-                    ps = rxn.RunReactants((mp,))
-                except Exception:
-                    continue
-                for tup in ps:
+            if cached is None:
+                mp = Chem.MolFromSmiles(cs)
+                cuts = []
+                seen = set()
+                for _, freq, rxn in self.templates:
                     try:
-                        rcs = []
-                        ok = True
-                        for m in tup:
-                            Chem.SanitizeMol(m)
-                            rc = Chem.MolToSmiles(m, canonical=True)
-                            if "." in rc or rc == cs:
-                                ok = False
-                                break
-                            rcs.append(rc)
-                        key = tuple(sorted(rcs))
-                        if ok and key not in seen:
-                            seen.add(key)
-                            cuts.append({
-                                "reactants": list(key),
-                                "patent_freq": freq,
-                                "atom_economy_pct": _atom_economy(cs, list(key)),
-                            })
+                        ps = rxn.RunReactants((mp,))
                     except Exception:
                         continue
-                if len(cuts) >= 16:
-                    break
-            with self.lock:
+                    for tup in ps:
+                        try:
+                            rcs = []
+                            ok = True
+                            for m in tup:
+                                Chem.SanitizeMol(m)
+                                rc = Chem.MolToSmiles(m, canonical=True)
+                                if "." in rc or rc == cs:
+                                    ok = False
+                                    break
+                                rcs.append(rc)
+                            key = tuple(sorted(rcs))
+                            if ok and key not in seen:
+                                seen.add(key)
+                                cuts.append({
+                                    "reactants": list(key),
+                                    "patent_freq": freq,
+                                    "atom_economy_pct": _atom_economy(cs, list(key)),
+                                })
+                        except Exception:
+                            continue
+                    if len(cuts) >= 16:
+                        break
                 if len(self._cut_cache) < 5000:
                     self._cut_cache[cs] = cuts
-            cached = cuts
+                cached = cuts
 
         out_cuts = []
         for c in cached[: max(1, min(12, int(max_results)))]:
