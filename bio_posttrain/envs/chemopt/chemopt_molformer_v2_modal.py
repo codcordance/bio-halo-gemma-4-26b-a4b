@@ -504,6 +504,7 @@ class ChemOptWorkerV2:
         for ver, leads_name, solv_name in (
             ("v2", "starting_leads.json", "solvable_leads_v2.json"),
             ("v3", "starting_leads_v3.json", "solvable_leads_v3.json"),
+            ("v4", "starting_leads_v4.json", "solvable_leads_v4.json"),
         ):
             leads_p = oracles_dir / leads_name
             if not leads_p.exists():
@@ -832,6 +833,7 @@ class ChemOptWorkerV2:
         difficulties: list[int],
         leads_per_env: int = 120,
         lead_offset: int = 0,
+        lead_window: int = 50,
         pool_version: str = "v3",
     ) -> list[dict]:
         """Export only (family, difficulty) cells witnessed solvable at that exact difficulty.
@@ -851,17 +853,21 @@ class ChemOptWorkerV2:
                 )
             for d in difficulties:
                 key = f"solvable_d{d}"
-                sub = [(i, l) for i, l in enumerate(pool) if l.get(key)]
+                # The reserved range partitions molecules, so it is applied to pool indices
+                # first; the marginal-first ordering then picks within this lane's own leads
+                # rather than reaching across the window boundary for them.
+                sub = [
+                    (i, l)
+                    for i, l in enumerate(pool)
+                    if lead_offset <= i < lead_offset + lead_window and l.get(key)
+                ]
                 if not sub:
-                    skipped.append(f"{env_name}_d{d}(no witness)")
+                    skipped.append(
+                        f"{env_name}_d{d}(no witness in leads {lead_offset}-{lead_offset + lead_window - 1})"
+                    )
                     continue
                 sub.sort(key=lambda il: _headroom_above(il[1], d))
-                window = sub[lead_offset : lead_offset + leads_per_env]
-                if not window:
-                    # Witnessed leads exist but none at this offset: exporting nothing here is
-                    # correct, staying silent about it is not.
-                    skipped.append(f"{env_name}_d{d}({len(sub)} witnessed, none past offset {lead_offset})")
-                    continue
+                window = sub[:leads_per_env]
                 for idx, lead in window:
                     spec = _env_spec(env_name, lead, d)
                     out.append({
@@ -1092,6 +1098,7 @@ def main(
     difficulties: str = "1,2",
     leads_per_cell: int = 2,
     lead_offset: int = 0,
+    lead_window: int = 50,
     max_leads: int = 200,
     shard_size: int = 100,
     pool_version: str = "v3",
@@ -1127,8 +1134,10 @@ def main(
         solvable = {}
         st = {}
         for e in env_list:
+            # Scan order, deliberately not ranked by tiers witnessed: pool index is what the
+            # reserved per-teammate ranges partition, so ordering it by solvability would put
+            # every easy lead in the low indices and hand one lane the whole easy end.
             merged = [r for _, kept in sorted(shards[e], key=lambda x: x[0]) for r in kept]
-            merged.sort(key=lambda r: (sum(1 for d in diff_list if r[f"solvable_d{d}"]), r["qed"]), reverse=True)
             solvable[e] = merged
             per_d = {f"solvable_d{d}": sum(1 for r in merged if r[f"solvable_d{d}"]) for d in diff_list}
             st[e] = {
@@ -1146,7 +1155,8 @@ def main(
 
     if mode == "build_pool":
         tasks = worker.export_task_pool.remote(
-            env_list, diff_list, leads_per_env=leads_per_cell, lead_offset=lead_offset, pool_version=pool_version
+            env_list, diff_list, leads_per_env=leads_per_cell, lead_offset=lead_offset,
+            lead_window=lead_window, pool_version=pool_version
         )
         p = out_dir / f"chemopt_v2_task_pool_{tag}.jsonl"
         with open(p, "w") as fp:
@@ -1172,7 +1182,8 @@ def main(
     # the pool orders each cell's candidates by headroom, and a second ordering here would
     # calibrate different molecules than the ones that ship.
     tasks = worker.export_task_pool.remote(
-        env_list, diff_list, leads_per_env=leads_per_cell, lead_offset=lead_offset, pool_version=pool_version
+        env_list, diff_list, leads_per_env=leads_per_cell, lead_offset=lead_offset,
+        lead_window=lead_window, pool_version=pool_version
     )
     specs = [(t["family"], t["difficulty"], t["lead_idx"]) for t in tasks]
 
