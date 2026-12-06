@@ -874,7 +874,10 @@ class ChemOptWorkerV2:
                 for idx, lead in window:
                     spec = _env_spec(env_name, lead, d)
                     out.append({
-                        "task_id": f"{env_name}_d{d}_L{idx:03d}",
+                        # The pool version belongs in the id: a lead index addresses a
+                        # different molecule in each pool, so an id without it names two
+                        # distinct tasks and an audit dedups them into one.
+                        "task_id": f"{env_name}_{pool_version}_d{d}_L{idx:03d}",
                         "env_suite": "chemopt_molformer_v2",
                         "family": env_name,
                         "difficulty": d,
