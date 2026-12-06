@@ -1,0 +1,80 @@
+# Stage 1 Kickstart SFT (Full-Parameter, bf16, EP=8) — google/gemma-4-26B-A4B-it
+# Trains on the audited multi-turn tool-use trajectories from the 4 bio-chem RL suites
+# (BioLab-Broad, RetroGen, ChemOpt-MoLFormer, MolBio-Design).
+#
+# Launch on 8x H200 / B200 (1 NVLink domain; EP=8 single dispatch group, DP=8):
+#   torchrun --nproc_per_node=8 scripts/training/sft.py \
+#     bio_posttrain/recipes/stage1_sft_gemma4_26b_ep8.yaml \
+#     --dataset=/path/to/COMBINED_KICKSTART_SFT_V2.jsonl \
+#     --output_dir=$HALO_SCRATCH/checkpoints/gemma4-26b-bio-sft-ep8
+#
+# Notes (agent-docs/models/gemma4.md):
+# - Always bf16 (never lowp_precision: fp8 — QAT-only and slower on H200).
+# - fp32_experts: true; fp32_router omitted (no-op); fp32_non_ep_params omitted (refused under EP).
+# - attn_implementation: sdpa (global_head_dim=512; mem-efficient SDPA + FlexAttention sliding auto-enabled).
+# - moe_balancing: none (Gemma 4 has no aux loss or bias-update path).
+
+# --- Model ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+moe_balancing: none
+
+# --- Dataset ---
+# Default points to a local download of hackhalogemmabio/halo-ft-gemma-bio-datasets
+# (curated_v2/COMBINED_KICKSTART_SFT_V2.jsonl); override via --dataset=<path> or HF hub path.
+dataset:
+  - /data/bio_posttrain/COMBINED_KICKSTART_SFT_V2.jsonl
+conversation_field: prompt
+tools_field: tools
+test_size: 0.05
+
+# --- Parallelism & MoE Precision (8 GPUs: EP=8 single dispatch group, DP=8) ---
+expert_parallel_size: 8
+fp32_experts: true
+
+# --- Attention & Packing ---
+attn_implementation: sdpa
+packing: true
+max_length: 16384
+
+# --- Training (bf16 default) ---
+seed: 42
+bf16: true
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+num_train_epochs: 2.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+# --- Optimizer & LR Schedule ---
+learning_rate: 5.0e-06
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+
+# --- Checkpointing & Evaluation ---
+save_strategy: steps
+save_steps: 50
+eval_strategy: steps
+eval_steps: 50
+save_total_limit: 2
+save_only_model: true
+output_dir: /tmp/halo-bio-checkpoints/gemma4-26b-bio-sft-ep8
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
+
+# --- PEFT ---
+use_peft: false
+
+# --- Tokens & Chat Template ---
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+train_on_completions_only: true
+assistant_message_template: "<|turn>model\n"
+pad_token: <pad>
