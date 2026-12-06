@@ -1,0 +1,1079 @@
+{
+  "recorded_at_utc": "2026-12-04T23:08:24.334948+00:00",
+  "source_sha256": {
+    "bio_posttrain/reports/MASTER_REPORT.json": "a6cba0f8689ef81e6eb9a74a18eb72e9b28c5228c5252e8ba9492dbac991ec6c",
+    "bio_posttrain/reports/CALIBRATED_25_75_ENVS.jsonl": "849e894343ab6ef76c913523e87c3e0764ef18d01b66a636373ff41f38848832",
+    "bio_posttrain/reports/CALIBRATED_100_AT_50PCT_ENVS.jsonl": "3c3afc0afda380342a1aaddc3791c62563abcd0a89aafa09826d9dd1f5174da3"
+  },
+  "baseline_calibration_totals": {
+    "total_unique_pass8_envs": 502,
+    "core_50pct_3of8_to_5of8": 109,
+    "exact_4of8_50pct": 36,
+    "band_25_to_75pct_2of8_to_6of8": 192,
+    "histogram_n_pass_of_8": {
+      "0/8": 90,
+      "1/8": 31,
+      "2/8": 40,
+      "3/8": 34,
+      "4/8": 36,
+      "5/8": 39,
+      "6/8": 43,
+      "7/8": 48,
+      "8/8": 141
+    },
+    "core_50pct_by_suite": {
+      "biolab_broad": 52,
+      "bix_skill": 3,
+      "chemopt_molformer_v2": 17,
+      "molbio_design_v2": 17,
+      "retrogen": 20
+    },
+    "band_25_75_by_suite": {
+      "biolab_broad": 92,
+      "bix_skill": 5,
+      "chemopt_molformer_v2": 24,
+      "molbio_design_v2": 37,
+      "retrogen": 34
+    },
+    "core_50pct_by_family": {
+      "biolab_broad::capsule_gwas_finemap": 14,
+      "biolab_broad::vcf_cohort_variants": 9,
+      "biolab_broad::capsule_10x_scrna_mt": 8,
+      "retrogen::retro_route_repair": 7,
+      "molbio_design_v2::codon_optimization_cloning": 6,
+      "biolab_broad::capsule_somatic_vcf_bed": 5,
+      "biolab_broad::open_bix_sc_pseudotime_corr": 5,
+      "chemopt_molformer_v2::metab_shield_scaffoldhop": 5,
+      "molbio_design_v2::pcr_primer_design": 5,
+      "retrogen::retro_green_constrained": 5,
+      "retrogen::retro_curriculum_2step": 5,
+      "chemopt_molformer_v2::cns_bbb_safety": 4,
+      "chemopt_molformer_v2::cns_herg_bbb": 4,
+      "biolab_broad::capsule_codon_dnds": 3,
+      "biolab_broad::capsule_phylo_clock": 3,
+      "biolab_broad::open_bix_deseq_confounder": 3,
+      "molbio_design_v2::amp_peptide_design": 3,
+      "molbio_design_v2::crispr_grna_hdr_design": 3,
+      "retrogen::retro_reagent_partner": 3,
+      "bix_skill::vcf_cohort_variants": 2,
+      "chemopt_molformer_v2::pareto_tri_admet": 2,
+      "biolab_broad::crispr_screen_mageck": 1,
+      "biolab_broad::phylo_tree_stats": 1,
+      "bix_skill::phylo_tree_stats": 1,
+      "chemopt_molformer_v2::detox_ames_cyp3a4": 1,
+      "chemopt_molformer_v2::leadopt_herg_sol": 1
+    },
+    "band_25_75_by_family": {
+      "biolab_broad::capsule_10x_scrna_mt": 15,
+      "biolab_broad::capsule_gwas_finemap": 15,
+      "molbio_design_v2::codon_optimization_cloning": 13,
+      "molbio_design_v2::pcr_primer_design": 13,
+      "biolab_broad::capsule_codon_dnds": 11,
+      "biolab_broad::capsule_somatic_vcf_bed": 10,
+      "biolab_broad::open_bix_sc_pseudotime_corr": 10,
+      "retrogen::retro_route_repair": 10,
+      "biolab_broad::vcf_cohort_variants": 9,
+      "retrogen::retro_green_constrained": 9,
+      "retrogen::retro_curriculum_2step": 9,
+      "biolab_broad::open_bix_deseq_confounder": 6,
+      "chemopt_molformer_v2::cns_bbb_safety": 6,
+      "chemopt_molformer_v2::metab_shield_scaffoldhop": 6,
+      "molbio_design_v2::amp_peptide_design": 6,
+      "retrogen::retro_reagent_partner": 6,
+      "molbio_design_v2::crispr_grna_hdr_design": 5,
+      "biolab_broad::capsule_phylo_clock": 4,
+      "chemopt_molformer_v2::cns_herg_bbb": 4,
+      "chemopt_molformer_v2::detox_ames_cyp3a4": 3,
+      "chemopt_molformer_v2::pareto_tri_admet": 3,
+      "biolab_broad::capsule_survival_confounded": 2,
+      "biolab_broad::crispr_screen_mageck": 2,
+      "biolab_broad::open_bix_proteo_phospho_kinase": 2,
+      "biolab_broad::phylo_tree_stats": 2,
+      "bix_skill::phylo_tree_stats": 2,
+      "bix_skill::vcf_cohort_variants": 2,
+      "chemopt_molformer_v2::leadopt_herg_sol": 2,
+      "biolab_broad::clinical_biomarker_ml": 1,
+      "biolab_broad::microbiome_16s_diversity": 1,
+      "biolab_broad::open_bix_metab_flux_ratio": 1,
+      "biolab_broad::open_bix_methyl_clock_age": 1,
+      "bix_skill::fastq_wgs_qc": 1
+    }
+  },
+  "family_band_counts": {
+    "biolab_broad::capsule_10x_scrna_mt": {
+      "core_3_to_5": 8,
+      "band_2_to_6": 15,
+      "band_pass_histogram": {
+        "6": 2,
+        "3": 4,
+        "4": 3,
+        "2": 5,
+        "5": 1
+      }
+    },
+    "biolab_broad::capsule_codon_dnds": {
+      "core_3_to_5": 3,
+      "band_2_to_6": 11,
+      "band_pass_histogram": {
+        "5": 2,
+        "2": 5,
+        "3": 1,
+        "6": 3
+      }
+    },
+    "biolab_broad::capsule_gwas_finemap": {
+      "core_3_to_5": 14,
+      "band_2_to_6": 15,
+      "band_pass_histogram": {
+        "5": 5,
+        "4": 5,
+        "3": 4,
+        "6": 1
+      }
+    },
+    "biolab_broad::capsule_phylo_clock": {
+      "core_3_to_5": 3,
+      "band_2_to_6": 4,
+      "band_pass_histogram": {
+        "6": 1,
+        "4": 1,
+        "5": 2
+      }
+    },
+    "biolab_broad::capsule_somatic_vcf_bed": {
+      "core_3_to_5": 5,
+      "band_2_to_6": 10,
+      "band_pass_histogram": {
+        "6": 1,
+        "2": 4,
+        "5": 2,
+        "3": 3
+      }
+    },
+    "biolab_broad::capsule_survival_confounded": {
+      "core_3_to_5": 0,
+      "band_2_to_6": 2,
+      "band_pass_histogram": {
+        "6": 2
+      }
+    },
+    "biolab_broad::clinical_biomarker_ml": {
+      "core_3_to_5": 0,
+      "band_2_to_6": 1,
+      "band_pass_histogram": {
+        "6": 1
+      }
+    },
+    "biolab_broad::crispr_screen_mageck": {
+      "core_3_to_5": 1,
+      "band_2_to_6": 2,
+      "band_pass_histogram": {
+        "5": 1,
+        "6": 1
+      }
+    },
+    "biolab_broad::microbiome_16s_diversity": {
+      "core_3_to_5": 0,
+      "band_2_to_6": 1,
+      "band_pass_histogram": {
+        "6": 1
+      }
+    },
+    "biolab_broad::open_bix_deseq_confounder": {
+      "core_3_to_5": 3,
+      "band_2_to_6": 6,
+      "band_pass_histogram": {
+        "4": 3,
+        "6": 3
+      }
+    },
+    "biolab_broad::open_bix_metab_flux_ratio": {
+      "core_3_to_5": 0,
+      "band_2_to_6": 1,
+      "band_pass_histogram": {
+        "2": 1
+      }
+    },
+    "biolab_broad::open_bix_methyl_clock_age": {
+      "core_3_to_5": 0,
+      "band_2_to_6": 1,
+      "band_pass_histogram": {
+        "6": 1
+      }
+    },
+    "biolab_broad::open_bix_proteo_phospho_kinase": {
+      "core_3_to_5": 0,
+      "band_2_to_6": 2,
+      "band_pass_histogram": {
+        "6": 2
+      }
+    },
+    "biolab_broad::open_bix_sc_pseudotime_corr": {
+      "core_3_to_5": 5,
+      "band_2_to_6": 10,
+      "band_pass_histogram": {
+        "2": 2,
+        "4": 2,
+        "3": 1,
+        "5": 2,
+        "6": 3
+      }
+    },
+    "biolab_broad::phylo_tree_stats": {
+      "core_3_to_5": 1,
+      "band_2_to_6": 2,
+      "band_pass_histogram": {
+        "6": 1,
+        "5": 1
+      }
+    },
+    "biolab_broad::vcf_cohort_variants": {
+      "core_3_to_5": 9,
+      "band_2_to_6": 9,
+      "band_pass_histogram": {
+        "4": 4,
+        "3": 3,
+        "5": 2
+      }
+    },
+    "bix_skill::fastq_wgs_qc": {
+      "core_3_to_5": 0,
+      "band_2_to_6": 1,
+      "band_pass_histogram": {
+        "6": 1
+      }
+    },
+    "bix_skill::phylo_tree_stats": {
+      "core_3_to_5": 1,
+      "band_2_to_6": 2,
+      "band_pass_histogram": {
+        "3": 1,
+        "6": 1
+      }
+    },
+    "bix_skill::vcf_cohort_variants": {
+      "core_3_to_5": 2,
+      "band_2_to_6": 2,
+      "band_pass_histogram": {
+        "3": 1,
+        "5": 1
+      }
+    },
+    "chemopt_molformer_v2::cns_bbb_safety": {
+      "core_3_to_5": 4,
+      "band_2_to_6": 6,
+      "band_pass_histogram": {
+        "4": 1,
+        "2": 1,
+        "6": 1,
+        "3": 2,
+        "5": 1
+      }
+    },
+    "chemopt_molformer_v2::cns_herg_bbb": {
+      "core_3_to_5": 4,
+      "band_2_to_6": 4,
+      "band_pass_histogram": {
+        "4": 1,
+        "5": 1,
+        "3": 2
+      }
+    },
+    "chemopt_molformer_v2::detox_ames_cyp3a4": {
+      "core_3_to_5": 1,
+      "band_2_to_6": 3,
+      "band_pass_histogram": {
+        "5": 1,
+        "2": 2
+      }
+    },
+    "chemopt_molformer_v2::leadopt_herg_sol": {
+      "core_3_to_5": 1,
+      "band_2_to_6": 2,
+      "band_pass_histogram": {
+        "6": 1,
+        "4": 1
+      }
+    },
+    "chemopt_molformer_v2::metab_shield_scaffoldhop": {
+      "core_3_to_5": 5,
+      "band_2_to_6": 6,
+      "band_pass_histogram": {
+        "6": 1,
+        "4": 2,
+        "5": 3
+      }
+    },
+    "chemopt_molformer_v2::pareto_tri_admet": {
+      "core_3_to_5": 2,
+      "band_2_to_6": 3,
+      "band_pass_histogram": {
+        "6": 1,
+        "5": 2
+      }
+    },
+    "molbio_design_v2::amp_peptide_design": {
+      "core_3_to_5": 3,
+      "band_2_to_6": 6,
+      "band_pass_histogram": {
+        "2": 3,
+        "4": 3
+      }
+    },
+    "molbio_design_v2::codon_optimization_cloning": {
+      "core_3_to_5": 6,
+      "band_2_to_6": 13,
+      "band_pass_histogram": {
+        "6": 6,
+        "2": 1,
+        "5": 3,
+        "4": 2,
+        "3": 1
+      }
+    },
+    "molbio_design_v2::crispr_grna_hdr_design": {
+      "core_3_to_5": 3,
+      "band_2_to_6": 5,
+      "band_pass_histogram": {
+        "3": 2,
+        "2": 2,
+        "4": 1
+      }
+    },
+    "molbio_design_v2::pcr_primer_design": {
+      "core_3_to_5": 5,
+      "band_2_to_6": 13,
+      "band_pass_histogram": {
+        "4": 2,
+        "3": 1,
+        "2": 5,
+        "5": 2,
+        "6": 3
+      }
+    },
+    "retrogen::retro_curriculum_2step": {
+      "core_3_to_5": 5,
+      "band_2_to_6": 9,
+      "band_pass_histogram": {
+        "4": 1,
+        "5": 4,
+        "6": 1,
+        "2": 3
+      }
+    },
+    "retrogen::retro_green_constrained": {
+      "core_3_to_5": 5,
+      "band_2_to_6": 9,
+      "band_pass_histogram": {
+        "4": 2,
+        "3": 2,
+        "6": 2,
+        "5": 1,
+        "2": 2
+      }
+    },
+    "retrogen::retro_reagent_partner": {
+      "core_3_to_5": 3,
+      "band_2_to_6": 6,
+      "band_pass_histogram": {
+        "5": 1,
+        "6": 2,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      }
+    },
+    "retrogen::retro_route_repair": {
+      "core_3_to_5": 7,
+      "band_2_to_6": 10,
+      "band_pass_histogram": {
+        "3": 5,
+        "2": 3,
+        "5": 1,
+        "4": 1
+      }
+    }
+  },
+  "available_family_difficulty_tested_cells": [
+    {
+      "key": "biolab_broad::capsule_10x_scrna_mt::d3",
+      "tasks": 16,
+      "pass": 51,
+      "rollouts": 128,
+      "in_band": 15,
+      "pass_rate": 0.3984
+    },
+    {
+      "key": "biolab_broad::capsule_amr_metagenomics::d3",
+      "tasks": 1,
+      "pass": 1,
+      "rollouts": 8,
+      "in_band": 0,
+      "pass_rate": 0.125
+    },
+    {
+      "key": "biolab_broad::capsule_codon_dnds::d1",
+      "tasks": 3,
+      "pass": 18,
+      "rollouts": 24,
+      "in_band": 2,
+      "pass_rate": 0.75
+    },
+    {
+      "key": "biolab_broad::capsule_codon_dnds::d2",
+      "tasks": 10,
+      "pass": 29,
+      "rollouts": 80,
+      "in_band": 8,
+      "pass_rate": 0.3625
+    },
+    {
+      "key": "biolab_broad::capsule_codon_dnds::d3",
+      "tasks": 1,
+      "pass": 2,
+      "rollouts": 8,
+      "in_band": 1,
+      "pass_rate": 0.25
+    },
+    {
+      "key": "biolab_broad::capsule_gwas_finemap::d3",
+      "tasks": 16,
+      "pass": 70,
+      "rollouts": 128,
+      "in_band": 15,
+      "pass_rate": 0.5469
+    },
+    {
+      "key": "biolab_broad::capsule_phylo_clock::d1",
+      "tasks": 3,
+      "pass": 18,
+      "rollouts": 24,
+      "in_band": 2,
+      "pass_rate": 0.75
+    },
+    {
+      "key": "biolab_broad::capsule_phylo_clock::d2",
+      "tasks": 3,
+      "pass": 17,
+      "rollouts": 24,
+      "in_band": 2,
+      "pass_rate": 0.7083
+    },
+    {
+      "key": "biolab_broad::capsule_phylo_clock::d3",
+      "tasks": 2,
+      "pass": 2,
+      "rollouts": 16,
+      "in_band": 0,
+      "pass_rate": 0.125
+    },
+    {
+      "key": "biolab_broad::capsule_somatic_vcf_bed::d1",
+      "tasks": 3,
+      "pass": 13,
+      "rollouts": 24,
+      "in_band": 3,
+      "pass_rate": 0.5417
+    },
+    {
+      "key": "biolab_broad::capsule_somatic_vcf_bed::d2",
+      "tasks": 10,
+      "pass": 21,
+      "rollouts": 80,
+      "in_band": 6,
+      "pass_rate": 0.2625
+    },
+    {
+      "key": "biolab_broad::capsule_somatic_vcf_bed::d3",
+      "tasks": 2,
+      "pass": 2,
+      "rollouts": 16,
+      "in_band": 1,
+      "pass_rate": 0.125
+    },
+    {
+      "key": "biolab_broad::open_bix_deseq_confounder::d2",
+      "tasks": 9,
+      "pass": 55,
+      "rollouts": 72,
+      "in_band": 5,
+      "pass_rate": 0.7639
+    },
+    {
+      "key": "biolab_broad::open_bix_deseq_confounder::d3",
+      "tasks": 2,
+      "pass": 11,
+      "rollouts": 16,
+      "in_band": 1,
+      "pass_rate": 0.6875
+    },
+    {
+      "key": "biolab_broad::open_bix_metab_flux_ratio::d3",
+      "tasks": 2,
+      "pass": 3,
+      "rollouts": 16,
+      "in_band": 1,
+      "pass_rate": 0.1875
+    },
+    {
+      "key": "biolab_broad::open_bix_sc_pseudotime_corr::d2",
+      "tasks": 9,
+      "pass": 38,
+      "rollouts": 72,
+      "in_band": 8,
+      "pass_rate": 0.5278
+    },
+    {
+      "key": "biolab_broad::open_bix_sc_pseudotime_corr::d3",
+      "tasks": 2,
+      "pass": 12,
+      "rollouts": 16,
+      "in_band": 2,
+      "pass_rate": 0.75
+    },
+    {
+      "key": "biolab_broad::vcf_cohort_variants::d2",
+      "tasks": 7,
+      "pass": 28,
+      "rollouts": 56,
+      "in_band": 7,
+      "pass_rate": 0.5
+    },
+    {
+      "key": "biolab_broad::vcf_cohort_variants::d3",
+      "tasks": 5,
+      "pass": 8,
+      "rollouts": 40,
+      "in_band": 2,
+      "pass_rate": 0.2
+    },
+    {
+      "key": "bix_skill::fastq_wgs_qc::d3",
+      "tasks": 1,
+      "pass": 6,
+      "rollouts": 8,
+      "in_band": 1,
+      "pass_rate": 0.75
+    },
+    {
+      "key": "bix_skill::phylo_tree_stats::d1",
+      "tasks": 1,
+      "pass": 3,
+      "rollouts": 8,
+      "in_band": 1,
+      "pass_rate": 0.375
+    },
+    {
+      "key": "bix_skill::phylo_tree_stats::d3",
+      "tasks": 1,
+      "pass": 6,
+      "rollouts": 8,
+      "in_band": 1,
+      "pass_rate": 0.75
+    },
+    {
+      "key": "bix_skill::vcf_cohort_variants::d2",
+      "tasks": 1,
+      "pass": 3,
+      "rollouts": 8,
+      "in_band": 1,
+      "pass_rate": 0.375
+    },
+    {
+      "key": "bix_skill::vcf_cohort_variants::d3",
+      "tasks": 1,
+      "pass": 5,
+      "rollouts": 8,
+      "in_band": 1,
+      "pass_rate": 0.625
+    },
+    {
+      "key": "chemopt_molformer_v2::cns_bbb_safety::d1",
+      "tasks": 2,
+      "pass": 8,
+      "rollouts": 16,
+      "in_band": 0,
+      "pass_rate": 0.5
+    },
+    {
+      "key": "chemopt_molformer_v2::cns_bbb_safety::d2",
+      "tasks": 5,
+      "pass": 20,
+      "rollouts": 40,
+      "in_band": 3,
+      "pass_rate": 0.5
+    },
+    {
+      "key": "chemopt_molformer_v2::cns_bbb_safety::d3",
+      "tasks": 12,
+      "pass": 67,
+      "rollouts": 96,
+      "in_band": 3,
+      "pass_rate": 0.6979
+    },
+    {
+      "key": "chemopt_molformer_v2::cns_herg_bbb::d2",
+      "tasks": 3,
+      "pass": 11,
+      "rollouts": 24,
+      "in_band": 1,
+      "pass_rate": 0.4583
+    },
+    {
+      "key": "chemopt_molformer_v2::cns_herg_bbb::d3",
+      "tasks": 9,
+      "pass": 19,
+      "rollouts": 72,
+      "in_band": 3,
+      "pass_rate": 0.2639
+    },
+    {
+      "key": "chemopt_molformer_v2::detox_ames_cyp3a4::d2",
+      "tasks": 5,
+      "pass": 7,
+      "rollouts": 40,
+      "in_band": 1,
+      "pass_rate": 0.175
+    },
+    {
+      "key": "chemopt_molformer_v2::metab_shield_scaffoldhop::d1",
+      "tasks": 2,
+      "pass": 8,
+      "rollouts": 16,
+      "in_band": 0,
+      "pass_rate": 0.5
+    },
+    {
+      "key": "chemopt_molformer_v2::metab_shield_scaffoldhop::d2",
+      "tasks": 5,
+      "pass": 19,
+      "rollouts": 40,
+      "in_band": 2,
+      "pass_rate": 0.475
+    },
+    {
+      "key": "chemopt_molformer_v2::metab_shield_scaffoldhop::d3",
+      "tasks": 12,
+      "pass": 28,
+      "rollouts": 96,
+      "in_band": 4,
+      "pass_rate": 0.2917
+    },
+    {
+      "key": "molbio_design_v2::amp_peptide_design::d1",
+      "tasks": 5,
+      "pass": 13,
+      "rollouts": 40,
+      "in_band": 4,
+      "pass_rate": 0.325
+    },
+    {
+      "key": "molbio_design_v2::amp_peptide_design::d2",
+      "tasks": 6,
+      "pass": 9,
+      "rollouts": 48,
+      "in_band": 2,
+      "pass_rate": 0.1875
+    },
+    {
+      "key": "molbio_design_v2::codon_optimization_cloning::d2",
+      "tasks": 9,
+      "pass": 49,
+      "rollouts": 72,
+      "in_band": 8,
+      "pass_rate": 0.6806
+    },
+    {
+      "key": "molbio_design_v2::codon_optimization_cloning::d3",
+      "tasks": 1,
+      "pass": 3,
+      "rollouts": 8,
+      "in_band": 1,
+      "pass_rate": 0.375
+    },
+    {
+      "key": "molbio_design_v2::crispr_grna_hdr_design::d1",
+      "tasks": 7,
+      "pass": 13,
+      "rollouts": 56,
+      "in_band": 4,
+      "pass_rate": 0.2321
+    },
+    {
+      "key": "molbio_design_v2::gibson_overhang_design::d2",
+      "tasks": 6,
+      "pass": 24,
+      "rollouts": 48,
+      "in_band": 0,
+      "pass_rate": 0.5
+    },
+    {
+      "key": "molbio_design_v2::pcr_primer_design::d1",
+      "tasks": 9,
+      "pass": 36,
+      "rollouts": 72,
+      "in_band": 7,
+      "pass_rate": 0.5
+    },
+    {
+      "key": "molbio_design_v2::pcr_primer_design::d2",
+      "tasks": 10,
+      "pass": 42,
+      "rollouts": 80,
+      "in_band": 6,
+      "pass_rate": 0.525
+    },
+    {
+      "key": "molbio_design_v2::pcr_primer_design::d3",
+      "tasks": 1,
+      "pass": 1,
+      "rollouts": 8,
+      "in_band": 0,
+      "pass_rate": 0.125
+    },
+    {
+      "key": "retrogen::retro_curriculum_2step::d2",
+      "tasks": 10,
+      "pass": 16,
+      "rollouts": 80,
+      "in_band": 4,
+      "pass_rate": 0.2
+    },
+    {
+      "key": "retrogen::retro_curriculum_2step::d3",
+      "tasks": 10,
+      "pass": 21,
+      "rollouts": 80,
+      "in_band": 5,
+      "pass_rate": 0.2625
+    },
+    {
+      "key": "retrogen::retro_green_constrained::d1",
+      "tasks": 1,
+      "pass": 4,
+      "rollouts": 8,
+      "in_band": 1,
+      "pass_rate": 0.5
+    },
+    {
+      "key": "retrogen::retro_green_constrained::d2",
+      "tasks": 11,
+      "pass": 44,
+      "rollouts": 88,
+      "in_band": 5,
+      "pass_rate": 0.5
+    },
+    {
+      "key": "retrogen::retro_green_constrained::d3",
+      "tasks": 11,
+      "pass": 44,
+      "rollouts": 88,
+      "in_band": 3,
+      "pass_rate": 0.5
+    },
+    {
+      "key": "retrogen::retro_reagent_partner::d3",
+      "tasks": 11,
+      "pass": 57,
+      "rollouts": 88,
+      "in_band": 4,
+      "pass_rate": 0.6477
+    },
+    {
+      "key": "retrogen::retro_route_repair::d2",
+      "tasks": 10,
+      "pass": 18,
+      "rollouts": 80,
+      "in_band": 5,
+      "pass_rate": 0.225
+    },
+    {
+      "key": "retrogen::retro_route_repair::d3",
+      "tasks": 10,
+      "pass": 16,
+      "rollouts": 80,
+      "in_band": 5,
+      "pass_rate": 0.2
+    }
+  ],
+  "family_difficulty_cell_scope": "MASTER_REPORT retains aggregate cells with mean pass rate from 0.12 through 0.78 only. Full tested counts and distributions for omitted cells are unavailable in these baseline files.",
+  "known_biolab_bix_molbio_seeds": [
+    300,
+    400,
+    1200,
+    1400,
+    1800,
+    3100,
+    3400,
+    3600,
+    3601,
+    3603,
+    3700,
+    3701,
+    3702,
+    3703,
+    3800,
+    4000,
+    4100,
+    4600,
+    4603,
+    4700,
+    4701,
+    4702,
+    4703,
+    4800,
+    5000,
+    5100,
+    5402,
+    5404,
+    5600,
+    5601,
+    5602,
+    5603,
+    5702,
+    6000,
+    6200,
+    6202,
+    6300,
+    6301,
+    6302,
+    6402,
+    6404,
+    6600,
+    6601,
+    6602,
+    6603,
+    6702,
+    6703,
+    6800,
+    7200,
+    7201,
+    7202,
+    7300,
+    7301,
+    7302,
+    7400,
+    7401,
+    7402,
+    7403,
+    7404,
+    7600,
+    7602,
+    7700,
+    7701,
+    7703,
+    7800,
+    8400,
+    8401,
+    8403,
+    8404,
+    8405,
+    8406,
+    8407,
+    8408,
+    8409,
+    8601,
+    8603,
+    8703,
+    8704,
+    8705,
+    9200,
+    9201,
+    9301,
+    9302,
+    9400,
+    9401,
+    9402,
+    9403,
+    9404,
+    9405,
+    9406,
+    9407,
+    9408,
+    9409,
+    9700,
+    9701,
+    9702,
+    9703,
+    9705,
+    9706,
+    10000,
+    10300,
+    10301,
+    10400,
+    10401,
+    10402,
+    10403,
+    10404,
+    10700,
+    10701,
+    10702,
+    10703,
+    10704,
+    10705,
+    10706,
+    11401,
+    11700,
+    11702,
+    11703,
+    11704,
+    11705,
+    12701,
+    12703,
+    12704,
+    14300,
+    14401,
+    16000
+  ],
+  "known_seeds_by_suite": {
+    "biolab_broad": [
+      1800,
+      4000,
+      4800,
+      5402,
+      5404,
+      6000,
+      6200,
+      6202,
+      6300,
+      6301,
+      6302,
+      6402,
+      6404,
+      6800,
+      7200,
+      7201,
+      7202,
+      7300,
+      7301,
+      7302,
+      7400,
+      7401,
+      7402,
+      7403,
+      7404,
+      7800,
+      8400,
+      8401,
+      8403,
+      8404,
+      8405,
+      8406,
+      8407,
+      8408,
+      8409,
+      8703,
+      8704,
+      8705,
+      9200,
+      9201,
+      9301,
+      9302,
+      9400,
+      9401,
+      9402,
+      9403,
+      9404,
+      9405,
+      9406,
+      9407,
+      9408,
+      9409,
+      9700,
+      9701,
+      9702,
+      9703,
+      9705,
+      9706,
+      10000,
+      10300,
+      10301,
+      10400,
+      10401,
+      10402,
+      10403,
+      10404,
+      10700,
+      10701,
+      10702,
+      10703,
+      10704,
+      10705,
+      10706,
+      11401,
+      11700,
+      11702,
+      11703,
+      11704,
+      11705,
+      12701,
+      12703,
+      12704,
+      14300,
+      14401,
+      16000
+    ],
+    "bix_skill": [
+      300,
+      400,
+      1200,
+      1400,
+      3400
+    ],
+    "molbio_design_v2": [
+      3100,
+      3600,
+      3601,
+      3603,
+      3700,
+      3701,
+      3702,
+      3703,
+      3800,
+      4100,
+      4600,
+      4603,
+      4700,
+      4701,
+      4702,
+      4703,
+      5000,
+      5100,
+      5600,
+      5601,
+      5602,
+      5603,
+      5702,
+      6600,
+      6601,
+      6602,
+      6603,
+      6702,
+      6703,
+      7600,
+      7602,
+      7700,
+      7701,
+      7703,
+      8601,
+      8603
+    ]
+  },
+  "master_report_seed_fields": [],
+  "seed_inventory_scope": "Seed values come from the calibrated band manifest, including task IDs where the seed field is absent. MASTER_REPORT has no seed fields. Historical out-of-band seeds require archived raw summaries.",
+  "disjoint_known_seed_windows": [
+    [
+      17000,
+      29999
+    ]
+  ],
+  "locally_present_audit_inputs": {
+    "bixbench_eval": "/tmp/bixbench.jsonl",
+    "retroenv_test_or_heldout": [],
+    "bixbench_eval_rows": 205,
+    "bixbench_question_rows": 205
+  },
+  "baseline_manifest_unique_task_ids": 192,
+  "baseline_manifest_rows": 192,
+  "baseline_manifest_invalid_band_rows": 0
+}

@@ -13,13 +13,16 @@ Features:
 """
 
 import ast
+import importlib
 import json
 import math
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -57,6 +60,9 @@ biolab_image = (
     .add_local_file(f"{BASE}/biolab/biolab_hard_v2.py", remote_path="/root/biolab_hard_v2.py")
     .add_local_file(f"{BASE}/biolab/biolab_hard_v3.py", remote_path="/root/biolab_hard_v3.py")
     .add_local_file(f"{BASE}/biolab/biolab_open_v4.py", remote_path="/root/biolab_open_v4.py")
+    .add_local_file(f"{BASE}/biolab/biolab_remy_v5.py", remote_path="/root/biolab_remy_v5.py")
+    .add_local_file(f"{BASE}/biolab/biolab_remy_v6.py", remote_path="/root/biolab_remy_v6.py")
+    .add_local_file(f"{BASE}/biolab/biolab_remy_v7.py", remote_path="/root/biolab_remy_v7.py")
 )
 
 SYSTEM_PROMPT = (
@@ -112,6 +118,9 @@ def _get_registry():
     reg.update(HARD_V2_GENERATORS)
     reg.update(HARD_V3_GENERATORS)
     reg.update(OPEN_V4_GENERATORS)
+    reg.update(importlib.import_module("biolab_remy_v5").REMY_V5_GENERATORS)
+    reg.update(importlib.import_module("biolab_remy_v6").REMY_V6_GENERATORS)
+    reg.update(importlib.import_module("biolab_remy_v7").REMY_V7_GENERATORS)
     return reg
 
 
@@ -160,9 +169,9 @@ def _grade_deterministic(predicted: str, ideal: str, eval_mode: str) -> tuple[in
         try:
             lo, hi = ast.literal_eval(ideal)
             cleaned = pred.replace(",", "").replace("%", "").strip()
-            m = re.search(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", cleaned)
-            if m:
-                val = float(m.group(0))
+            nums = re.findall(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", cleaned)
+            if nums:
+                val = float(nums[-1])
                 if float(lo) <= val <= float(hi):
                     return 1, "range_exact"
                 return 0, f"range_miss({val})"
@@ -192,13 +201,17 @@ def _compute_shaped_reward(correct: int, shell_calls: int, submitted: bool, turn
 
 @app.function(image=biolab_image, cpu=2.0, memory=4096, timeout=300)
 def selftest_all_generators() -> dict:
+    sys.path.insert(0, "/root")
+    importlib.import_module("biolab_remy_v5").selftest()
+    importlib.import_module("biolab_remy_v6").selftest()
+    importlib.import_module("biolab_remy_v7").selftest(n_seeds=6)
     reg = _get_registry()
     results = {}
     for fam, fn in reg.items():
         fam_ok = True
         samples = []
         for diff in [1, 2, 3]:
-            for s in [10, 11, 12]:
+            for s in [25001, 25002, 25003]:
                 d = Path(f"/tmp/st_{fam}_d{diff}_s{s}")
                 if d.exists():
                     shutil.rmtree(d)
@@ -258,23 +271,32 @@ def run_biolab_task(
     temperature: float = 0.7,
     max_turns: int = 12,
     reasoning_effort: str = "low",
+    max_tokens: int = 4096,
 ) -> dict:
     import concurrent.futures
 
     reg = _get_registry()
     t0 = time.time()
+    os.chmod("/root", 0o700)
     task_id = f"{family}_d{difficulty}_s{seed}"
-    base_dir = Path(f"/tmp/base_{task_id}")
-    if base_dir.exists():
-        shutil.rmtree(base_dir)
+    base_dir = Path(tempfile.mkdtemp(prefix=f"biolab_base_{task_id}_"))
     meta = reg[family](seed=seed, difficulty=difficulty, out_dir=base_dir)
+    base_dir.chmod(0o700)
 
     def one_rollout(r_idx: int) -> dict:
         r_start = time.time()
-        work_dir = Path(f"/tmp/run_{task_id}_r{r_idx}")
-        if work_dir.exists():
-            shutil.rmtree(work_dir)
+        work_parent = Path(tempfile.mkdtemp(prefix=f"biolab_run_{task_id}_r{r_idx}_"))
+        work_dir = work_parent / "ws"
         shutil.copytree(base_dir, work_dir)
+        tmp_sub = work_dir / ".tmp"
+        tmp_sub.mkdir(exist_ok=True)
+        tool_uid = 20000 + r_idx
+        os.chown(work_parent, tool_uid, tool_uid)
+        work_parent.chmod(0o700)
+        os.chown(work_dir, tool_uid, tool_uid)
+        work_dir.chmod(0o700)
+        for path in work_dir.rglob("*"):
+            os.chown(path, tool_uid, tool_uid)
 
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT},
@@ -292,11 +314,11 @@ def run_biolab_task(
         try:
             for turn in range(1, max_turns + 1):
                 turns = turn
-                if turn == max_turns:
+                if turn == max_turns and messages[-1].get("role") != "user":
                     nudge = {"role": "user", "content": "FINAL TURN: Call `submit_answer` right now with your concise final answer."}
                     messages.append(nudge)
                     halo_messages.append(nudge)
-                body = _chat_completion(base_url, api_key, model, messages, TOOLS, temperature, 2800, reasoning_effort)
+                body = _chat_completion(base_url, api_key, model, messages, TOOLS, temperature, max_tokens, reasoning_effort)
                 u = body.get("usage", {}) or {}
                 prompt_tokens += int(u.get("prompt_tokens") or 0)
                 completion_tokens += int(u.get("completion_tokens") or 0)
@@ -346,9 +368,10 @@ def run_biolab_task(
                         predicted = content.strip()[-200:]
                         finish_reason = "prose_final"
                         break
-                    nudge = {"role": "user", "content": "Use `run_shell` to analyze the files or call `submit_answer` with your final answer."}
-                    messages.append(nudge)
-                    halo_messages.append(nudge)
+                    if turn < max_turns - 1:
+                        nudge = {"role": "user", "content": "Use `run_shell` to analyze the files or call `submit_answer` with your final answer."}
+                        messages.append(nudge)
+                        halo_messages.append(nudge)
                     continue
 
                 submitted = False
@@ -372,14 +395,28 @@ def run_biolab_task(
                         shell_calls += 1
                         cmd = str(args.get("command", ""))
                         try:
-                            proc = subprocess.run(["bash", "-lc", cmd], cwd=str(work_dir), capture_output=True, text=True, timeout=45)
-                            out = f"exit_code={proc.returncode}\n"
-                            if proc.stdout:
-                                out += f"STDOUT:\n{proc.stdout}\n"
-                            if proc.stderr:
-                                out += f"STDERR:\n{proc.stderr}\n"
-                        except subprocess.TimeoutExpired:
-                            out = "ERROR: Command timed out after 45s."
+                            proc = subprocess.Popen(
+                                ["bash", "-c", cmd], cwd=str(work_dir),
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                start_new_session=True,
+                                user=tool_uid, group=tool_uid, extra_groups=[],
+                                env={"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(work_dir),
+                                     "TMPDIR": str(tmp_sub), "LANG": "C.UTF-8", "OPENBLAS_NUM_THREADS": "1"},
+                            )
+                            try:
+                                stdout_s, stderr_s = proc.communicate(timeout=45)
+                                out = f"exit_code={proc.returncode}\n"
+                                if stdout_s:
+                                    out += f"STDOUT:\n{stdout_s}\n"
+                                if stderr_s:
+                                    out += f"STDERR:\n{stderr_s}\n"
+                            except subprocess.TimeoutExpired:
+                                try:
+                                    os.killpg(proc.pid, signal.SIGKILL)
+                                except ProcessLookupError:
+                                    pass
+                                proc.wait(timeout=5)
+                                out = "ERROR: Command timed out after 45s."
                         except Exception as ex:
                             out = f"ERROR: {type(ex).__name__}: {ex}"
                         if len(out) > 6000:
@@ -397,7 +434,7 @@ def run_biolab_task(
             err_msg = f"{type(e).__name__}: {e}"
             finish_reason = "error"
 
-        shutil.rmtree(work_dir, ignore_errors=True)
+        shutil.rmtree(work_parent, ignore_errors=True)
         grade, gdetail = _grade_deterministic(predicted, meta["ideal"], meta["eval_mode"])
         reward = _compute_shaped_reward(grade, shell_calls, finish_reason == "submit_answer", turns, max_turns)
         return {
@@ -481,6 +518,7 @@ def main(
     temperature: float = 0.7,
     max_turns: int = 12,
     reasoning_effort: str = "low",
+    max_tokens: int = 4096,
     concurrency: int = 8,
     tag: str = "hard_caps_v1",
 ):
@@ -529,7 +567,9 @@ def main(
         api_key = env["NEBIUS_API_KEY"]
     elif provider.startswith("http"):
         base_url = provider.rstrip("/")
-        api_key = "gemma4-modal-key"
+        api_key = os.environ.get("MODAL_VLLM_API_KEY") or env["MODAL_VLLM_API_KEY"]
+        if not api_key:
+            raise ValueError("MODAL_VLLM_API_KEY must be nonempty")
     else:
         raise ValueError(provider)
 
@@ -561,7 +601,8 @@ def main(
                 run_biolab_task.spawn(
                     family=sp[0], difficulty=sp[1], seed=sp[2],
                     n_rollouts=n_rollouts, provider=provider, base_url=base_url, api_key=api_key,
-                    model=model, temperature=temperature, max_turns=max_turns, reasoning_effort=reasoning_effort,
+                    model=model, temperature=temperature, max_turns=max_turns,
+                    reasoning_effort=reasoning_effort, max_tokens=max_tokens,
                 ),
             )
             for sp in wave

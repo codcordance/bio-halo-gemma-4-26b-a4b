@@ -37,7 +37,7 @@ partner_tracks:
 title: "Multi-Turn Bio-Chem RL & SFT Post-Training for Gemma 4 26B-A4B Across Calibrated Multi-Omics, Retrosynthesis, MoLFormer MedChem, and SynBio Environments"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "We built 4 verifiable multi-turn tool-use RL suites (65 families, 5,056 deterministic tasks) spanning generalist bioinformatics/multi-omics, organic retrosynthesis generalizations, MoLFormer-XL medicinal chemistry lead optimization, and molecular/synthetic biology sequence design. We calibrated 502 tasks at pass@8 on google/gemma-4-26B-A4B-it (109 strictly in 3/8-5/8, 192 in 2/8-6/8) via Modal H200 vLLM, OpenRouter, and Nebius Token Factory (DeepSeek-V4-Pro teacher), harvesting 4,104 audited Halo 1.3.0 trajectories for SFT and offline/online GRPO post-training."
+description: "We built 4 verifiable multi-turn tool-use RL suites (73 distinct families across BioLab v1-v7, RetroGen, ChemOpt MoLFormer-XL v2, and MolBio v1-v6) and calibrated 1,620 unique tasks at pass@8 on google/gemma-4-26B-A4B-it (1,049 in 2/8-6/8 band, 693 strictly in 3/8-5/8 core; 1,047 Modal Halo-template verified) via Modal H200 vLLM, OpenRouter, and Nebius Token Factory (DeepSeek-V4-Pro teacher). After independent trajectory auditing and de-concentration, we curated 590 family-balanced RL tasks (432 Modal Halo-only) and 4,352 clean Halo 1.3.0 SFT kickstart trajectories (0 double-user turns, 0 heredoc truncation, 0 leakage)."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -173,12 +173,18 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts:          # paths with logs, traces or profiles
   - "bio_posttrain/reports/MASTER_REPORT.json"
+  - "bio_posttrain/reports/MASTER_V2_AUDIT_REPORT.json"
+  - "bio_posttrain/reports/MASTER_V2_SUMMARY_TABLES.md"
+  - "bio_posttrain/reports/BALANCED_RL_POOL_V2.jsonl"
+  - "bio_posttrain/reports/BALANCED_RL_POOL_MODAL_HALO_ONLY_V2.jsonl"
   - "bio_posttrain/reports/CALIBRATED_100_AT_50PCT_ENVS.jsonl"
   - "bio_posttrain/reports/CALIBRATED_25_75_ENVS.jsonl"
+  - "bio_posttrain/reports/remy_calib_expansion_report.json"
   - "bio_posttrain/reports/vllm_h200_benchmark.json"
 agents:             # coding agents used: - {name: "Claude Code", model: "..."}
   - {name: "Antigravity CLI", model: "google/gemini"}
-notes: "Work in progress: environment factory, pass@8 Gemma 4 calibration (109 envs in 3/8-5/8, 192 in 2/8-6/8), and 4,104 audited Halo SFT kickstart traces completed; Halo 1.3.0 SFT/GRPO training and 3-seed eval pending."
+  - {name: "Codex CLI", model: "openai/gpt-6.2-sol"}
+notes: "Work in progress: environment factory expanded to 73 families (BioLab v5/v6/v7 + MolBio v3/v4/v5/v6), 1,620 unique pass@8 Gemma 4 tasks calibrated (1,049 in 2/8-6/8, 693 in 3/8-5/8; 590 balanced RL pool), and 4,352 clean Halo SFT kickstart traces uploaded to HF curated_v2/ (commit 06ee5cd2); Halo 1.3.0 bf16 SFT/GRPO training and 3-seed eval pending."
 limitations: "Training and held-out 3-seed evaluation not yet completed; ChemOpt-MoLFormer uses learned ADMET surrogate oracles (mitigated via 5-head pessimistic bounds, Mahalanobis OOD gating, and independent Morgan-FP GBDT Oracle B with 79.9% agreement)."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.

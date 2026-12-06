@@ -1,0 +1,353 @@
+{
+  "totals": {
+    "unique_calibrated_tasks_all_cohorts": 1620,
+    "unique_band_2_6_all": 1049,
+    "unique_core_3_5_all": 693,
+    "modal_halo_template_verified_all": 1047,
+    "modal_halo_template_band_2_6": 813,
+    "modal_halo_template_core_3_5": 561,
+    "balanced_rl_pool_all_4suites": 590,
+    "balanced_rl_pool_modal_halo_only": 432,
+    "clean_onpolicy_gemma4_sft": 2413,
+    "combined_teacher_nebius_sft": 639,
+    "new_nebius_teacher_sft_added": 113,
+    "retroenv_chemist_sft": 1300,
+    "combined_kickstart_sft_v2": 4352,
+    "distinct_families_all": 73,
+    "distinct_families_in_band": 40
+  },
+  "cohorts": {
+    "baseline_v1_v4": 502,
+    "codex_expansion_v5_v6": {
+      "files_read": 13,
+      "verified_tasks": 921,
+      "invalid_tasks": 24
+    },
+    "gemini_v7_v6_maxtok4096": {
+      "files_read": 4,
+      "verified_tasks": 197
+    }
+  },
+  "integrity": {
+    "cross_cohort_task_collisions_deduped": 0,
+    "heldout_seed_ge_90000_violations": 0,
+    "bixbench_exact_question_overlap": 0,
+    "sft_rejected_counts": {
+      "final_turn_nudge": 3603,
+      "heredoc_eof_truncation": 848,
+      "syntax_error": 843,
+      "family_cap_exceeded": 456,
+      "double_consecutive_user": 481
+    }
+  },
+  "domain_brackets_all": {
+    "BioLab (Bioinformatics & Omics)": {
+      "0/8": 29,
+      "total": 1075,
+      "6/8": 146,
+      "band_2_6": 791,
+      "3-5/8 (Core)": 545,
+      "core_3_5": 545,
+      "2/8": 100,
+      "7-8/8": 205,
+      "1/8": 50
+    },
+    "ChemOpt (ADMET Lead Optimization)": {
+      "0/8": 35,
+      "total": 100,
+      "7-8/8": 34,
+      "3-5/8 (Core)": 17,
+      "band_2_6": 24,
+      "core_3_5": 17,
+      "2/8": 3,
+      "6/8": 4,
+      "1/8": 7
+    },
+    "MolBio (Molecular & SynBio Design)": {
+      "0/8": 43,
+      "total": 357,
+      "1/8": 33,
+      "2/8": 46,
+      "band_2_6": 200,
+      "3-5/8 (Core)": 111,
+      "core_3_5": 111,
+      "6/8": 43,
+      "7-8/8": 81
+    },
+    "RetroGen (Retrosynthesis Planning)": {
+      "0/8": 23,
+      "total": 88,
+      "3-5/8 (Core)": 20,
+      "band_2_6": 34,
+      "core_3_5": 20,
+      "1/8": 8,
+      "7-8/8": 23,
+      "6/8": 5,
+      "2/8": 9
+    }
+  },
+  "domain_brackets_modal_halo_only": {
+    "BioLab (Bioinformatics & Omics)": {
+      "3-5/8 (Core)": 477,
+      "total": 823,
+      "band_2_6": 671,
+      "core_3_5": 477,
+      "6/8": 113,
+      "7-8/8": 95,
+      "2/8": 81,
+      "0/8": 18,
+      "1/8": 39
+    },
+    "MolBio (Molecular & SynBio Design)": {
+      "3-5/8 (Core)": 84,
+      "total": 224,
+      "band_2_6": 142,
+      "core_3_5": 84,
+      "7-8/8": 51,
+      "6/8": 31,
+      "2/8": 27,
+      "1/8": 20,
+      "0/8": 11
+    }
+  },
+  "balanced_rl_family_caps": {
+    "BioLab (Bioinformatics & Omics) :: capsule_10x_scrna_mt": {
+      "available_band": 163,
+      "kept": 15,
+      "cap": 15
+    },
+    "BioLab (Bioinformatics & Omics) :: capsule_codon_dnds": {
+      "available_band": 28,
+      "kept": 28,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: capsule_gwas_finemap": {
+      "available_band": 179,
+      "kept": 50,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: capsule_phylo_clock": {
+      "available_band": 23,
+      "kept": 23,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: capsule_somatic_vcf_bed": {
+      "available_band": 23,
+      "kept": 23,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: capsule_survival_confounded": {
+      "available_band": 2,
+      "kept": 2,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: clinical_biomarker_ml": {
+      "available_band": 1,
+      "kept": 1,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: crispr_screen_mageck": {
+      "available_band": 2,
+      "kept": 2,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: fastq_wgs_qc": {
+      "available_band": 1,
+      "kept": 1,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: microbiome_16s_diversity": {
+      "available_band": 1,
+      "kept": 1,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: open_bix_deseq_confounder": {
+      "available_band": 6,
+      "kept": 6,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: open_bix_metab_flux_ratio": {
+      "available_band": 7,
+      "kept": 7,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: open_bix_methyl_clock_age": {
+      "available_band": 1,
+      "kept": 1,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: open_bix_proteo_phospho_kinase": {
+      "available_band": 4,
+      "kept": 4,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: open_bix_sc_pseudotime_corr": {
+      "available_band": 109,
+      "kept": 50,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: phylo_tree_stats": {
+      "available_band": 4,
+      "kept": 4,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: remy_v5_flow_audit": {
+      "available_band": 12,
+      "kept": 12,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: remy_v5_methyl_audit": {
+      "available_band": 16,
+      "kept": 16,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: remy_v6_hic_audit": {
+      "available_band": 4,
+      "kept": 4,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: remy_v6_paired_splicing": {
+      "available_band": 25,
+      "kept": 25,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: remy_v7_scrna_de_audit": {
+      "available_band": 23,
+      "kept": 23,
+      "cap": 50
+    },
+    "BioLab (Bioinformatics & Omics) :: vcf_cohort_variants": {
+      "available_band": 157,
+      "kept": 50,
+      "cap": 50
+    },
+    "ChemOpt (ADMET Lead Optimization) :: cns_bbb_safety": {
+      "available_band": 6,
+      "kept": 6,
+      "cap": 50
+    },
+    "ChemOpt (ADMET Lead Optimization) :: cns_herg_bbb": {
+      "available_band": 4,
+      "kept": 4,
+      "cap": 50
+    },
+    "ChemOpt (ADMET Lead Optimization) :: detox_ames_cyp3a4": {
+      "available_band": 3,
+      "kept": 3,
+      "cap": 50
+    },
+    "ChemOpt (ADMET Lead Optimization) :: leadopt_herg_sol": {
+      "available_band": 2,
+      "kept": 2,
+      "cap": 50
+    },
+    "ChemOpt (ADMET Lead Optimization) :: metab_shield_scaffoldhop": {
+      "available_band": 6,
+      "kept": 6,
+      "cap": 50
+    },
+    "ChemOpt (ADMET Lead Optimization) :: pareto_tri_admet": {
+      "available_band": 3,
+      "kept": 3,
+      "cap": 50
+    },
+    "MolBio (Molecular & SynBio Design) :: amp_peptide_design": {
+      "available_band": 15,
+      "kept": 15,
+      "cap": 50
+    },
+    "MolBio (Molecular & SynBio Design) :: codon_optimization_cloning": {
+      "available_band": 55,
+      "kept": 50,
+      "cap": 50
+    },
+    "MolBio (Molecular & SynBio Design) :: crispr_grna_hdr_design": {
+      "available_band": 10,
+      "kept": 10,
+      "cap": 50
+    },
+    "MolBio (Molecular & SynBio Design) :: gibson_four_fragment_remy_v3": {
+      "available_band": 61,
+      "kept": 50,
+      "cap": 50
+    },
+    "MolBio (Molecular & SynBio Design) :: golden_gate_4part_remy_v6": {
+      "available_band": 3,
+      "kept": 3,
+      "cap": 50
+    },
+    "MolBio (Molecular & SynBio Design) :: multiplex_pcr_remy_v5": {
+      "available_band": 30,
+      "kept": 30,
+      "cap": 50
+    },
+    "MolBio (Molecular & SynBio Design) :: pcr_primer_design": {
+      "available_band": 19,
+      "kept": 19,
+      "cap": 50
+    },
+    "MolBio (Molecular & SynBio Design) :: sirna_dual_isoform_remy_v6": {
+      "available_band": 7,
+      "kept": 7,
+      "cap": 50
+    },
+    "RetroGen (Retrosynthesis Planning) :: retro_curriculum_2step": {
+      "available_band": 9,
+      "kept": 9,
+      "cap": 50
+    },
+    "RetroGen (Retrosynthesis Planning) :: retro_green_constrained": {
+      "available_band": 9,
+      "kept": 9,
+      "cap": 50
+    },
+    "RetroGen (Retrosynthesis Planning) :: retro_reagent_partner": {
+      "available_band": 6,
+      "kept": 6,
+      "cap": 50
+    },
+    "RetroGen (Retrosynthesis Planning) :: retro_route_repair": {
+      "available_band": 10,
+      "kept": 10,
+      "cap": 50
+    }
+  },
+  "files": {
+    "ALL_CALIBRATED_TASKS_MASTER_V2": {
+      "path": "/home/remy/bio_calib_runs/remy/curated_v2/ALL_CALIBRATED_TASKS_MASTER_V2.jsonl",
+      "rows": 1620,
+      "bytes": 3512999,
+      "sha256": "f762223757648a84a60a3412f9cdb7b1be8d34845a7f08bc72648c5ce061e294"
+    },
+    "BALANCED_RL_POOL_V2": {
+      "path": "/home/remy/bio_calib_runs/remy/curated_v2/BALANCED_RL_POOL_V2.jsonl",
+      "rows": 590,
+      "bytes": 1322941,
+      "sha256": "fb7fee0256cbd42eda0b74defec91ee7f646a936c87ee8e7a2a089f20ab7c269"
+    },
+    "BALANCED_RL_POOL_MODAL_HALO_ONLY_V2": {
+      "path": "/home/remy/bio_calib_runs/remy/curated_v2/BALANCED_RL_POOL_MODAL_HALO_ONLY_V2.jsonl",
+      "rows": 432,
+      "bytes": 990597,
+      "sha256": "c09e25b7278eed14c3940420c70e50a8a6ed874af246f089d7a2350a633f6c48"
+    },
+    "CLEAN_ONPOLICY_GEMMA4_SFT_V2": {
+      "path": "/home/remy/bio_calib_runs/remy/curated_v2/CLEAN_ONPOLICY_GEMMA4_SFT_V2.jsonl",
+      "rows": 2413,
+      "bytes": 65088391,
+      "sha256": "6185f8079d3de76b634bec1c104c2c83adf4c03d9a9a5a52838056c4310fc928"
+    },
+    "COMBINED_TEACHER_NEBIUS_SFT_V2": {
+      "path": "/home/remy/bio_calib_runs/remy/curated_v2/COMBINED_TEACHER_NEBIUS_SFT_V2.jsonl",
+      "rows": 639,
+      "bytes": 11569854,
+      "sha256": "c3c2fcd4771485e191ba6d1d4b9b16d05faef9b835daa70c0a14f930b1fa6b06"
+    },
+    "COMBINED_KICKSTART_SFT_V2": {
+      "path": "/home/remy/bio_calib_runs/remy/curated_v2/COMBINED_KICKSTART_SFT_V2.jsonl",
+      "rows": 4352,
+      "bytes": 101028719,
+      "sha256": "a889b69f820b0219987ba11ca4808afab650c1339b01620c1ecae401a3f33b85"
+    }
+  }
+}
