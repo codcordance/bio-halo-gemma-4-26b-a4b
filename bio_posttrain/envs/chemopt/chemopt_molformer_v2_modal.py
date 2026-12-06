@@ -225,6 +225,20 @@ STRATS_BY_ENV = {
 }
 
 
+MAX_DIFFICULTY = 4
+
+
+def _headroom_above(lead: dict, difficulty: int) -> int:
+    """How many tighter tiers this lead is also witnessed at.
+
+    Measured pass@8 is governed by how much room a lead has above the tier being asked,
+    not by the tier's own thresholds: leads witnessed at every tier averaged 6.2/8 while
+    leads that stop one tier short averaged 3.6/8. Ordering a cell's candidates by this
+    puts the marginal leads first, which is where the GRPO band is.
+    """
+    return sum(1 for d in range(difficulty + 1, MAX_DIFFICULTY + 1) if lead.get(f"solvable_d{d}"))
+
+
 def _env_spec(env_name: str, lead: dict, difficulty: int) -> dict:
     if env_name == "leadopt_herg_sol":
         herg_max = {1: 0.55, 2: 0.45, 3: 0.35, 4: 0.30}[difficulty]
@@ -841,6 +855,7 @@ class ChemOptWorkerV2:
                 if not sub:
                     skipped.append(f"{env_name}_d{d}(no witness)")
                     continue
+                sub.sort(key=lambda il: _headroom_above(il[1], d))
                 window = sub[lead_offset : lead_offset + leads_per_env]
                 if not window:
                     # Witnessed leads exist but none at this offset: exporting nothing here is
@@ -1153,11 +1168,13 @@ def main(
     else:
         raise ValueError(provider)
 
-    specs = []
-    for e in env_list:
-        for d in diff_list:
-            for k in range(leads_per_cell):
-                specs.append((e, d, lead_offset + k))
+    # Calibrate exactly the tasks the pool exports, rather than re-deriving lead indices:
+    # the pool orders each cell's candidates by headroom, and a second ordering here would
+    # calibrate different molecules than the ones that ship.
+    tasks = worker.export_task_pool.remote(
+        env_list, diff_list, leads_per_env=leads_per_cell, lead_offset=lead_offset, pool_version=pool_version
+    )
+    specs = [(t["family"], t["difficulty"], t["lead_idx"]) for t in tasks]
 
     summary_path = out_dir / f"chemopt_{tag}_summary.jsonl"
     traces_path = out_dir / f"chemopt_{tag}_trajectories.jsonl"
