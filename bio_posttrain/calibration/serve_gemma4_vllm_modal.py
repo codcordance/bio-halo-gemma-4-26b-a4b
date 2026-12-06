@@ -16,11 +16,15 @@ CRITICAL COST RULES:
 Deploy (bf16 default): modal deploy bio_posttrain/calibration/serve_gemma4_vllm_modal.py
 Deploy (fp8 mode):     VLLM_SERVING_MODE=fp8 modal deploy bio_posttrain/calibration/serve_gemma4_vllm_modal.py
 Stop immediately:      modal app stop -y gemma4-vllm-server
+
+Export MODAL_VLLM_API_KEY before deployment. Modal injects it as a secret, and
+vLLM reads it from its environment. Verify the deployed app ID is stopped too.
 """
 
 import os
-from pathlib import Path
 import subprocess
+from pathlib import Path
+
 import modal
 
 app = modal.App("gemma4-vllm-server")
@@ -54,11 +58,16 @@ vllm_image = (
     scaledown_window=120,
     timeout=1800,
     max_containers=2,
+    secrets=[modal.Secret.from_local_environ(["MODAL_VLLM_API_KEY"])],
 )
 @modal.concurrent(max_inputs=256)
 @modal.web_server(port=8000, startup_timeout=600)
 def serve():
     mode = os.environ.get("VLLM_SERVING_MODE", "bf16").strip().lower()
+    api_key = os.environ["MODAL_VLLM_API_KEY"]
+    if not api_key:
+        raise ValueError("MODAL_VLLM_API_KEY must be nonempty")
+    os.environ["VLLM_API_KEY"] = api_key
     cmd = [
         "vllm",
         "serve",
@@ -86,8 +95,6 @@ def serve():
         "gemma4",
         "--chat-template",
         "/root/gemma4-reasoning-effort.jinja",
-        "--api-key",
-        "gemma4-modal-key",
     ]
     if mode == "fp8":
         cmd.extend(["--quantization", "fp8", "--kv-cache-dtype", "fp8"])

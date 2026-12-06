@@ -27,19 +27,19 @@ Post-train **`google/gemma-4-26B-A4B-it`** with **Halo 1.3.0** to substantially 
    - **Stage 1 — Kickstart SFT / Offline-GRPO:** Train on verified Halo 1.3.0 trajectories (`MASTER_ONPOLICY_GEMMA4_SFT.jsonl`, `MASTER_TEACHER_NEBIUS_SFT.jsonl`, `MASTER_ALL_TRAJECTORIES.jsonl` hosted on HF) to lock in tool-use formatting, file exploration discipline, and multi-step planning.
    - **Stage 2 — Calibrated RL (GRPO):** Scale calibrated tasks in the `25%–75%` band toward **800–1,200+ tasks** (see [`AGENTS.md`](AGENTS.md)) and run Halo 1.3.0 GRPO with strictly held-out evaluation splits.
 
-## Current Calibration Status (`reports/MASTER_REPORT.json`)
+## Current Calibration Status (`reports/MASTER_V2_AUDIT_REPORT.json`, HF `curated_v2/`)
 
-| Suite | Env Families | Exported RL Pool | Calibrated (`n=8`) | Mean Pass Rate | Core ~50% (`3–5/8`) | Band `25–75%` (`2–6/8`) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **BioLab-Broad + BixSkill** | 48 | 2,400 | 217 | 69.6% | **55** | **97** |
-| **RetroGen-RL** | 5 | 1,200 | 88 | 44.5% | **20** | **34** |
-| **ChemOpt-MoLFormer v2** | 6 | 556 | 88 | 53.3% | **17** | **24** |
-| **MolBio-Design v2** | 6 | 900 | 85 | 55.6% | **17** | **37** |
-| *(Archived v1 baselines)* | — | — | *24* | *0.0%* | *0* | *0* |
-| **Total** | **65** | **5,056** | **502** | **56.3%** | **109** | **192** |
+| Domain | Calibrated (`n=8`) | `0/8` | `1/8` | `2/8` | **Core `3–5/8`** | `6/8` | **GRPO Band `2–6/8`** | `7–8/8` | **Balanced RL Pool** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **BioLab** (`envs/biolab/`, 58 families incl. v5–v7) | 1,075 | 29 | 50 | 100 | **545** | 146 | **791** | 205 | **348** |
+| **MolBio** (`envs/molbio/`, 11 families incl. v3–v6) | 357 | 43 | 33 | 46 | **111** | 43 | **200** | 81 | **184** |
+| **ChemOpt** (`envs/chemopt/`, 6 families) | 100 | 35 | 7 | 3 | **17** | 4 | **24** | 34 | **24** |
+| **RetroGen** (`envs/retrogen/`, 5 families) | 88 | 23 | 8 | 9 | **20** | 5 | **34** | 23 | **34** |
+| **Total (All 4 Domains, 73 families)** | **1,620** | **130** | **98** | **158** | **693** | **198** | **1,049** | **343** | **590** |
 
-- **Audited Halo 1.3.0 SFT Kickstart Traces (on HF):** **4,104** total (`2,276` on-policy Gemma 4 + `528` DeepSeek-V4-Pro teacher + `1,300` zero-contamination audited `AdithyaSK/RetroEnv-SFT`).
-- **Audits:** `0` Halo schema errors · `0` BixBench overlap · `0` RetroEnv test/heldout overlap.
+- **Modal Halo-Template (`f798c1d6...`) Verified Subset:** **`1,047`** tasks → **`813`** in band `2–6/8` (**`561`** core `3–5/8`), curated to **`432`** balanced RL tasks (`reports/BALANCED_RL_POOL_MODAL_HALO_ONLY_V2.jsonl`).
+- **Curated Clean Halo 1.3.0 SFT Kickstart Traces (HF `curated_v2/`):** **`4,352`** total (`2,413` clean on-policy Gemma 4 with `0` double-user / `0` FINAL-TURN nudges / `0` EOF truncations / `0` SyntaxErrors + `639` clean Nebius `DeepSeek-V4-Pro` teacher traces + `1,300` zero-contamination audited `AdithyaSK/RetroEnv-SFT`).
+- **Audits:** `0` cross-cohort collisions · `0` held-out seed (`>=90000`) violations · `0` BixBench overlap · `0` grader leakage · `0` secrets.
 
 ## Directory Layout
 

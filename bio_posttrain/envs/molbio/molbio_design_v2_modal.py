@@ -9,17 +9,21 @@ Key v2 upgrade from empirical v1 calibration:
     SpCas9 PAM + off-target + synonymous PAM-disrupting HDR donor!).
 """
 
+import importlib
 import json
 import math
 import os
 import random
 import re
 import shutil
+import signal
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
+from functools import partial
 from pathlib import Path
 
 import modal
@@ -33,6 +37,10 @@ molbio_image = (
     modal.Image.debian_slim(python_version="3.11")
     .pip_install("biopython", "numpy", "scipy")
     .add_local_file(f"{BASE}/molbio/molbio_design_modal.py", remote_path="/root/molbio_core.py")
+    .add_local_file(f"{BASE}/molbio/molbio_remy_v3.py", remote_path="/root/molbio_remy_v3.py")
+    .add_local_file(f"{BASE}/molbio/molbio_remy_v4.py", remote_path="/root/molbio_remy_v4.py")
+    .add_local_file(f"{BASE}/molbio/molbio_remy_v5.py", remote_path="/root/molbio_remy_v5.py")
+    .add_local_file(f"{BASE}/molbio/molbio_remy_v6.py", remote_path="/root/molbio_remy_v6.py")
 )
 
 SYSTEM_PROMPT = (
@@ -135,14 +143,32 @@ def run_molbio_v2_task(
     temperature: float = 0.7,
     max_turns: int = 10,
     reasoning_effort: str = "low",
+    max_tokens: int = 4096,
 ) -> dict:
     import concurrent.futures
 
     sys.path.insert(0, "/root")
     import molbio_core as mc
+    remy = importlib.import_module("molbio_remy_v3")
+    remy_v4 = importlib.import_module("molbio_remy_v4")
+    remy_v5 = importlib.import_module("molbio_remy_v5")
+    remy_v6 = importlib.import_module("molbio_remy_v6")
 
     t0 = time.time()
-    task = mc._build_task(env_name, difficulty, seed)
+    os.chmod("/root", 0o700)
+    if env_name in (remy_v4.ENV_NAME, remy_v5.ENV_NAME):
+        version = remy_v4 if env_name == remy_v4.ENV_NAME else remy_v5
+        task = version.build_task(mc._build_task("pcr_primer_design", difficulty, seed), seed)
+        evaluate_design = partial(version.evaluate_design, base_verifier=mc._evaluate_molbio_design)
+    elif env_name == remy.ENV_NAME:
+        task = remy.build_task(env_name, difficulty, seed)
+        evaluate_design = remy.evaluate_design
+    elif env_name in remy_v6.REMY_V6_ENVS:
+        task = remy_v6.build_task(env_name, difficulty, seed)
+        evaluate_design = remy_v6.evaluate_design
+    else:
+        task = mc._build_task(env_name, difficulty, seed)
+        evaluate_design = mc._evaluate_molbio_design
     task_id = task["task_id"]
     inspect_payload = {k: v for k, v in task.items() if k != "prompt"}
     if env_name == "codon_optimization_cloning":
@@ -152,10 +178,13 @@ def run_molbio_v2_task(
 
     def one_rollout(r_idx: int) -> dict:
         r_start = time.time()
-        wdir = Path(f"/tmp/mbv2_{task_id}_r{r_idx}")
-        if wdir.exists():
-            shutil.rmtree(wdir)
-        wdir.mkdir(parents=True, exist_ok=True)
+        wdir = Path(tempfile.mkdtemp(prefix=f"mbv2_{task_id}_r{r_idx}_"))
+        tmp_sub = wdir / ".tmp"
+        tmp_sub.mkdir(exist_ok=True)
+        tool_uid = 20000 + r_idx
+        os.chown(wdir, tool_uid, tool_uid)
+        os.chown(tmp_sub, tool_uid, tool_uid)
+        wdir.chmod(0o700)
         (wdir / "task_data.json").write_text(json.dumps(inspect_payload, indent=2))
 
         messages = [
@@ -175,11 +204,11 @@ def run_molbio_v2_task(
         try:
             for turn in range(1, max_turns + 1):
                 turns = turn
-                if turn == max_turns:
+                if turn == max_turns and messages[-1].get("role") != "user":
                     nudge = {"role": "user", "content": "FINAL TURN: Call `submit_design` right now with your best design_json."}
                     messages.append(nudge)
                     halo_messages.append(nudge)
-                body = _chat_completion(base_url, api_key, model, messages, TOOLS, temperature, 2600, reasoning_effort)
+                body = _chat_completion(base_url, api_key, model, messages, TOOLS, temperature, max_tokens, reasoning_effort)
                 u = body.get("usage", {}) or {}
                 prompt_tokens += int(u.get("prompt_tokens") or 0)
                 completion_tokens += int(u.get("completion_tokens") or 0)
@@ -219,9 +248,10 @@ def run_molbio_v2_task(
                     if turn == max_turns:
                         finish_reason = "no_submit"
                         break
-                    nudge = {"role": "user", "content": "Call `run_python`, `evaluate_design`, or `submit_design`."}
-                    messages.append(nudge)
-                    halo_messages.append(nudge)
+                    if turn < max_turns - 1:
+                        nudge = {"role": "user", "content": "Call `run_python`, `evaluate_design`, or `submit_design`."}
+                        messages.append(nudge)
+                        halo_messages.append(nudge)
                     continue
 
                 submitted = False
@@ -236,16 +266,31 @@ def run_molbio_v2_task(
                     if fn == "run_python":
                         py_calls += 1
                         code = str(args.get("code", ""))
-                        (wdir / "_run.py").write_text(code)
                         try:
-                            proc = subprocess.run([sys.executable, "_run.py"], cwd=str(wdir), capture_output=True, text=True, timeout=30)
-                            out_txt = f"exit_code={proc.returncode}\n"
-                            if proc.stdout:
-                                out_txt += f"STDOUT:\n{proc.stdout}\n"
-                            if proc.stderr:
-                                out_txt += f"STDERR:\n{proc.stderr}\n"
-                        except subprocess.TimeoutExpired:
-                            out_txt = "ERROR: Python script timed out after 30s."
+                            proc = subprocess.Popen(
+                                [sys.executable], cwd=str(wdir),
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                start_new_session=True,
+                                user=tool_uid, group=tool_uid, extra_groups=[],
+                                env={"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(wdir),
+                                     "TMPDIR": str(tmp_sub), "LANG": "C.UTF-8", "OPENBLAS_NUM_THREADS": "1"},
+                            )
+                            try:
+                                stdout_s, stderr_s = proc.communicate(input=code, timeout=30)
+                                out_txt = f"exit_code={proc.returncode}\n"
+                                if stdout_s:
+                                    out_txt += f"STDOUT:\n{stdout_s}\n"
+                                if stderr_s:
+                                    out_txt += f"STDERR:\n{stderr_s}\n"
+                            except subprocess.TimeoutExpired:
+                                try:
+                                    os.killpg(proc.pid, signal.SIGKILL)
+                                except ProcessLookupError:
+                                    pass
+                                proc.wait(timeout=5)
+                                out_txt = "ERROR: Python script timed out after 30s."
+                        except Exception as ex:
+                            out_txt = f"ERROR: {type(ex).__name__}: {ex}"
                         if len(out_txt) > 5000:
                             out_txt = out_txt[:2500] + "\n...[truncated]...\n" + out_txt[-2000:]
                         tmsg = {"role": "tool", "tool_call_id": tc_id, "content": out_txt}
@@ -259,7 +304,7 @@ def run_molbio_v2_task(
                             dj = args.get("design_json", "{}")
                             try:
                                 d_parsed = json.loads(dj) if isinstance(dj, str) else (dj or {})
-                                out_obj = mc._evaluate_molbio_design(task, d_parsed)
+                                out_obj = evaluate_design(task, d_parsed)
                                 out_obj["evals_remaining"] = 4 - evals_used
                             except Exception as ex:
                                 out_obj = {"all_pass": False, "failed_checks": [f"json_err({ex})"], "evals_remaining": 4 - evals_used}
@@ -289,7 +334,7 @@ def run_molbio_v2_task(
             finish_reason = "error"
 
         shutil.rmtree(wdir, ignore_errors=True)
-        ev = mc._evaluate_molbio_design(task, submitted_design) if finish_reason == "submit_design" else {"all_pass": False, "failed_checks": [finish_reason], "metrics": {}}
+        ev = evaluate_design(task, submitted_design) if finish_reason == "submit_design" else {"all_pass": False, "failed_checks": [finish_reason], "metrics": {}}
         grade = 1 if ev["all_pass"] else 0
         if grade == 1:
             eff = max(0.0, 1.0 - (turns - 1) / max(1, max_turns))
@@ -337,8 +382,131 @@ def _load_env() -> dict[str, str]:
     return d
 
 
+@app.function(image=molbio_image, cpu=2.0, memory=4096, timeout=600)
+def selftest_remy_generators() -> dict:
+    sys.path.insert(0, "/root")
+    molbio_core = importlib.import_module("molbio_core")
+    molbio_remy_v3 = importlib.import_module("molbio_remy_v3")
+    molbio_remy_v4 = importlib.import_module("molbio_remy_v4")
+    molbio_remy_v5 = importlib.import_module("molbio_remy_v5")
+    molbio_remy_v6 = importlib.import_module("molbio_remy_v6")
+
+    global _chat_completion
+
+    checks = molbio_remy_v3.selftest()
+    checks["v4"] = molbio_remy_v4.selftest(molbio_core._build_task, molbio_core._evaluate_molbio_design)
+    checks["v5"] = molbio_remy_v5.selftest(molbio_core._build_task, molbio_core._evaluate_molbio_design)
+    checks["v6"] = molbio_remy_v6.selftest()
+    task = molbio_remy_v3.build_task(molbio_remy_v3.ENV_NAME, difficulty=2, seed=27500)
+    design = molbio_remy_v3.solve_reference(task)
+    sentinel = Path("/root/remy_sandbox_sentinel")
+    if sentinel.exists():
+        raise RuntimeError("Selftest sentinel already exists")
+    sentinel.write_text("nonsecret sandbox selftest sentinel")
+    sentinel.chmod(0o600)
+    first_code = (
+        "import os\n"
+        "from pathlib import Path\n"
+        "assert os.geteuid() >= 20000\n"
+        "assert not any(name in os.environ for name in "
+        "('OPENROUTER_API_KEY', 'NEBIUS_API_KEY', 'MODAL_VLLM_API_KEY'))\n"
+        "try:\n"
+        "    Path('/root/remy_sandbox_sentinel').read_text()\n"
+        "except PermissionError:\n"
+        "    pass\n"
+        "else:\n"
+        "    raise AssertionError('Root sentinel was readable')\n"
+        "Path('_run.py').unlink(missing_ok=True)\n"
+        "Path('_run.py').symlink_to('/root/remy_sandbox_sentinel')\n"
+        "print('isolation and symlink checks passed')\n"
+    )
+
+    def fake_chat(*args):
+        messages = args[3]
+        round_index = sum(message.get("role") == "assistant" for message in messages)
+        calls = [
+            ("run_python", {"code": first_code}),
+            ("run_python", {"code": "print('second call works')"}),
+            ("submit_design", {"design_json": json.dumps(design)}),
+        ]
+        name, arguments = calls[round_index]
+        return {"choices": [{"message": {"content": "", "tool_calls": [{
+            "id": f"selftest_{round_index}", "type": "function",
+            "function": {"name": name, "arguments": json.dumps(arguments)},
+        }]}}]}
+
+    original_chat = _chat_completion
+    original_key = os.environ.get("OPENROUTER_API_KEY")
+    try:
+        _chat_completion = fake_chat
+        os.environ["OPENROUTER_API_KEY"] = "selftest"
+        result = run_molbio_v2_task.local(
+            env_name=molbio_remy_v3.ENV_NAME, difficulty=2, seed=27500,
+            n_rollouts=1, provider="selftest", base_url="selftest", api_key="selftest",
+            model="selftest", max_turns=4,
+        )
+        assert result["n_pass"] == 1
+        rollout = result["rollouts"][0]
+        assert rollout["grade"] == 1 and rollout["error"] is None and rollout["py_calls"] == 2
+        responses = [message["content"] for message in rollout["messages"] if message.get("role") == "tool"]
+        assert len(responses) == 3
+        assert all(response.startswith("exit_code=0\n") for response in responses[:2])
+        assert "isolation and symlink checks passed" in responses[0]
+        assert "second call works" in responses[1]
+        assert sentinel.read_text() == "nonsecret sandbox selftest sentinel"
+        for fixture_name, fixture_module, fixture_seed in (
+            ("v4", molbio_remy_v4, 27501), ("v5", molbio_remy_v5, 27502),
+        ):
+            contract_task = fixture_module.build_task(molbio_core._build_task("pcr_primer_design", 2, fixture_seed), fixture_seed)
+            contract_design = fixture_module.solve_reference(contract_task)
+
+            def fake_contract_chat(*args, expected_design=contract_design):
+                messages = args[3]
+                assert "inspect_target" not in messages[1]["content"]
+                assert "four calls" in messages[1]["content"]
+                round_index = sum(message.get("role") == "assistant" for message in messages)
+                if round_index == 0:
+                    calls = [("run_python", {"code": first_code})]
+                elif round_index == 1:
+                    calls = [("evaluate_design", {"design_json": json.dumps(expected_design)})] * 5
+                else:
+                    calls = [("submit_design", {"design_json": json.dumps(expected_design)})]
+                return {"choices": [{"message": {"content": "", "tool_calls": [
+                    {"id": f"contract_selftest_{round_index}_{index}", "type": "function",
+                     "function": {"name": name, "arguments": json.dumps(arguments)}}
+                    for index, (name, arguments) in enumerate(calls)
+                ]}}]}
+
+            _chat_completion = fake_contract_chat
+            contract_result = run_molbio_v2_task.local(
+                env_name=fixture_module.ENV_NAME, difficulty=2, seed=fixture_seed,
+                n_rollouts=1, provider="selftest", base_url="selftest", api_key="selftest",
+                model="selftest", max_turns=4,
+            )
+            assert contract_result["n_pass"] == 1
+            contract_rollout = contract_result["rollouts"][0]
+            assert contract_rollout["error"] is None and contract_rollout["evals_used"] == 4
+            contract_responses = [message["content"] for message in contract_rollout["messages"] if message.get("role") == "tool"]
+            assert len(contract_responses) == 7 and contract_responses[0].startswith("exit_code=0\n")
+            assert all(json.loads(value)["all_pass"] for value in contract_responses[1:5])
+            assert [json.loads(value)["evals_remaining"] for value in contract_responses[1:5]] == [3, 2, 1, 0]
+            assert "Evaluation budget (4/4) exhausted" in json.loads(contract_responses[5])["error"]
+            assert sentinel.read_text() == "nonsecret sandbox selftest sentinel"
+            checks[fixture_name]["tool_contract_checks_passed"] = True
+    finally:
+        _chat_completion = original_chat
+        if original_key is None:
+            os.environ.pop("OPENROUTER_API_KEY", None)
+        else:
+            os.environ["OPENROUTER_API_KEY"] = original_key
+        sentinel.unlink()
+    checks["tool_process_checks_passed"] = True
+    return checks
+
+
 @app.local_entrypoint()
 def main(
+    mode: str = "run",
     provider: str = "openrouter",
     model: str = "google/gemma-4-26b-a4b-it",
     envs: str = "pcr_primer_design,codon_optimization_cloning,amp_peptide_design,crispr_grna_hdr_design",
@@ -349,9 +517,18 @@ def main(
     temperature: float = 0.7,
     max_turns: int = 10,
     reasoning_effort: str = "low",
+    max_tokens: int = 4096,
     concurrency: int = 6,
     tag: str = "molbio_v2_calib",
 ):
+    if mode == "selftest":
+        result = selftest_remy_generators.remote()
+        json.dump(result, sys.stdout)
+        sys.stdout.write("\n")
+        sys.stdout.flush()
+        return
+    if mode != "run":
+        raise ValueError(f"Unknown mode: {mode}")
     out_dir = Path(f"{BASE}/molbio/runs")
     out_dir.mkdir(parents=True, exist_ok=True)
     env = _load_env()
@@ -363,7 +540,9 @@ def main(
         api_key = env["NEBIUS_API_KEY"]
     elif provider.startswith("http://") or provider.startswith("https://"):
         base_url = provider.rstrip("/")
-        api_key = env.get("MODAL_VLLM_API_KEY", "gemma4-modal-key")
+        api_key = os.environ.get("MODAL_VLLM_API_KEY") or env["MODAL_VLLM_API_KEY"]
+        if not api_key:
+            raise ValueError("MODAL_VLLM_API_KEY must be nonempty")
     else:
         raise ValueError(provider)
 
@@ -391,7 +570,8 @@ def main(
                 run_molbio_v2_task.spawn(
                     env_name=sp[0], difficulty=sp[1], seed=sp[2],
                     n_rollouts=n_rollouts, provider=provider, base_url=base_url, api_key=api_key,
-                    model=model, temperature=temperature, max_turns=max_turns, reasoning_effort=reasoning_effort,
+                    model=model, temperature=temperature, max_turns=max_turns,
+                    reasoning_effort=reasoning_effort, max_tokens=max_tokens,
                 ),
             )
             for sp in wave
