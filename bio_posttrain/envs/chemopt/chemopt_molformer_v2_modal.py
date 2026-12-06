@@ -839,9 +839,14 @@ class ChemOptWorkerV2:
                 key = f"solvable_d{d}"
                 sub = [(i, l) for i, l in enumerate(pool) if l.get(key)]
                 if not sub:
-                    skipped.append(f"{env_name}_d{d}")
+                    skipped.append(f"{env_name}_d{d}(no witness)")
                     continue
                 window = sub[lead_offset : lead_offset + leads_per_env]
+                if not window:
+                    # Witnessed leads exist but none at this offset: exporting nothing here is
+                    # correct, staying silent about it is not.
+                    skipped.append(f"{env_name}_d{d}({len(sub)} witnessed, none past offset {lead_offset})")
+                    continue
                 for idx, lead in window:
                     spec = _env_spec(env_name, lead, d)
                     out.append({
