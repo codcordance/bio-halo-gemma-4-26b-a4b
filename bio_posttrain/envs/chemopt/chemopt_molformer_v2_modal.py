@@ -834,13 +834,16 @@ class ChemOptWorkerV2:
         leads_per_env: int = 120,
         lead_offset: int = 0,
         lead_window: int = 50,
+        leads_skip: int = 0,
         pool_version: str = "v3",
     ) -> list[dict]:
         """Export only (family, difficulty) cells witnessed solvable at that exact difficulty.
 
         `lead_idx` is absolute within the solvable pool and carries `lead_offset`, so a
         teammate's reserved window addresses distinct molecules instead of wrapping onto
-        leads another window already used.
+        leads another window already used. `leads_skip` drops that many of each cell's
+        most-marginal candidates, so a top-up pass continues the same ordering instead of
+        recalibrating the leads an earlier pass already measured.
         """
         out = []
         skipped = []
@@ -867,7 +870,7 @@ class ChemOptWorkerV2:
                     )
                     continue
                 sub.sort(key=lambda il: _headroom_above(il[1], d))
-                window = sub[:leads_per_env]
+                window = sub[leads_skip : leads_skip + leads_per_env]
                 for idx, lead in window:
                     spec = _env_spec(env_name, lead, d)
                     out.append({
@@ -1097,6 +1100,7 @@ def main(
     envs: str = ",".join(STRATS_BY_ENV),
     difficulties: str = "1,2",
     leads_per_cell: int = 2,
+    leads_skip_per_cell: int = 0,
     lead_offset: int = 0,
     lead_window: int = 50,
     max_leads: int = 200,
@@ -1156,7 +1160,7 @@ def main(
     if mode == "build_pool":
         tasks = worker.export_task_pool.remote(
             env_list, diff_list, leads_per_env=leads_per_cell, lead_offset=lead_offset,
-            lead_window=lead_window, pool_version=pool_version
+            lead_window=lead_window, leads_skip=leads_skip_per_cell, pool_version=pool_version
         )
         p = out_dir / f"chemopt_v2_task_pool_{tag}.jsonl"
         with open(p, "w") as fp:
@@ -1183,7 +1187,7 @@ def main(
     # calibrate different molecules than the ones that ship.
     tasks = worker.export_task_pool.remote(
         env_list, diff_list, leads_per_env=leads_per_cell, lead_offset=lead_offset,
-        lead_window=lead_window, pool_version=pool_version
+        lead_window=lead_window, leads_skip=leads_skip_per_cell, pool_version=pool_version
     )
     specs = [(t["family"], t["difficulty"], t["lead_idx"]) for t in tasks]
 
