@@ -210,6 +210,20 @@ LIABILITY_SMARTS = {
     "polar_oh_nh2": "[OH,NH2]",
 }
 
+# Beam-search strategies per family, ordered by how directly each one attacks that
+# campaign's endpoints. Every family the suite exports needs an entry: a missing one left
+# `pareto_tri_admet` and `cns_herg_bbb` unfiltered, shipping tasks with no solvability proof.
+STRATS_BY_ENV = {
+    "leadopt_herg_sol": ["aza_scan", "acid_zwitterion_scan", "amide_cap_basic_amine", "hydroxy_scan", "polar_heterocycle_hop"],
+    "cns_bbb_safety": ["bbb_polar_trim", "fluoro_scan", "detox_reactive_groups", "lipophilicity_trim"],
+    "detox_ames_cyp3a4": ["detox_reactive_groups", "aza_scan", "lipophilicity_trim", "hydroxy_scan", "acid_zwitterion_scan"],
+    "metab_shield_scaffoldhop": ["aza_scan", "polar_heterocycle_hop", "lipophilicity_trim", "hydroxy_scan", "acid_zwitterion_scan"],
+    # hERG + CYP3A4 + solubility: zwitterion/polar edits cut hERG and CYP while adding solubility.
+    "pareto_tri_admet": ["acid_zwitterion_scan", "aza_scan", "hydroxy_scan", "polar_heterocycle_hop", "lipophilicity_trim"],
+    # BBB up, hERG down: trim polarity for permeability, then kill the basic amine driving hERG.
+    "cns_herg_bbb": ["bbb_polar_trim", "amide_cap_basic_amine", "fluoro_scan", "aza_scan", "lipophilicity_trim"],
+}
+
 
 def _env_spec(env_name: str, lead: dict, difficulty: int) -> dict:
     if env_name == "leadopt_herg_sol":
@@ -261,18 +275,19 @@ def _env_spec(env_name: str, lead: dict, difficulty: int) -> dict:
             ),
         }
     elif env_name == "detox_ames_cyp3a4":
-        ames_max = {1: 0.50, 2: 0.38, 3: 0.28}[difficulty]
-        cyp_max = {1: 0.52, 2: 0.42, 3: 0.32}[difficulty]
-        sim_min = {1: 0.30, 2: 0.38, 3: 0.45}[difficulty]
-        qed_min = {1: 0.36, 2: 0.42, 3: 0.48}[difficulty]
+        ames_max = {1: 0.50, 2: 0.38, 3: 0.28, 4: 0.22}[difficulty]
+        cyp_max = {1: 0.52, 2: 0.42, 3: 0.32, 4: 0.26}[difficulty]
+        sim_min = {1: 0.30, 2: 0.38, 3: 0.45, 4: 0.50}[difficulty]
+        qed_min = {1: 0.36, 2: 0.42, 3: 0.48, 4: 0.52}[difficulty]
+        max_assays = 6 if difficulty >= 4 else 8
         return {
             "env_name": env_name, "difficulty": difficulty, "lead": lead,
             "endpoints": ["ames", "cyp3a4"],
             "sim_min": sim_min, "sim_max": 0.94, "sa_max": 4.8, "qed_min": qed_min, "mw_max": 550.0,
             "require_scaffold_hop": False, "ames_upper_max": ames_max, "cyp3a4_upper_max": cyp_max,
-            "ood_z_max": 3.5, "max_assays": 8,
+            "ood_z_max": 3.5, "max_assays": max_assays,
             "prompt": (
-                f"Campaign: Dual Ames Genotoxicity & CYP3A4 DDI Detoxification (Difficulty {difficulty}/3)\n"
+                f"Campaign: Dual Ames Genotoxicity & CYP3A4 DDI Detoxification (Difficulty {difficulty}/4)\n"
                 f"Starting Lead: `{lead['smiles']}` (MW={lead['mw']}, LogP={lead['logp']}, TPSA={lead['tpsa']}, QED={lead['qed']}, "
                 f"MoLFormer Ames={lead['ames_mu']:.3f}, CYP3A4={lead['cyp3a4_mu']:.3f})\n\n"
                 f"Detoxify both Ames mutagenicity and CYP3A4 inhibition:\n"
@@ -280,22 +295,24 @@ def _env_spec(env_name: str, lead: dict, difficulty: int) -> dict:
                 f"2. MoLFormer-XL Pessimistic Targets (OOD z <= 3.5):\n"
                 f"   - Ames upper bound (mean + 0.5*std) <= {ames_max:.2f}\n"
                 f"   - CYP3A4 upper bound (mean + 0.5*std) <= {cyp_max:.2f}\n"
-                f"Assay budget: 8 calls. Stack `detox_reactive_groups` + `aza_scan` / `lipophilicity_trim`, assay, and call `submit_candidate`."
+                f"Assay budget: {max_assays} calls. Stack `detox_reactive_groups` + `aza_scan` / `lipophilicity_trim`, assay, and call `submit_candidate`."
             ),
         }
     elif env_name == "metab_shield_scaffoldhop":
-        cyp_max = {1: 0.52, 2: 0.42, 3: 0.32}[difficulty]
-        logp_max = round(lead["logp"] - {1: 0.4, 2: 0.8, 3: 1.2}[difficulty], 2)
-        sim_min = {1: 0.25, 2: 0.33, 3: 0.40}[difficulty]
-        qed_min = {1: 0.40, 2: 0.46, 3: 0.52}[difficulty]
+        cyp_max = {1: 0.52, 2: 0.42, 3: 0.32, 4: 0.26}[difficulty]
+        logp_max = round(lead["logp"] - {1: 0.4, 2: 0.8, 3: 1.2, 4: 1.5}[difficulty], 2)
+        sim_min = {1: 0.25, 2: 0.33, 3: 0.40, 4: 0.50}[difficulty]
+        qed_min = {1: 0.40, 2: 0.46, 3: 0.52, 4: 0.56}[difficulty]
+        herg_max = 0.52 if difficulty >= 4 else 0.60
+        max_assays = 6 if difficulty >= 4 else 8
         return {
             "env_name": env_name, "difficulty": difficulty, "lead": lead,
             "endpoints": ["cyp3a4", "herg", "hlm"],
             "sim_min": sim_min, "sim_max": 0.88, "sa_max": 4.8, "qed_min": qed_min, "mw_max": 520.0,
             "logp_max": logp_max, "require_scaffold_hop": True,
-            "cyp3a4_upper_max": cyp_max, "herg_upper_max": 0.60, "ood_z_max": 3.5, "max_assays": 8,
+            "cyp3a4_upper_max": cyp_max, "herg_upper_max": herg_max, "ood_z_max": 3.5, "max_assays": max_assays,
             "prompt": (
-                f"Campaign: Metabolic Shielding & Patent Murcko Scaffold Hop (Difficulty {difficulty}/3)\n"
+                f"Campaign: Metabolic Shielding & Patent Murcko Scaffold Hop (Difficulty {difficulty}/4)\n"
                 f"Starting Lead: `{lead['smiles']}`\n"
                 f"Starting Murcko Scaffold (MUST CHANGE): `{lead['scaffold']}`\n"
                 f"Profile: MW={lead['mw']}, LogP={lead['logp']}, TPSA={lead['tpsa']}, QED={lead['qed']}, MoLFormer CYP3A4={lead['cyp3a4_mu']:.3f}, hERG={lead['herg_mu']:.3f}.\n\n"
@@ -304,24 +321,25 @@ def _env_spec(env_name: str, lead: dict, difficulty: int) -> dict:
                 f"LogP <= {logp_max:.2f}, SA <= 4.8, QED >= {qed_min:.2f}, 0 PAINS, MW <= 520.\n"
                 f"2. MoLFormer-XL Pessimistic Targets (OOD z <= 3.5):\n"
                 f"   - CYP3A4 upper bound (mean + 0.5*std) <= {cyp_max:.2f}\n"
-                f"   - hERG upper bound (mean + 0.5*std) <= 0.60\n"
-                f"Assay budget: 8 calls. Use `aza_scan` or `polar_heterocycle_hop` to hop the ring core, assay, and call `submit_candidate`."
+                f"   - hERG upper bound (mean + 0.5*std) <= {herg_max:.2f}\n"
+                f"Assay budget: {max_assays} calls. Use `aza_scan` or `polar_heterocycle_hop` to hop the ring core, assay, and call `submit_candidate`."
             ),
         }
     elif env_name == "pareto_tri_admet":
-        herg_max = {1: 0.52, 2: 0.44, 3: 0.36}[difficulty]
-        cyp_max = {1: 0.55, 2: 0.46, 3: 0.38}[difficulty]
-        sol_min = round(max(-5.0, lead["solubility_mu"] - {1: 0.7, 2: 0.4, 3: 0.2}[difficulty]), 2)
-        sim_min = {1: 0.32, 2: 0.40, 3: 0.46}[difficulty]
-        qed_min = {1: 0.40, 2: 0.46, 3: 0.52}[difficulty]
+        herg_max = {1: 0.52, 2: 0.44, 3: 0.36, 4: 0.30}[difficulty]
+        cyp_max = {1: 0.55, 2: 0.46, 3: 0.38, 4: 0.32}[difficulty]
+        sol_min = round(max(-5.0, lead["solubility_mu"] - {1: 0.7, 2: 0.4, 3: 0.2, 4: 0.1}[difficulty]), 2)
+        sim_min = {1: 0.32, 2: 0.40, 3: 0.46, 4: 0.50}[difficulty]
+        qed_min = {1: 0.40, 2: 0.46, 3: 0.52, 4: 0.56}[difficulty]
+        max_assays = 6 if difficulty >= 4 else 7
         return {
             "env_name": env_name, "difficulty": difficulty, "lead": lead,
             "endpoints": ["herg", "solubility", "cyp3a4"],
             "sim_min": sim_min, "sim_max": 0.93, "sa_max": 4.6, "qed_min": qed_min, "mw_max": 520.0,
             "require_scaffold_hop": False, "herg_upper_max": herg_max, "sol_lower_min": sol_min,
-            "cyp3a4_upper_max": cyp_max, "ood_z_max": 3.5, "max_assays": 7,
+            "cyp3a4_upper_max": cyp_max, "ood_z_max": 3.5, "max_assays": max_assays,
             "prompt": (
-                f"Campaign: Triple-Objective ADMET Pareto Optimization (hERG + Solubility + CYP3A4, Difficulty {difficulty}/3)\n"
+                f"Campaign: Triple-Objective ADMET Pareto Optimization (hERG + Solubility + CYP3A4, Difficulty {difficulty}/4)\n"
                 f"Starting Lead: `{lead['smiles']}` (MW={lead['mw']}, LogP={lead['logp']}, TPSA={lead['tpsa']}, QED={lead['qed']}, "
                 f"MoLFormer hERG={lead['herg_mu']:.3f}, LogS={lead['solubility_mu']:.2f}, CYP3A4={lead['cyp3a4_mu']:.3f})\n\n"
                 f"Simultaneously optimize THREE MoLFormer-XL ADMET endpoints:\n"
@@ -330,30 +348,33 @@ def _env_spec(env_name: str, lead: dict, difficulty: int) -> dict:
                 f"   - hERG upper bound (mean + 0.5*std) <= {herg_max:.2f}\n"
                 f"   - LogS lower bound (mean - 0.5*std) >= {sol_min:.2f}\n"
                 f"   - CYP3A4 upper bound (mean + 0.5*std) <= {cyp_max:.2f}\n"
-                f"Assay budget: 7 calls. Stack edits strategically, assay, and call `submit_candidate`."
+                f"Assay budget: {max_assays} calls. Stack edits strategically, assay, and call `submit_candidate`."
             ),
         }
     elif env_name == "cns_herg_bbb":
-        bbb_min = {1: 0.58, 2: 0.68, 3: 0.76}[difficulty]
-        herg_max = {1: 0.54, 2: 0.45, 3: 0.36}[difficulty]
-        sim_min = {1: 0.30, 2: 0.38, 3: 0.45}[difficulty]
-        qed_min = {1: 0.42, 2: 0.48, 3: 0.54}[difficulty]
+        bbb_min = {1: 0.58, 2: 0.68, 3: 0.76, 4: 0.82}[difficulty]
+        herg_max = {1: 0.54, 2: 0.45, 3: 0.36, 4: 0.30}[difficulty]
+        sim_min = {1: 0.30, 2: 0.38, 3: 0.45, 4: 0.50}[difficulty]
+        qed_min = {1: 0.42, 2: 0.48, 3: 0.54, 4: 0.58}[difficulty]
+        tpsa_max = 78.0 if difficulty >= 4 else 88.0
+        hbd_max = 2 if difficulty >= 4 else 3
+        max_assays = 6 if difficulty >= 4 else 7
         return {
             "env_name": env_name, "difficulty": difficulty, "lead": lead,
             "endpoints": ["bbb", "herg"],
             "sim_min": sim_min, "sim_max": 0.93, "sa_max": 4.6, "qed_min": qed_min, "mw_max": 480.0,
-            "tpsa_max": 88.0, "hbd_max": 3, "require_scaffold_hop": False,
-            "bbb_lower_min": bbb_min, "herg_upper_max": herg_max, "ood_z_max": 3.5, "max_assays": 7,
+            "tpsa_max": tpsa_max, "hbd_max": hbd_max, "require_scaffold_hop": False,
+            "bbb_lower_min": bbb_min, "herg_upper_max": herg_max, "ood_z_max": 3.5, "max_assays": max_assays,
             "prompt": (
-                f"Campaign: CNS Blood-Brain Penetration with Cardiac hERG Safety (Difficulty {difficulty}/3)\n"
+                f"Campaign: CNS Blood-Brain Penetration with Cardiac hERG Safety (Difficulty {difficulty}/4)\n"
                 f"Starting Lead: `{lead['smiles']}` (MW={lead['mw']}, LogP={lead['logp']}, TPSA={lead['tpsa']}, QED={lead['qed']}, "
                 f"MoLFormer BBB={lead['bbb_mu']:.3f}, hERG={lead['herg_mu']:.3f})\n\n"
                 f"Balance lipophilicity/polarity to penetrate the BBB WITHOUT triggering hERG cardiotoxicity:\n"
-                f"1. RDKit & CNS Gates: valid single-component SMILES != lead, Tanimoto in [{sim_min:.2f}, 0.93], SA <= 4.6, QED >= {qed_min:.2f}, 0 PAINS, MW <= 480, TPSA <= 88, HBD <= 3.\n"
+                f"1. RDKit & CNS Gates: valid single-component SMILES != lead, Tanimoto in [{sim_min:.2f}, 0.93], SA <= 4.6, QED >= {qed_min:.2f}, 0 PAINS, MW <= 480, TPSA <= {tpsa_max:.0f}, HBD <= {hbd_max}.\n"
                 f"2. MoLFormer-XL Pessimistic Targets (OOD z <= 3.5):\n"
                 f"   - BBB lower bound (mean - 0.5*std) >= {bbb_min:.2f}\n"
                 f"   - hERG upper bound (mean + 0.5*std) <= {herg_max:.2f}\n"
-                f"Assay budget: 7 calls. Balance CNS permeability vs basicity/lipophilicity, assay, and call `submit_candidate`."
+                f"Assay budget: {max_assays} calls. Balance CNS permeability vs basicity/lipophilicity, assay, and call `submit_candidate`."
             ),
         }
     raise ValueError(env_name)
@@ -402,7 +423,7 @@ def _chat_completion(base_url, api_key, model, messages, tools, temperature, max
     cpu=2.0,
     memory=8192,
     volumes={"/vol": vol},
-    timeout=900,
+    timeout=3600,
     scaledown_window=45,
 )
 class ChemOptWorkerV2:
@@ -462,12 +483,20 @@ class ChemOptWorkerV2:
             }
             self.oracle_b[ep] = joblib.load(oracles_dir / ep / "oracle_b_gbdt.joblib")
 
-        self.leads = json.loads((oracles_dir / "starting_leads.json").read_text())
-        solv_p = oracles_dir / "solvable_leads_v2.json"
-        if solv_p.exists():
-            self.solvable_leads = json.loads(solv_p.read_text())
-        else:
-            self.solvable_leads = self.leads
+        # Pools are versioned so a task calibrated against v2 leads stays reproducible after
+        # v3 widened the candidate base and added the two previously pool-less families.
+        self.lead_pools = {}
+        self.solvable_pools = {}
+        for ver, leads_name, solv_name in (
+            ("v2", "starting_leads.json", "solvable_leads_v2.json"),
+            ("v3", "starting_leads_v3.json", "solvable_leads_v3.json"),
+        ):
+            leads_p = oracles_dir / leads_name
+            if not leads_p.exists():
+                continue
+            self.lead_pools[ver] = json.loads(leads_p.read_text())
+            solv_p = oracles_dir / solv_name
+            self.solvable_pools[ver] = json.loads(solv_p.read_text()) if solv_p.exists() else {}
         self.mfpgen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=1024)
         self.fp2048 = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
 
@@ -681,92 +710,139 @@ class ChemOptWorkerV2:
             "failed_checks": failed_rdkit + failed_admet, "profile": prof, "admet": admet, "oracle_b_agrees": oracle_b_agrees,
         }
 
+    def _witness_difficulties(self, smiles: str, specs: dict[int, dict], lead_fp) -> tuple[set[int], int]:
+        """Difficulties `smiles` satisfies, and its closest-miss distance over all of them.
+
+        Each tier is checked on its own spec rather than inferred from a neighbouring one,
+        so a witness always proves the gates of the difficulty it is recorded against.
+        """
+        passed = set()
+        best_miss = 10**6
+        for d, spec in specs.items():
+            ev = self._evaluate_candidate(smiles, spec, lead_fp, include_oracle_b=False)
+            if ev["all_pass"]:
+                passed.add(d)
+            else:
+                best_miss = min(best_miss, len(ev["failed_checks"]))
+        return passed, best_miss
+
     @modal.method()
-    def filter_solvable_one_env(self, env_name: str, max_leads: int = 200) -> tuple[str, list[dict], dict]:
-        """Fast 2-hop beam search on GPU for ONE env (runs 4 envs in parallel!)."""
+    def filter_solvable_one_env(
+        self,
+        env_name: str,
+        difficulties: list[int],
+        lead_offset: int = 0,
+        max_leads: int = 200,
+        pool_version: str = "v3",
+    ) -> tuple[str, list[dict], dict]:
+        """2-hop beam search proving a witness at EVERY difficulty that will be exported.
+
+        A lead is kept once the easiest requested tier is witnessed; `solvable_d{d}` and
+        `witness_d{d}` record each tier separately, so `export_task_pool` never ships a
+        difficulty whose gates no molecule was shown to meet.
+        """
         from rdkit import Chem
 
-        strats_by_env = {
-            "leadopt_herg_sol": ["aza_scan", "acid_zwitterion_scan", "amide_cap_basic_amine", "hydroxy_scan", "polar_heterocycle_hop"],
-            "cns_bbb_safety": ["bbb_polar_trim", "fluoro_scan", "detox_reactive_groups", "lipophilicity_trim"],
-            "detox_ames_cyp3a4": ["detox_reactive_groups", "aza_scan", "lipophilicity_trim", "hydroxy_scan", "acid_zwitterion_scan"],
-            "metab_shield_scaffoldhop": ["aza_scan", "polar_heterocycle_hop", "lipophilicity_trim", "hydroxy_scan", "acid_zwitterion_scan"],
-        }
-        strats = strats_by_env[env_name]
+        strats = STRATS_BY_ENV[env_name]
+        pool = self.lead_pools[pool_version][env_name]
+        window = pool[lead_offset : lead_offset + max_leads]
+        diffs = sorted(difficulties)
         kept = []
-        for lead in self.leads[env_name][:max_leads]:
-            spec_d1 = _env_spec(env_name, lead, 1)
-            spec_d2 = _env_spec(env_name, lead, 2)
+
+        for lead in window:
             lead_fp = self.fp2048.GetFingerprint(Chem.MolFromSmiles(lead["smiles"]))
+            specs = {d: _env_spec(env_name, lead, d) for d in diffs}
+            witnesses: dict[int, str] = {}
+            scored: list[tuple[int, str]] = []
+
             hop1 = set()
             for st in strats:
                 res = self._propose_analogs(lead["smiles"], st, lead["smiles"], lead["scaffold"], lead_fp)
                 for a in res.get("analogs", [])[:3]:
                     hop1.add(a["smiles"])
-            pass_d1 = False
-            pass_d2 = False
-            best_witness = None
-            hop1_scored = []
             for sm in list(hop1)[:12]:
-                ev = self._evaluate_candidate(sm, spec_d2, lead_fp, include_oracle_b=False)
-                if ev["all_pass"]:
-                    pass_d2 = pass_d1 = True
-                    best_witness = sm
-                    break
-                ev1 = self._evaluate_candidate(sm, spec_d1, lead_fp, include_oracle_b=False)
-                if ev1["all_pass"]:
-                    pass_d1 = True
-                    if best_witness is None:
-                        best_witness = sm
-                hop1_scored.append((len(ev["failed_checks"]), sm))
-            if not pass_d2:
-                hop1_scored.sort(key=lambda x: x[0])
+                passed, miss = self._witness_difficulties(sm, specs, lead_fp)
+                for d in passed:
+                    witnesses.setdefault(d, sm)
+                scored.append((miss, sm))
+
+            if len(witnesses) < len(diffs):
+                scored.sort(key=lambda x: x[0])
                 hop2 = set()
-                for _, s1 in hop1_scored[:2]:
+                for _, s1 in scored[:2]:
                     for st in strats[:3]:
                         res2 = self._propose_analogs(s1, st, lead["smiles"], lead["scaffold"], lead_fp)
                         for a in res2.get("analogs", [])[:3]:
                             hop2.add(a["smiles"])
                 for sm in list(hop2)[:12]:
-                    ev = self._evaluate_candidate(sm, spec_d2, lead_fp, include_oracle_b=False)
-                    if ev["all_pass"]:
-                        pass_d2 = pass_d1 = True
-                        best_witness = sm
+                    passed, _ = self._witness_difficulties(sm, specs, lead_fp)
+                    for d in passed:
+                        witnesses.setdefault(d, sm)
+                    if len(witnesses) == len(diffs):
                         break
-                    if not pass_d1:
-                        ev1 = self._evaluate_candidate(sm, spec_d1, lead_fp, include_oracle_b=False)
-                        if ev1["all_pass"]:
-                            pass_d1 = True
-                            best_witness = sm
-            if pass_d1:
+
+            if diffs[0] in witnesses:
                 rec = dict(lead)
-                rec["solvable_d1"] = True
-                rec["solvable_d2"] = pass_d2
-                rec["witness_smiles"] = best_witness
+                for d in diffs:
+                    rec[f"solvable_d{d}"] = d in witnesses
+                    rec[f"witness_d{d}"] = witnesses.get(d)
                 kept.append(rec)
-        kept.sort(key=lambda r: (r["solvable_d2"], r["qed"]), reverse=True)
-        n_d2 = sum(1 for r in kept if r["solvable_d2"])
-        st_rec = {"scanned": min(max_leads, len(self.leads[env_name])), "solvable_d1": len(kept), "solvable_d2": n_d2}
-        print(f"[SOLVABLE] {env_name:26s}: d1={len(kept):3d}/{st_rec['scanned']} | d2={n_d2:3d}/{st_rec['scanned']}", flush=True)
+
+        # Returned in scan order; the caller merges shards and orders the pool once, so
+        # pool indices (and therefore every task_id) do not depend on how it was sharded.
+        per_d = {f"solvable_d{d}": sum(1 for r in kept if r[f"solvable_d{d}"]) for d in diffs}
+        st_rec = {
+            "pool_version": pool_version,
+            "pool_size": len(pool),
+            "lead_offset": lead_offset,
+            "scanned": len(window),
+            "kept": len(kept),
+            **per_d,
+            **{f"rate_d{d}": round(per_d[f"solvable_d{d}"] / max(1, len(window)), 3) for d in diffs},
+        }
+        rates = " | ".join(f"d{d}={per_d[f'solvable_d{d}']:3d}" for d in diffs)
+        print(f"[SOLVABLE] {env_name:26s}: scanned={len(window):4d} | {rates}", flush=True)
         return env_name, kept, st_rec
 
     @modal.method()
-    def save_solvable_leads(self, solvable_dict: dict) -> bool:
-        out_p = Path("/vol/oracles_v1/solvable_leads_v2.json")
+    def save_solvable_leads(self, solvable_dict: dict, pool_version: str = "v3") -> bool:
+        out_p = Path(f"/vol/oracles_v1/solvable_leads_{pool_version}.json")
         out_p.write_text(json.dumps(solvable_dict, indent=2))
         vol.commit()
         return True
 
     @modal.method()
-    def export_task_pool(self, env_names: list[str], difficulties: list[int], leads_per_env: int = 120) -> list[dict]:
+    def export_task_pool(
+        self,
+        env_names: list[str],
+        difficulties: list[int],
+        leads_per_env: int = 120,
+        lead_offset: int = 0,
+        pool_version: str = "v3",
+    ) -> list[dict]:
+        """Export only (family, difficulty) cells witnessed solvable at that exact difficulty.
+
+        `lead_idx` is absolute within the solvable pool and carries `lead_offset`, so a
+        teammate's reserved window addresses distinct molecules instead of wrapping onto
+        leads another window already used.
+        """
         out = []
+        skipped = []
         for env_name in env_names:
-            pool = self.solvable_leads.get(env_name) or self.leads[env_name]
+            pool = self.solvable_pools.get(pool_version, {}).get(env_name)
+            if not pool:
+                raise RuntimeError(
+                    f"No solvable leads for {env_name} (pool {pool_version}) — "
+                    "run --mode filter_solvable before build_pool."
+                )
             for d in difficulties:
-                sub = [l for l in pool if (l.get("solvable_d2", True) if d >= 2 else l.get("solvable_d1", True))]
+                key = f"solvable_d{d}"
+                sub = [(i, l) for i, l in enumerate(pool) if l.get(key)]
                 if not sub:
-                    sub = pool
-                for idx, lead in enumerate(sub[:leads_per_env]):
+                    skipped.append(f"{env_name}_d{d}")
+                    continue
+                window = sub[lead_offset : lead_offset + leads_per_env]
+                for idx, lead in window:
                     spec = _env_spec(env_name, lead, d)
                     out.append({
                         "task_id": f"{env_name}_d{d}_L{idx:03d}",
@@ -774,10 +850,14 @@ class ChemOptWorkerV2:
                         "family": env_name,
                         "difficulty": d,
                         "lead_idx": idx,
+                        "pool_version": pool_version,
                         "lead_smiles": lead["smiles"],
+                        "witness_smiles": lead.get(f"witness_d{d}"),
                         "prompt": spec["prompt"],
                         "targets": {k: v for k, v in spec.items() if k not in ("prompt", "lead")},
                     })
+        if skipped:
+            print(f"[EXPORT] no witness at difficulty, cells skipped: {', '.join(skipped)}", flush=True)
         return out
 
     @modal.method()
@@ -794,14 +874,28 @@ class ChemOptWorkerV2:
         temperature: float = 0.7,
         max_turns: int = 14,
         reasoning_effort: str = "low",
+        pool_version: str = "v3",
     ) -> dict:
         import concurrent.futures
         from rdkit import Chem
 
         t0 = time.time()
-        pool_key = {"pareto_tri_admet": "leadopt_herg_sol", "cns_herg_bbb": "leadopt_herg_sol"}.get(env_name, env_name)
-        pool = self.solvable_leads.get(pool_key) or self.leads[pool_key]
-        lead = pool[lead_idx % len(pool)]
+        pool = self.solvable_pools.get(pool_version, {}).get(env_name)
+        if not pool:
+            raise RuntimeError(
+                f"No solvable leads for {env_name} (pool {pool_version}) — run --mode filter_solvable first."
+            )
+        if lead_idx >= len(pool):
+            raise IndexError(
+                f"lead_idx {lead_idx} outside {env_name} solvable pool of {len(pool)} "
+                f"(pool {pool_version}); wrapping would recalibrate a lead another window owns."
+            )
+        lead = pool[lead_idx]
+        if not lead.get(f"solvable_d{difficulty}"):
+            raise RuntimeError(
+                f"{env_name} lead {lead_idx} has no witness at difficulty {difficulty} — "
+                "re-run filter_solvable over the difficulties being calibrated."
+            )
         spec = _env_spec(env_name, lead, difficulty)
         lead_mol = Chem.MolFromSmiles(lead["smiles"])
         lead_fp = self.fp2048.GetFingerprint(lead_mol)
@@ -949,6 +1043,7 @@ class ChemOptWorkerV2:
         return {
             "task_id": task_id, "env_suite": "chemopt_molformer_v2", "family": env_name,
             "difficulty": difficulty, "lead_idx": lead_idx, "lead_smiles": lead["smiles"],
+            "pool_version": pool_version, "witness_smiles": lead.get(f"witness_d{difficulty}"),
             "n_rollouts": len(rollouts), "n_pass": n_pass, "pass_rate": round(pr, 4),
             "oracle_b_agree_rate": round(sum(ob_agree) / len(ob_agree), 4) if ob_agree else None,
             "in_grpo_band": (2 <= n_pass <= 6) if n_rollouts == 8 else (0.15 <= pr <= 0.85),
@@ -973,10 +1068,13 @@ def main(
     mode: str = "run",
     provider: str = "openrouter",
     model: str = "google/gemma-4-26b-a4b-it",
-    envs: str = "leadopt_herg_sol,cns_bbb_safety,detox_ames_cyp3a4,metab_shield_scaffoldhop",
+    envs: str = ",".join(STRATS_BY_ENV),
     difficulties: str = "1,2",
     leads_per_cell: int = 2,
     lead_offset: int = 0,
+    max_leads: int = 200,
+    shard_size: int = 100,
+    pool_version: str = "v3",
     n_rollouts: int = 8,
     temperature: float = 0.7,
     max_turns: int = 14,
@@ -991,20 +1089,45 @@ def main(
     diff_list = [int(x.strip()) for x in difficulties.split(",") if x.strip()]
 
     if mode == "filter_solvable":
-        handles = [worker.filter_solvable_one_env.spawn(e, 200) for e in env_list]
+        # Shard each family's lead scan so the beam search over every requested difficulty
+        # fits the container timeout and the families run concurrently.
+        handles = []
+        for e in env_list:
+            for off in range(0, max_leads, shard_size):
+                handles.append(
+                    (e, off, worker.filter_solvable_one_env.spawn(e, diff_list, off, shard_size, pool_version))
+                )
+        shards: dict[str, list] = {e: [] for e in env_list}
+        scanned: dict[str, int] = dict.fromkeys(env_list, 0)
+        for ename, off, h in handles:
+            _, kept, srec = h.get()
+            shards[ename].append((off, kept))
+            scanned[ename] += srec["scanned"]
+
         solvable = {}
         st = {}
-        for h in handles:
-            ename, kept, srec = h.get()
-            solvable[ename] = kept
-            st[ename] = srec
-        worker.save_solvable_leads.remote(solvable)
-        (out_dir.parent / "solvable_leads_stats.json").write_text(json.dumps(st, indent=2))
+        for e in env_list:
+            merged = [r for _, kept in sorted(shards[e], key=lambda x: x[0]) for r in kept]
+            merged.sort(key=lambda r: (sum(1 for d in diff_list if r[f"solvable_d{d}"]), r["qed"]), reverse=True)
+            solvable[e] = merged
+            per_d = {f"solvable_d{d}": sum(1 for r in merged if r[f"solvable_d{d}"]) for d in diff_list}
+            st[e] = {
+                "pool_version": pool_version,
+                "scanned": scanned[e],
+                "kept": len(merged),
+                **per_d,
+                **{f"rate_d{d}": round(per_d[f"solvable_d{d}"] / max(1, scanned[e]), 3) for d in diff_list},
+            }
+        worker.save_solvable_leads.remote(solvable, pool_version)
+        stats_p = out_dir.parent / f"solvable_leads_stats_{pool_version}.json"
+        stats_p.write_text(json.dumps(st, indent=2))
         print("Solvable lead stats:\n" + json.dumps(st, indent=2), flush=True)
         return
 
     if mode == "build_pool":
-        tasks = worker.export_task_pool.remote(env_list, diff_list, leads_per_env=leads_per_cell)
+        tasks = worker.export_task_pool.remote(
+            env_list, diff_list, leads_per_env=leads_per_cell, lead_offset=lead_offset, pool_version=pool_version
+        )
         p = out_dir / f"chemopt_v2_task_pool_{tag}.jsonl"
         with open(p, "w") as fp:
             for t in tasks:
@@ -1048,6 +1171,7 @@ def main(
                     env_name=sp[0], difficulty=sp[1], lead_idx=sp[2],
                     n_rollouts=n_rollouts, provider=provider, base_url=base_url, api_key=api_key,
                     model=model, temperature=temperature, max_turns=max_turns, reasoning_effort=reasoning_effort,
+                    pool_version=pool_version,
                 ),
             )
             for sp in wave
