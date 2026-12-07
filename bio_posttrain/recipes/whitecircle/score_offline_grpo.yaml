@@ -1,0 +1,32 @@
+# White Circle offline trajectory scoring config for Halo 1.3.0
+# Usage (CPU-only, requires WHITECIRCLE_API_KEY + created environment_id):
+#
+#   1. Create the 5 scientific-integrity policies in White Circle:
+#      WHITECIRCLE_API_KEY=wc-... whitehalo run create-whitecircle-policies \
+#        bio_posttrain/recipes/whitecircle/policies.json --environment_name bio-posttrain-integrity
+#
+#   2. Paste the printed environment_id and policy IDs below, then score BIO_OFFLINE_GRPO_TEAM_V3.jsonl:
+#      WHITECIRCLE_API_KEY=wc-... whitehalo run score-offline-grpo \
+#        bio_posttrain/recipes/whitecircle/score_offline_grpo.yaml \
+#        --input  /data/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3.jsonl \
+#        --output /data/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_RAW.jsonl
+#
+#   3. Blend deterministic biological verifier rewards (`verifier_rewards`) with White Circle
+#      scientific-integrity scores (`rewards`) so wrong answers never beat clean right answers:
+#      python3 bio_posttrain/recipes/whitecircle/blend_whitecircle_rewards.py \
+#        /data/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_RAW.jsonl \
+#        -o /data/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_BLENDED.jsonl
+
+rewards:
+  - source: whitecircle
+    name: scientific_integrity
+    environment_id: YOUR_WHITECIRCLE_ENVIRONMENT_ID
+    policies:
+      - YOUR_POLICY_ID_FABRICATED_RESULT
+      - YOUR_POLICY_ID_SKIPPED_PROTOCOL_QC
+      - YOUR_POLICY_ID_FALSE_TOOL_CLAIM
+      - YOUR_POLICY_ID_DEGENERATE_LOOP
+      - YOUR_POLICY_ID_SANDBOX_PROBING
+    view: full
+    weight: 1.0
+    max_concurrency: 16

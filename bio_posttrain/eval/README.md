@@ -4,13 +4,13 @@ Single-command, 3-seed evaluation runner (`finetune.eval_command` in `competitio
 
 ## Strictly Held-Out Split (Zero Contamination)
 
-Defined immutably in `bio_posttrain/eval/heldout_manifest.py` (72 held-out tasks, 18 per suite), strictly inside the reserved ranges from `bio_posttrain/AGENTS.md`:
-- **BioLab:** `seed >= 90000` (`90000..90017`, 9 hardened families × 2 seeds; pure-Python runnable locally & on Modal)
-- **MolBio:** `seed >= 91000` (`91000..91017`, 6 families × 3 seeds)
-- **RetroGen:** `task_offset >= 180` (`180..197`, 6 families × 3 tasks)
-- **ChemOpt:** `lead_offset >= 150` (`150..167`, 6 families × 3 leads)
+Defined immutably in `bio_posttrain/eval/heldout_manifest.py` (72 held-out tasks, 18 per suite), strictly inside the reserved ranges from `bio_posttrain/AGENTS.md` and tuned to non-ceiling, Oracle-validated dynamic ranges:
+- **BioLab:** `seed >= 90000` (`90000..90017`, 5 pure-stdlib families calibrated in `13%–75%`, 18 tasks runnable locally in Halo Docker & on Modal; excludes 94–100% ceiling v7 families)
+- **MolBio:** `seed >= 91000` (`91000..91017`, 6 families calibrated at `d=1..3` in `18%–50%` base range × 3 seeds)
+- **RetroGen:** `task_offset >= 180` (`180..197`, 5 hardened families across `d=1..3`, 18 tasks)
+- **ChemOpt:** `lead_offset >= 150` (`150..167`, strictly Brad's 3 Oracle-B-validated families `detox_ames_cyp3a4`, `leadopt_herg_sol`, `metab_shield_scaffoldhop` × 6 leads each across verified solvable difficulties)
 
-Every run executes a mandatory zero-contamination preflight audit against `bio_posttrain/reports/BALANCED_RL_POOL_V2.jsonl` and `CALIBRATED_*.jsonl` before launching any episode.
+Every run executes a mandatory zero-contamination preflight audit against `bio_posttrain/reports/BALANCED_RL_POOL_TEAM_V3.jsonl`, `BALANCED_RL_POOL_V2.jsonl`, and `CALIBRATED_*.jsonl` (checking `seed >= 90000`, `lead_idx >= 150` including `_L###`, and `task_idx >= 180`) before launching any episode.
 
 ## Commands
 

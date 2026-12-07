@@ -5,7 +5,7 @@
 # Launch on 8x H200 / B200 (1 NVLink domain; EP=8 single dispatch group, DP=8):
 #   torchrun --nproc_per_node=8 scripts/training/sft.py \
 #     bio_posttrain/recipes/stage1_sft_gemma4_26b_ep8.yaml \
-#     --dataset=/path/to/COMBINED_KICKSTART_SFT_V2.jsonl \
+#     --dataset=/path/to/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl \
 #     --output_dir=$HALO_SCRATCH/checkpoints/gemma4-26b-bio-sft-ep8
 #
 # Notes (agent-docs/models/gemma4.md):
@@ -20,9 +20,9 @@ moe_balancing: none
 
 # --- Dataset ---
 # Default points to a local download of hackhalogemmabio/halo-ft-gemma-bio-datasets
-# (curated_v2/COMBINED_KICKSTART_SFT_V2.jsonl); override via --dataset=<path> or HF hub path.
+# (curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl); override via --dataset=<path> or HF hub path.
 dataset:
-  - /data/bio_posttrain/COMBINED_KICKSTART_SFT_V2.jsonl
+  - /data/bio_posttrain/curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl
 conversation_field: prompt
 tools_field: tools
 test_size: 0.05

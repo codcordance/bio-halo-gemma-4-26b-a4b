@@ -49,7 +49,7 @@ def is_held_out_eval_row(row: dict[str, Any]) -> bool:
     if isinstance(lead_idx, int) and lead_idx >= HELD_OUT_CHEMOPT_LEAD:
         return True
     if "chemopt" in suite or "metabo" in suite:
-        m_lead = re.search(r"lead[_-]?(\d+)", task_id.lower())
+        m_lead = re.search(r"(?:lead[_-]?|_l)(\d+)", task_id.lower())
         if m_lead and int(m_lead.group(1)) >= HELD_OUT_CHEMOPT_LEAD:
             return True
 

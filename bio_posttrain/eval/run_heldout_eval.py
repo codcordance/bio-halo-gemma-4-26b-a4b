@@ -31,6 +31,7 @@ import math
 import os
 from pathlib import Path
 import re
+import signal
 import shutil
 import statistics
 import subprocess
@@ -197,29 +198,36 @@ def chat_completion(
 
 
 def run_shell_sandbox(command: str, cwd: Path, timeout_sec: int = 45) -> str:
-    """Execute one bash command inside the task's isolated temporary workspace."""
+    """Execute one bash command inside the task's isolated temporary workspace (process-group isolated)."""
     env = {
         "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"),
         "HOME": str(cwd),
         "TMPDIR": str(cwd),
         "PYTHONUNBUFFERED": "1",
     }
+    proc = subprocess.Popen(
+        ["bash", "-lc", command],
+        cwd=str(cwd),
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
     try:
-        proc = subprocess.run(
-            ["bash", "-lc", command],
-            cwd=str(cwd),
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=timeout_sec,
-        )
+        stdout, stderr = proc.communicate(timeout=timeout_sec)
         out = f"exit_code={proc.returncode}\n"
-        if proc.stdout:
-            out += f"stdout:\n{proc.stdout[:6000]}\n"
-        if proc.stderr:
-            out += f"stderr:\n{proc.stderr[:2000]}\n"
+        if stdout:
+            out += f"stdout:\n{stdout[:6000]}\n"
+        if stderr:
+            out += f"stderr:\n{stderr[:2000]}\n"
         return out
     except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.communicate()
         return f"exit_code=124\nstderr:\nCommand timed out after {timeout_sec}s.\n"
 
 
@@ -431,38 +439,92 @@ def run_modal_backend(args: argparse.Namespace, seeds: list[int], output_dir: Pa
         [
             "modal", "run", "bio_posttrain/envs/biolab/run_biolab_broad_modal.py",
             "--mode", "run", "--provider", args.base_url, "--model", args.model,
-            "--families", "remy_v5_flow_audit,remy_v5_methyl_audit,remy_v6_paired_splicing,remy_v6_hic_audit,remy_v7_scrna_de_audit,remy_v7_flow_comp_v2",
-            "--difficulties", "3", "--seeds-per-cell", "3", "--seed-offset", "90000",
+            "--families", "remy_v5_flow_audit,remy_v5_methyl_audit,remy_v6_paired_splicing,remy_v7_scrna_de_audit",
+            "--difficulties", "3", "--seeds-per-cell", "4", "--seed-offset", "90000",
             "--n-rollouts", str(n_rollouts), "--temperature", str(args.temperature),
             "--max-turns", str(args.max_turns), "--reasoning-effort", args.reasoning_effort,
-            "--tag", f"{tag}_biolab",
+            "--tag", f"{tag}_biolab_d3",
+        ],
+        [
+            "modal", "run", "bio_posttrain/envs/biolab/run_biolab_broad_modal.py",
+            "--mode", "run", "--provider", args.base_url, "--model", args.model,
+            "--families", "remy_v6_hic_audit",
+            "--difficulties", "2", "--seeds-per-cell", "3", "--seed-offset", "90016",
+            "--n-rollouts", str(n_rollouts), "--temperature", str(args.temperature),
+            "--max-turns", str(args.max_turns), "--reasoning-effort", args.reasoning_effort,
+            "--tag", f"{tag}_biolab_d2",
         ],
         [
             "modal", "run", "bio_posttrain/envs/molbio/molbio_design_v2_modal.py",
             "--mode", "run", "--provider", args.base_url, "--model", args.model,
-            "--envs", "gibson_four_fragment_remy_v3,multiplex_pcr_remy_v5,codon_optimization_cloning,pcr_primer_design,amp_peptide_design,crispr_grna_hdr_design",
+            "--envs", "multiplex_pcr_remy_v5,codon_optimization_cloning",
             "--difficulties", "3", "--seeds-per-cell", "3", "--seed-offset", "91000",
             "--n-rollouts", str(n_rollouts), "--temperature", str(args.temperature),
             "--max-turns", str(args.max_turns), "--reasoning-effort", args.reasoning_effort,
-            "--tag", f"{tag}_molbio",
+            "--tag", f"{tag}_molbio_d3",
+        ],
+        [
+            "modal", "run", "bio_posttrain/envs/molbio/molbio_design_v2_modal.py",
+            "--mode", "run", "--provider", args.base_url, "--model", args.model,
+            "--envs", "gibson_four_fragment_remy_v3,gibson_overhang_design",
+            "--difficulties", "2", "--seeds-per-cell", "3", "--seed-offset", "91006",
+            "--n-rollouts", str(n_rollouts), "--temperature", str(args.temperature),
+            "--max-turns", str(args.max_turns), "--reasoning-effort", args.reasoning_effort,
+            "--tag", f"{tag}_molbio_d2",
+        ],
+        [
+            "modal", "run", "bio_posttrain/envs/molbio/molbio_design_v2_modal.py",
+            "--mode", "run", "--provider", args.base_url, "--model", args.model,
+            "--envs", "amp_peptide_design,crispr_grna_hdr_design",
+            "--difficulties", "1", "--seeds-per-cell", "3", "--seed-offset", "91012",
+            "--n-rollouts", str(n_rollouts), "--temperature", str(args.temperature),
+            "--max-turns", str(args.max_turns), "--reasoning-effort", args.reasoning_effort,
+            "--tag", f"{tag}_molbio_d1",
         ],
         [
             "modal", "run", "bio_posttrain/envs/retrogen/retrogen_ludo_hardened.py",
             "--mode", "run", "--provider", args.base_url, "--model", args.model,
-            "--envs", "retro_green_multi_excl_hard,retro_partner_blind_hard",
-            "--difficulties", "2,3", "--tasks-per-cell", "4", "--task-offset", "180",
+            "--envs", "retro_green_constrained,retro_partner_blind_hard,retro_reagent_partner",
+            "--difficulties", "3", "--tasks-per-cell", "4", "--task-offset", "180",
             "--n-rollouts", str(n_rollouts), "--temperature", str(args.temperature),
             "--max-turns", str(args.max_turns), "--reasoning-effort", args.reasoning_effort,
-            "--tag", f"{tag}_retrogen",
+            "--tag", f"{tag}_retrogen_d3",
+        ],
+        [
+            "modal", "run", "bio_posttrain/envs/retrogen/retrogen_ludo_hardened.py",
+            "--mode", "run", "--provider", args.base_url, "--model", args.model,
+            "--envs", "retro_green_multi_excl_hard",
+            "--difficulties", "1", "--tasks-per-cell", "4", "--task-offset", "192",
+            "--n-rollouts", str(n_rollouts), "--temperature", str(args.temperature),
+            "--max-turns", str(args.max_turns), "--reasoning-effort", args.reasoning_effort,
+            "--tag", f"{tag}_retrogen_d1",
         ],
         [
             "modal", "run", "bio_posttrain/envs/chemopt/chemopt_molformer_v2_modal.py",
             "--mode", "run", "--provider", args.base_url, "--model", args.model,
-            "--envs", "cns_bbb_safety,cns_herg_bbb,metab_shield_scaffoldhop,detox_ames_cyp3a4",
-            "--difficulties", "2", "--leads-per-cell", "4", "--lead-offset", "150",
+            "--envs", "detox_ames_cyp3a4",
+            "--difficulties", "1,2", "--leads-per-cell", "3", "--lead-offset", "150",
             "--n-rollouts", str(n_rollouts), "--temperature", str(args.temperature),
             "--max-turns", str(args.max_turns), "--reasoning-effort", args.reasoning_effort,
-            "--tag", f"{tag}_chemopt",
+            "--tag", f"{tag}_chemopt_detox",
+        ],
+        [
+            "modal", "run", "bio_posttrain/envs/chemopt/chemopt_molformer_v2_modal.py",
+            "--mode", "run", "--provider", args.base_url, "--model", args.model,
+            "--envs", "leadopt_herg_sol",
+            "--difficulties", "3,4", "--leads-per-cell", "3", "--lead-offset", "156",
+            "--n-rollouts", str(n_rollouts), "--temperature", str(args.temperature),
+            "--max-turns", str(args.max_turns), "--reasoning-effort", args.reasoning_effort,
+            "--tag", f"{tag}_chemopt_herg",
+        ],
+        [
+            "modal", "run", "bio_posttrain/envs/chemopt/chemopt_molformer_v2_modal.py",
+            "--mode", "run", "--provider", args.base_url, "--model", args.model,
+            "--envs", "metab_shield_scaffoldhop",
+            "--difficulties", "2,3", "--leads-per-cell", "3", "--lead-offset", "162",
+            "--n-rollouts", str(n_rollouts), "--temperature", str(args.temperature),
+            "--max-turns", str(args.max_turns), "--reasoning-effort", args.reasoning_effort,
+            "--tag", f"{tag}_chemopt_metab",
         ],
     ]
     plan_path = output_dir / "modal_eval_commands.json"

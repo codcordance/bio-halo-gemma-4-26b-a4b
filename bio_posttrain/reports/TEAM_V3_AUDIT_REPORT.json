@@ -1,0 +1,225 @@
+{
+  "audit": {
+    "arrow_safe_wire_form": true,
+    "heldout_violations": 0,
+    "secret_hits": 0
+  },
+  "balanced_rl": {
+    "by_contributor": {
+      "baseline": 122,
+      "brad": 82,
+      "ludo": 110,
+      "remy": 449
+    },
+    "by_domain": {
+      "biolab": 348,
+      "chemopt": 91,
+      "molbio": 184,
+      "retrogen": 140
+    },
+    "by_family": {
+      "biolab::capsule_10x_scrna_mt": 15,
+      "biolab::capsule_codon_dnds": 28,
+      "biolab::capsule_gwas_finemap": 50,
+      "biolab::capsule_phylo_clock": 23,
+      "biolab::capsule_somatic_vcf_bed": 23,
+      "biolab::capsule_survival_confounded": 2,
+      "biolab::clinical_biomarker_ml": 1,
+      "biolab::crispr_screen_mageck": 2,
+      "biolab::fastq_wgs_qc": 1,
+      "biolab::microbiome_16s_diversity": 1,
+      "biolab::open_bix_deseq_confounder": 6,
+      "biolab::open_bix_metab_flux_ratio": 7,
+      "biolab::open_bix_methyl_clock_age": 1,
+      "biolab::open_bix_proteo_phospho_kinase": 4,
+      "biolab::open_bix_sc_pseudotime_corr": 50,
+      "biolab::phylo_tree_stats": 4,
+      "biolab::remy_v5_flow_audit": 12,
+      "biolab::remy_v5_methyl_audit": 16,
+      "biolab::remy_v6_hic_audit": 4,
+      "biolab::remy_v6_paired_splicing": 25,
+      "biolab::remy_v7_scrna_de_audit": 23,
+      "biolab::vcf_cohort_variants": 50,
+      "chemopt::detox_ames_cyp3a4": 36,
+      "chemopt::leadopt_herg_sol": 26,
+      "chemopt::metab_shield_scaffoldhop": 29,
+      "molbio::amp_peptide_design": 15,
+      "molbio::codon_optimization_cloning": 50,
+      "molbio::crispr_grna_hdr_design": 10,
+      "molbio::gibson_four_fragment_remy_v3": 50,
+      "molbio::golden_gate_4part_remy_v6": 3,
+      "molbio::multiplex_pcr_remy_v5": 30,
+      "molbio::pcr_primer_design": 19,
+      "molbio::sirna_dual_isoform_remy_v6": 7,
+      "retrogen::retro_curriculum_2step": 11,
+      "retrogen::retro_curriculum_3step_hard": 1,
+      "retrogen::retro_green_constrained": 45,
+      "retrogen::retro_green_multi_excl_hard": 12,
+      "retrogen::retro_partner_blind_hard": 30,
+      "retrogen::retro_reagent_partner": 29,
+      "retrogen::retro_route_repair": 12
+    },
+    "stats": {
+      "chem_rl_dedup_lead": 33,
+      "chem_rl_low_oracle_b": 20,
+      "retro_rl_dedup_smiles": 43
+    },
+    "total": 763
+  },
+  "calibrated": {
+    "band_by_domain": {
+      "biolab": 791,
+      "chemopt": 157,
+      "molbio": 200,
+      "retrogen": 187
+    },
+    "by_contributor": {
+      "baseline": 494,
+      "brad": 133,
+      "ludo": 428,
+      "remy": 1118
+    },
+    "by_domain": {
+      "biolab": 1075,
+      "chemopt": 225,
+      "molbio": 357,
+      "retrogen": 516
+    },
+    "in_band_2_6": 1335,
+    "in_core_3_5": 850,
+    "total": 2173
+  },
+  "jinja_verification": {
+    "grpo_completions_prefix_invariant_verified": 593,
+    "grpo_groups_rendered": 80,
+    "ok": true,
+    "sft_samples_rendered": 100,
+    "template": "jinja-templates/gemma4/gemma4-reasoning-effort.jinja"
+  },
+  "offline_grpo": {
+    "completions_by_domain": {
+      "biolab": 3194,
+      "chemopt": 1424,
+      "molbio": 1550,
+      "retrogen": 1051
+    },
+    "groups_by_contributor": {
+      "baseline": 183,
+      "brad": 165,
+      "ludo": 137,
+      "remy": 517
+    },
+    "groups_by_domain": {
+      "biolab": 429,
+      "chemopt": 181,
+      "molbio": 222,
+      "retrogen": 170
+    },
+    "groups_by_family": {
+      "biolab::capsule_10x_scrna_mt": 15,
+      "biolab::capsule_amr_metagenomics": 1,
+      "biolab::capsule_codon_dnds": 28,
+      "biolab::capsule_gwas_finemap": 50,
+      "biolab::capsule_multiomics_integration": 3,
+      "biolab::capsule_phylo_clock": 27,
+      "biolab::capsule_somatic_vcf_bed": 36,
+      "biolab::capsule_survival_confounded": 4,
+      "biolab::clinical_biomarker_ml": 1,
+      "biolab::clinical_survival_reg": 2,
+      "biolab::crispr_screen_mageck": 4,
+      "biolab::epigenetics_methylation_dmr": 1,
+      "biolab::fastq_wgs_qc": 4,
+      "biolab::microbiome_16s_diversity": 3,
+      "biolab::open_bix_deseq_confounder": 11,
+      "biolab::open_bix_metab_flux_ratio": 11,
+      "biolab::open_bix_methyl_clock_age": 1,
+      "biolab::open_bix_proteo_phospho_kinase": 10,
+      "biolab::open_bix_sc_pseudotime_corr": 50,
+      "biolab::open_bix_variant_burden": 1,
+      "biolab::phylo_tree_stats": 7,
+      "biolab::protein_msa_evolution": 1,
+      "biolab::proteomics_tmt_imputation": 1,
+      "biolab::remy_v5_flow_audit": 15,
+      "biolab::remy_v5_methyl_audit": 18,
+      "biolab::remy_v6_hic_audit": 10,
+      "biolab::remy_v6_paired_splicing": 38,
+      "biolab::remy_v7_methyl_clock_v2": 1,
+      "biolab::remy_v7_scrna_de_audit": 25,
+      "biolab::vcf_cohort_variants": 50,
+      "chemopt::detox_ames_cyp3a4": 65,
+      "chemopt::leadopt_herg_sol": 51,
+      "chemopt::metab_shield_scaffoldhop": 65,
+      "molbio::amp_peptide_design": 18,
+      "molbio::codon_optimization_cloning": 50,
+      "molbio::crispr_grna_hdr_design": 15,
+      "molbio::gibson_four_fragment_remy_v3": 50,
+      "molbio::golden_gate_4part_remy_v6": 7,
+      "molbio::multiplex_pcr_remy_v5": 37,
+      "molbio::pcr_primer_design": 26,
+      "molbio::pcr_primer_design_remy_v4": 6,
+      "molbio::sirna_dual_isoform_remy_v6": 13,
+      "retrogen::retro_curriculum_2step": 9,
+      "retrogen::retro_curriculum_3step_hard": 2,
+      "retrogen::retro_green_constrained": 55,
+      "retrogen::retro_green_multi_excl_hard": 16,
+      "retrogen::retro_partner_blind_hard": 47,
+      "retrogen::retro_reagent_partner": 28,
+      "retrogen::retro_route_repair": 13
+    },
+    "stats": {
+      "grpo_brad_excluded_fam": 176,
+      "grpo_capped_family": 552,
+      "grpo_chemopt_excluded_unreliable_fam": 368,
+      "grpo_dropped_degenerate": 590,
+      "grpo_dropped_too_few": 152,
+      "grpo_kept_completions": 7219,
+      "grpo_kept_groups": 1002,
+      "grpo_skipped_double_user": 2610,
+      "grpo_skipped_error": 208,
+      "grpo_skipped_teacher": 840,
+      "raw_traj_rows": 20200
+    },
+    "total_completions": 7219,
+    "total_groups": 1002
+  },
+  "release": "curated_v3",
+  "sft": {
+    "kickstart_by_domain": {
+      "biolab": 1513,
+      "chemopt": 830,
+      "molbio": 695,
+      "retrogen": 2564
+    },
+    "kickstart_total": 5602,
+    "onpolicy_by_contributor": {
+      "brad": 731,
+      "ludo": 712,
+      "remy": 2060
+    },
+    "onpolicy_by_domain": {
+      "biolab": 1125,
+      "chemopt": 793,
+      "molbio": 651,
+      "retrogen": 934
+    },
+    "onpolicy_total": 3503,
+    "retroenv_total": 1300,
+    "stats": {
+      "baseline_chemopt_excluded_unreliable_fam": 221,
+      "brad_sft_excluded_family": 139,
+      "brad_sft_oracle_b_disagree": 349,
+      "onpolicy_brad_final_turn_nudge": 89,
+      "onpolicy_capped": 1238,
+      "onpolicy_ludo_double_user": 113,
+      "onpolicy_ludo_final_turn_nudge": 126,
+      "teacher_nebius_final_turn_nudge": 17
+    },
+    "teacher_by_domain": {
+      "biolab": 388,
+      "chemopt": 37,
+      "molbio": 44,
+      "retrogen": 330
+    },
+    "teacher_total": 799
+  }
+}

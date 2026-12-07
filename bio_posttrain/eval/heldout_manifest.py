@@ -41,21 +41,18 @@ def build_heldout_manifest() -> list[HeldOutTaskSpec]:
     """Return the fixed 72-task held-out evaluation split (18 tasks per suite across all 4 suites)."""
     specs: list[HeldOutTaskSpec] = []
 
-    # 1. BioLab (18 tasks, seeds 90000..90017; pure-Python stdlib/numpy families runnable locally & on Modal)
+    # 1. BioLab (18 tasks, seeds 90000..90017; pure-stdlib families calibrated in the 13-75% band,
+    #    100% runnable locally in the Halo Docker image & on Modal; excludes 94-100% ceiling v7 families)
     biolab_families = [
-        ("remy_v5_flow_audit", 3, True),
-        ("remy_v5_methyl_audit", 3, True),
-        ("remy_v6_paired_splicing", 3, True),
-        ("remy_v6_hic_audit", 2, True),
-        ("remy_v7_scrna_de_audit", 3, True),
-        ("remy_v7_flow_comp_v2", 3, True),
-        ("remy_v7_methyl_clock_v2", 3, True),
-        ("remy_v7_spatial_niche_moran", 3, True),
-        ("remy_v7_atac_motif_da", 3, True),
+        ("remy_v5_flow_audit", 3, 4, True),
+        ("remy_v5_methyl_audit", 3, 4, True),
+        ("remy_v6_paired_splicing", 3, 3, True),
+        ("remy_v6_hic_audit", 2, 3, True),
+        ("remy_v7_scrna_de_audit", 3, 4, True),
     ]
     seed = RESERVED_BIOLAB_MOLBIO_SEED_MIN
-    for family, diff, is_local in biolab_families:
-        for _ in range(2):
+    for family, diff, count, is_local in biolab_families:
+        for _ in range(count):
             specs.append(
                 HeldOutTaskSpec(
                     task_id=f"eval_only_{family}_d{diff}_s{seed}",
@@ -68,18 +65,18 @@ def build_heldout_manifest() -> list[HeldOutTaskSpec]:
             )
             seed += 1
 
-    # 2. MolBio (18 tasks, seeds 91000..91017; BioPython/ViennaRNA on Modal)
+    # 2. MolBio (18 tasks, seeds 91000..91017; calibrated 18-50% base dynamic range on Modal)
     molbio_families = [
-        ("gibson_four_fragment_remy_v3", 3),
-        ("multiplex_pcr_remy_v5", 3),
-        ("codon_optimization_cloning", 3),
-        ("pcr_primer_design", 3),
-        ("amp_peptide_design", 2),
-        ("crispr_grna_hdr_design", 2),
+        ("gibson_four_fragment_remy_v3", 2, 3),
+        ("multiplex_pcr_remy_v5", 3, 3),
+        ("codon_optimization_cloning", 3, 3),
+        ("gibson_overhang_design", 2, 3),
+        ("amp_peptide_design", 1, 3),
+        ("crispr_grna_hdr_design", 1, 3),
     ]
     seed = RESERVED_BIOLAB_MOLBIO_SEED_MIN + 1000
-    for family, diff in molbio_families:
-        for _ in range(3):
+    for family, diff, count in molbio_families:
+        for _ in range(count):
             specs.append(
                 HeldOutTaskSpec(
                     task_id=f"eval_only_{family}_d{diff}_s{seed}",
@@ -92,18 +89,17 @@ def build_heldout_manifest() -> list[HeldOutTaskSpec]:
             )
             seed += 1
 
-    # 3. RetroGen (18 tasks, task_offset 180..197; RDKit on Modal)
+    # 3. RetroGen (18 tasks, task_offset 180..197; RDKit on Modal, calibrated across Ludo's hardened suite)
     retrogen_families = [
-        ("retro_green_constrained", 3),
-        ("retro_partner_blind_hard", 3),
-        ("retro_reagent_partner", 3),
-        ("retro_green_multi_excl_hard", 1),
-        ("retro_route_repair", 2),
-        ("retro_curriculum_2step", 2),
+        ("retro_green_constrained", 3, 4),
+        ("retro_partner_blind_hard", 3, 4),
+        ("retro_green_multi_excl_hard", 1, 4),
+        ("retro_reagent_partner", 3, 3),
+        ("retro_route_repair", 2, 3),
     ]
     task_idx = RESERVED_RETROGEN_TASK_MIN
-    for family, diff in retrogen_families:
-        for _ in range(3):
+    for family, diff, count in retrogen_families:
+        for _ in range(count):
             specs.append(
                 HeldOutTaskSpec(
                     task_id=f"eval_only_{family}_{task_idx:04d}_d{diff}",
@@ -116,18 +112,18 @@ def build_heldout_manifest() -> list[HeldOutTaskSpec]:
             )
             task_idx += 1
 
-    # 4. ChemOpt (18 tasks, lead_offset 150..167; MoLFormer-XL on Modal)
+    # 4. ChemOpt (18 tasks, lead_offset 150..167; strictly Brad's 3 Oracle-B-validated families on Modal)
     chemopt_families = [
-        ("cns_bbb_safety", 2),
-        ("cns_herg_bbb", 2),
-        ("metab_shield_scaffoldhop", 2),
-        ("detox_ames_cyp3a4", 2),
-        ("leadopt_herg_sol", 2),
-        ("pareto_tri_admet", 2),
+        ("detox_ames_cyp3a4", 1, 3),
+        ("detox_ames_cyp3a4", 2, 3),
+        ("leadopt_herg_sol", 3, 3),
+        ("leadopt_herg_sol", 4, 3),
+        ("metab_shield_scaffoldhop", 2, 3),
+        ("metab_shield_scaffoldhop", 3, 3),
     ]
     lead_idx = RESERVED_CHEMOPT_LEAD_MIN
-    for family, diff in chemopt_families:
-        for _ in range(3):
+    for family, diff, count in chemopt_families:
+        for _ in range(count):
             specs.append(
                 HeldOutTaskSpec(
                     task_id=f"eval_only_{family}_lead{lead_idx:03d}_d{diff}",
@@ -161,6 +157,7 @@ def verify_zero_contamination(
 
     train_files: list[Path] = []
     for name in (
+        "BALANCED_RL_POOL_TEAM_V3.jsonl",
         "BALANCED_RL_POOL_V2.jsonl",
         "BALANCED_RL_POOL_MODAL_HALO_ONLY_V2.jsonl",
         "CALIBRATED_100_AT_50PCT_ENVS.jsonl",
@@ -174,6 +171,8 @@ def verify_zero_contamination(
 
     checked_rows = 0
     seed_re = re.compile(r"(?:_s|seed[_=])(\d+)")
+    lead_re = re.compile(r"(?:lead[_-]?|_l)(\d+)")
+    task_re = re.compile(r"_(\d{3,5})_d\d")
     for tf in train_files:
         with tf.open("r", encoding="utf-8") as fh:
             for line in fh:
@@ -183,7 +182,8 @@ def verify_zero_contamination(
                 checked_rows += 1
                 row = json.loads(line)
                 tid = str(row.get("task_id") or "")
-                if tid in eval_task_ids:
+                suite = str(row.get("env_suite") or "").lower()
+                if tid in eval_task_ids or "eval_only" in tid.lower():
                     violations.append(f"exact task_id overlap in {tf.name}: {tid}")
                 seed = row.get("seed")
                 if isinstance(seed, int) and seed >= RESERVED_BIOLAB_MOLBIO_SEED_MIN:
@@ -191,6 +191,20 @@ def verify_zero_contamination(
                 m = seed_re.search(tid)
                 if m and int(m.group(1)) >= RESERVED_BIOLAB_MOLBIO_SEED_MIN:
                     violations.append(f"reserved eval seed in task_id leaked into {tf.name}: {tid}")
+                lead_idx = row.get("lead_idx")
+                if isinstance(lead_idx, int) and lead_idx >= RESERVED_CHEMOPT_LEAD_MIN:
+                    violations.append(f"reserved eval lead_idx {lead_idx} leaked into {tf.name}: {tid}")
+                if "chemopt" in suite or "metabo" in suite:
+                    ml = lead_re.search(tid.lower())
+                    if ml and int(ml.group(1)) >= RESERVED_CHEMOPT_LEAD_MIN:
+                        violations.append(f"reserved eval lead_idx in task_id leaked into {tf.name}: {tid}")
+                task_idx = row.get("task_idx")
+                if isinstance(task_idx, int) and task_idx >= RESERVED_RETROGEN_TASK_MIN:
+                    violations.append(f"reserved eval task_idx {task_idx} leaked into {tf.name}: {tid}")
+                if "retro" in suite:
+                    mt = task_re.search(tid)
+                    if mt and int(mt.group(1)) >= RESERVED_RETROGEN_TASK_MIN:
+                        violations.append(f"reserved eval task_idx in task_id leaked into {tf.name}: {tid}")
 
     return {
         "ok": len(violations) == 0,

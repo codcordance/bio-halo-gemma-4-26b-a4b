@@ -6,7 +6,7 @@
 # Launch on 4x H200 (pure FSDP2 DP=4, EP=1):
 #   torchrun --nproc_per_node=4 scripts/training/sft.py \
 #     bio_posttrain/recipes/stage1_sft_gemma4_26b_lora_fsdp.yaml \
-#     --dataset=/path/to/COMBINED_KICKSTART_SFT_V2.jsonl \
+#     --dataset=/path/to/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl \
 #     --output_dir=$HALO_SCRATCH/checkpoints/gemma4-26b-bio-sft-lora
 #
 # Export merged checkpoint for vLLM / SGLang serving:
@@ -21,7 +21,7 @@ moe_balancing: none
 
 # --- Dataset ---
 dataset:
-  - /data/bio_posttrain/COMBINED_KICKSTART_SFT_V2.jsonl
+  - /data/bio_posttrain/curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl
 conversation_field: prompt
 tools_field: tools
 test_size: 0.05

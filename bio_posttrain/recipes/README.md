@@ -26,13 +26,11 @@ All recipes follow Halo 1.3.0's Gemma 4 MoE constraints (`agent-docs/models/gemm
 python3 bio_posttrain/recipes/validate_recipes.py
 ```
 
-### 2. Prepare Offline GRPO groups from calibrated pass@8 trajectories
+### 2. Download unified `curated_v3/` datasets from Hugging Face
 
-```bash
-python3 bio_posttrain/recipes/prepare_offline_grpo_dataset.py \
-  /data/bio_posttrain/MASTER_ALL_TRAJECTORIES.jsonl \
-  -o /data/bio_posttrain/BIO_OFFLINE_GRPO_TRAIN.jsonl
-```
+Download `curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl` (`5,602` rows) and `curated_v3/BIO_OFFLINE_GRPO_TEAM_V3.jsonl` (`1,002` groups / `7,219` completions) from `hackhalogemmabio/halo-ft-gemma-bio-datasets` to `/data/bio_posttrain/curated_v3/`.
+
+*(Or rebuild locally from raw trajectories with `python3 bio_posttrain/calibration/build_curated_team_v3.py`, or build a custom Offline-GRPO subset via `python3 bio_posttrain/recipes/prepare_offline_grpo_dataset.py`.)*
 
 ### 3. Launch Stage 1 Kickstart SFT (inside Halo Docker image)
 
@@ -40,27 +38,49 @@ python3 bio_posttrain/recipes/prepare_offline_grpo_dataset.py \
 # 8x H200/B200 full fine-tune (EP=8):
 torchrun --nproc_per_node=8 scripts/training/sft.py \
   bio_posttrain/recipes/stage1_sft_gemma4_26b_ep8.yaml \
-  --dataset=/data/bio_posttrain/COMBINED_KICKSTART_SFT_V2.jsonl \
+  --dataset=/data/bio_posttrain/curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl \
   --output_dir=$HALO_SCRATCH/checkpoints/gemma4-26b-bio-sft-ep8
 
 # 4x H200 LoRA fine-tune (FSDP2 EP=1):
 torchrun --nproc_per_node=4 scripts/training/sft.py \
   bio_posttrain/recipes/stage1_sft_gemma4_26b_lora_fsdp.yaml \
-  --dataset=/data/bio_posttrain/COMBINED_KICKSTART_SFT_V2.jsonl \
+  --dataset=/data/bio_posttrain/curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl \
   --output_dir=$HALO_SCRATCH/checkpoints/gemma4-26b-bio-sft-lora
 ```
 
-### 4. Launch Stage 2 Offline GRPO (from Stage 1 checkpoint)
+### 4. Score Offline-GRPO Trajectories with White Circle Scientific-Integrity Policies (CPU-only)
+
+Uses Halo's native White Circle offline scorer (`whitehalo run create-whitecircle-policies` + `whitehalo run score-offline-grpo`) on our pre-generated trajectories, then blends deterministic biological verifier rewards (`verifier_rewards`, weight `0.80`) with White Circle integrity scores (weight `0.20`):
+
+```bash
+# 4a. Create our 5 scientific-integrity policies once in White Circle:
+WHITECIRCLE_API_KEY=wc-... whitehalo run create-whitecircle-policies \
+  bio_posttrain/recipes/whitecircle/policies.json \
+  --environment_name bio-posttrain-integrity
+
+# 4b. Fill environment_id + policy IDs in bio_posttrain/recipes/whitecircle/score_offline_grpo.yaml, then score:
+WHITECIRCLE_API_KEY=wc-... whitehalo run score-offline-grpo \
+  bio_posttrain/recipes/whitecircle/score_offline_grpo.yaml \
+  --input  /data/bio_posttrain/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3.jsonl \
+  --output /data/bio_posttrain/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_RAW.jsonl
+
+# 4c. Blend deterministic biological verifier + White Circle integrity rewards:
+python3 bio_posttrain/recipes/whitecircle/blend_whitecircle_rewards.py \
+  /data/bio_posttrain/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_RAW.jsonl \
+  -o /data/bio_posttrain/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_BLENDED.jsonl
+```
+
+### 5. Launch Stage 2 Offline GRPO (from Stage 1 checkpoint)
 
 ```bash
 torchrun --nproc_per_node=8 scripts/training/grpo/offline.py \
   bio_posttrain/recipes/stage2_offline_grpo_gemma4_26b_ep8.yaml \
   --model_name_or_path=$HALO_SCRATCH/checkpoints/gemma4-26b-bio-sft-ep8/checkpoint-<step> \
-  --dataset=/data/bio_posttrain/BIO_OFFLINE_GRPO_TRAIN.jsonl \
+  --dataset=/data/bio_posttrain/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_BLENDED.jsonl \
   --output_dir=$HALO_SCRATCH/checkpoints/gemma4-26b-bio-offline-grpo-ep8
 ```
 
-### 5. Merge LoRA adapters before serving (LoRA runs only)
+### 6. Merge LoRA adapters before serving (LoRA runs only)
 
 ```bash
 python scripts/after_training/merge_peft_adapters.py \

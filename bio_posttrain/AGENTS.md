@@ -5,18 +5,22 @@
 
 ---
 
-## 1. Current RL Scaling Target (3-Person Pooled Budget)
+## 1. Current Status & Phase 2 Training Roadmap (Dec 7–10, Cutoff Dec 10 23:59 CET)
 
-- **Current calibrated baseline (Dec 4):** `109` tasks in strict ~50% (`3/8–5/8`), `192` tasks in the GRPO `25%–75%` band (`2/8–6/8`) across 502 tested tasks, plus `~4,500` uncalibrated tasks in the pool.
-- **Pooled Team Target (`~$550` Modal + OpenRouter + `~$250–$300` Nebius across 3 teammates):**
-  - **Pre-calibrated individual RL pool (`pass@8` verified in `[25%, 75%]`):** **`500–600` distinct tasks** (`~300–350` strictly in `3/8–5/8`, across `35–45` families) — i.e., `+120–150` new calibrated tasks per teammate (`~$15–$25` calibration cost each). Used directly for **Offline-GRPO** and to certify which families sit cleanly at ~40–60%.
-  - **Total RL pool for Online / Environmental GRPO:** **`1,000–1,500` tasks** (`500–600` pre-calibrated + `500–900` fresh seeds drawn from certified ~50% families without paying to pre-calibrate them twice).
-  - **Strictly held-out evaluation split:** **`60–80` tasks** (~15–20 per suite, 3 seeds) drawn from the reserved eval ranges below (NEVER trained on!).
-- **Highest-ROI work right now:**
-  1. **Harden "too easy (`7/8–8/8`)" families** (~20 BioLab families, `sirna_knockdown_design`, `leadopt_herg_sol`, `retro_reagent_partner`) into the `3/8–5/8` sweet spot instead of discarding them.
-  2. **Calibrate new disjoint seeds / leads / targets** on proven high-yield families (`capsule_gwas_finemap`, `vcf_cohort_variants`, `capsule_10x_scrna_mt`, `open_bix_sc_pseudotime_corr`, `capsule_somatic_vcf_bed`, `capsule_codon_dnds`, `retro_route_repair`, `retro_curriculum_2step`, `retro_green_constrained`, `metab_shield_scaffoldhop`, `cns_bbb_safety`, `cns_herg_bbb`, `pcr_primer_design`, `codon_optimization_cloning`, `amp_peptide_design`, `crispr_grna_hdr_design`).
-  3. **Harvest Nebius `DeepSeek-V4-Pro` teacher traces** on hard tasks where Gemma 4 scores `0/8–2/8` (zero Modal GPU cost!).
-  4. **Build Halo 1.3.0 SFT + offline-GRPO / online-GRPO recipes** (`recipes/`, **ALWAYS in `bf16`**, NEVER `lowp_precision: fp8` for speed — Halo's FP8 training path is QAT-only and slower than `bf16` on H200!) and reproducible 3-seed eval (`eval/`).
+- **Phase 1 Calibration & Unification — COMPLETE (`curated_v3/` on HF, `reports/TEAM_V3_AUDIT_REPORT.json`):**
+  - All 3 teammates' branches are merged cleanly into `work` (`@codcordance` BioLab/MolBio v1–v7, `@ludocomito` hardened RetroGen + Halo recipes/eval, `@thecolorblue` ChemOpt v3 Oracle-B recalibration).
+  - **`2,173` calibrated tasks** (`1,335` in 2/8–6/8 band, `850` core 3/8–5/8) → **`763` balanced RL tasks** (`348` BioLab, `184` MolBio, `140` RetroGen, `91` ChemOpt).
+  - **`5,602` clean Kickstart SFT rows** (`3,503` on-policy Gemma 4 + `799` DeepSeek-V4-Pro teacher + `1,300` RetroEnv-SFT; 100% Arrow-safe wire-form `arguments`/`tools`, Gemma 4 Jinja-verified).
+  - **`1,002` Offline-GRPO groups (`7,219` completions)** across all 4 domains (`429` BioLab, `222` MolBio, `170` RetroGen, `181` ChemOpt), preserving `verifier_rewards` for White Circle scoring.
+  - **CRITICAL:** Never ingest Brad's `harvest` or `marginal` tags (contained 16 held-out lead rows) or his 3 Oracle-B-unreliable families (`cns_bbb_safety`, `cns_herg_bbb`, `pareto_tri_admet`).
+
+- **Phase 2 Execution Plan (Dec 8–10 — Training, White Circle Scoring, Eval & Release):**
+  1. **Baseline Held-Out Snapshot (Dec 8 AM):** Run `eval/run_heldout_eval.py` (3 seeds `42,43,44`) on base `google/gemma-4-26B-A4B-it` across our 72-task held-out manifest (`18/suite`, local BioLab + Modal 4-suite). Our external baselines are already recorded: BixBench **`62/205 = 30.24%`**; RetroBench (`150` test) **`0/150`** on base Gemma 4.
+  2. **Stage 1 Unified Kickstart SFT (Dec 8, Halo 1.3.0 `bf16`):** Train `google/gemma-4-26B-A4B-it` on `curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl` (`5,602` rows) using `recipes/stage1_sft_gemma4_26b_ep8.yaml` (8× H200 full-param) or `stage1_sft_gemma4_26b_lora_fsdp.yaml` (4× H200 LoRA `r=64`, merge via `merge_peft_adapters.py`). Verify immediate jump on held-out 4-suite + RetroBench (`0/150` cold-start broken).
+  3. **White Circle Offline Trajectory Scoring (Dec 8, CPU-only, uses `$500 × 3` White Circle credits):** Create our 5 scientific-integrity policies (`recipes/whitecircle/policies.json`) via `whitehalo run create-whitecircle-policies`, score `curated_v3/BIO_OFFLINE_GRPO_TEAM_V3.jsonl` via `whitehalo run score-offline-grpo recipes/whitecircle/score_offline_grpo.yaml`, and blend `0.80 × verifier_rewards + 0.20 × whitecircle_integrity` via `recipes/whitecircle/blend_whitecircle_rewards.py`.
+  4. **Stage 2 Offline-GRPO (Dec 8–9, Halo 1.3.0 `bf16`):** Train from the Stage 1 SFT checkpoint on the White-Circle-blended Offline-GRPO dataset (`recipes/stage2_offline_grpo_gemma4_26b_ep8.yaml` or `stage2_offline_grpo_gemma4_26b_lora_fsdp.yaml`).
+  5. **Optional Round 2 On-Policy Refresh / Online Env-GRPO (Dec 9):** If Stage 2 shows strong gains and Modal budget permits, generate fresh on-policy `pass@8` trajectories from the Stage 1/2 checkpoint on `BALANCED_RL_POOL_TEAM_V3.jsonl` (or launch Halo `stage2_env_grpo_gemma4_26b_lora_ep1.yaml`) for a second GRPO refinement pass.
+  6. **Final 3-Seed Evaluation & Competition Release (Dec 9–10 before 23:59 CET):** Run final 3-seed held-out evaluation (`eval/run_heldout_eval.py` + `compare_eval_results.py`), full BixBench (`205`), RetroBench (`150` test), and LAB-Bench; fill `competition/submission.yaml` (`final_review: true`), publish writeup & X post, make HF model + dataset repos public, and push final commit to public fork `codcordance/halo` before cutoff.
 
 ---
 

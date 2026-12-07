@@ -5,7 +5,7 @@
 #   torchrun --nproc_per_node=4 scripts/training/grpo/offline.py \
 #     bio_posttrain/recipes/stage2_offline_grpo_gemma4_26b_lora_fsdp.yaml \
 #     --model_name_or_path=$HALO_SCRATCH/checkpoints/gemma4-26b-bio-sft-merged \
-#     --dataset=/path/to/BIO_OFFLINE_GRPO_TRAIN.jsonl \
+#     --dataset=/path/to/BIO_OFFLINE_GRPO_TEAM_V3.jsonl \
 #     --output_dir=$HALO_SCRATCH/checkpoints/gemma4-26b-bio-offline-grpo-lora
 
 # --- Model ---
@@ -20,7 +20,7 @@ expert_parallel_size: 1
 
 # --- Dataset (Halo Offline GRPO schema: prompt, completions, rewards, tools) ---
 dataset:
-  - /data/bio_posttrain/BIO_OFFLINE_GRPO_TRAIN.jsonl
+  - /data/bio_posttrain/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3.jsonl
 tools_field: tools
 test_size: 0.05
 

@@ -2,7 +2,7 @@
 
 - **Competition Track:** `ft-gemma` (White Circle Halo Competition, Dec 1–10, 2026)
 - **Base Model:** `google/gemma-4-26B-A4B-it`
-- **Partner Tracks:** `modal`, `nebius`, `openrouter`
+- **Partner Tracks:** `modal`, `nebius`, `openrouter`, `white-circle`
 - **Team:** `@codcordance` (lead), `@thecolorblue`, `@ludocomito`
 - **Datasets & Oracles (HF):** [`hackhalogemmabio/halo-ft-gemma-bio-datasets`](https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets) *(private during development; public before cutoff)*
 - **Checkpoint Repo (HF):** [`hackhalogemmabio/gemma-4-26b-a4b-bio-halo`](https://huggingface.co/hackhalogemmabio/gemma-4-26b-a4b-bio-halo) *(private during development; public before cutoff)*
@@ -23,30 +23,29 @@ Post-train **`google/gemma-4-26B-A4B-it`** with **Halo 1.3.0** to substantially 
    - **1. OpenRouter (USE FIRST until credits are exhausted):** Cheapest turnkey `pass@8` calibration for `google/gemma-4-26b-a4b-it` (`~$0.097/1M` tokens measured across 62.9M tokens), preserving Modal GPU credits for Halo training!
    - **2. Nebius Token Factory (USE IN PARALLEL for Teacher Traces):** High-accuracy teacher rollouts (`deepseek-ai/DeepSeek-V4-Pro-0813`, 528 verified winning trajectories harvested so far) and synthetic task authoring at `$0` Modal cost. *(Note: Nebius Token Factory does not host Gemma 4 26B-A4B.)*
    - **3. Modal (High-Saturation H200 vLLM + Training GPUs + Sandboxes):** Once OpenRouter credits are spent, run `calibration/serve_gemma4_vllm_modal.py` with **1–2 saturated H200s (`conc=128–192`, `max_inputs=256`)** — empirically benchmarked at **`5,684 out tok/s` (`$0.090/1M` tokens)** in `bf16` and **`1.64M` KV tokens (`50.2×` 32k reqs, 3× faster at `conc=32`)** in `fp8` (`reports/vllm_h200_benchmark.json`). Reserve the majority of Modal GPU credits for Halo 1.3.0 SFT + GRPO training (`bf16`) and L4 MoLFormer/CPU sandboxes.
-3. **Two-Stage Halo 1.3.0 Post-Training:**
-   - **Stage 1 — Kickstart SFT / Offline-GRPO:** Train on verified Halo 1.3.0 trajectories (`MASTER_ONPOLICY_GEMMA4_SFT.jsonl`, `MASTER_TEACHER_NEBIUS_SFT.jsonl`, `MASTER_ALL_TRAJECTORIES.jsonl` hosted on HF) to lock in tool-use formatting, file exploration discipline, and multi-step planning.
-   - **Stage 2 — Calibrated RL (GRPO):** Scale calibrated tasks in the `25%–75%` band toward **800–1,200+ tasks** (see [`AGENTS.md`](AGENTS.md)) and run Halo 1.3.0 GRPO with strictly held-out evaluation splits.
+3. **Three-Stage Halo 1.3.0 Post-Training & White Circle Integrity Scoring:**
+   - **Stage 1 — Unified 4-Domain Kickstart SFT (`bf16`):** Train on `curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl` (`5,602` Arrow-safe, Gemma-4-Jinja-verified multi-turn traces: `3,503` on-policy Gemma 4 + `799` DeepSeek-V4-Pro teacher + `1,300` RetroEnv-SFT chemist traces) to lock in tool-use discipline across all 4 suites and break Gemma 4's `0/150` RetroBench cold-start.
+   - **Stage 2 — Offline-GRPO + White Circle Policy Scoring (`bf16`):** Score our `1,002` calibrated `pass@8` groups (`7,219` completions in `curated_v3/BIO_OFFLINE_GRPO_TEAM_V3.jsonl`) with our 5 scientific-integrity White Circle policies (`recipes/whitecircle/policies.json` via `whitehalo run score-offline-grpo`), blend `0.80 × verifier_reward + 0.20 × whitecircle_integrity` (`blend_whitecircle_rewards.py`), and run Halo 1.3.0 Offline-GRPO (`loss_type: dapo`, `advantage_method: quantile_norm`).
+   - **Stage 3 — Iterative On-Policy / Online Env-GRPO & 3-Seed Held-Out + External Benchmarks:** Run a fresh on-policy rollout round (or Halo Online Env-GRPO) from the Stage 1/2 checkpoint and evaluate on our strictly held-out 72-task 3-seed manifest (`eval/run_heldout_eval.py`) plus external BixBench (`205` tasks, base `30.24%`), RetroBench (`150` test targets, base `0/150`), and LAB-Bench.
 
-## Current Calibration Status (`reports/MASTER_V2_AUDIT_REPORT.json`, HF `curated_v2/`)
+## Current Calibration & Unified Team Status (`reports/TEAM_V3_AUDIT_REPORT.json`, HF `curated_v3/`)
 
-| Domain | Calibrated (`n=8`) | `0/8` | `1/8` | `2/8` | **Core `3–5/8`** | `6/8` | **GRPO Band `2–6/8`** | `7–8/8` | **Balanced RL Pool** |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **BioLab** (`envs/biolab/`, 58 families incl. v5–v7) | 1,075 | 29 | 50 | 100 | **545** | 146 | **791** | 205 | **348** |
-| **MolBio** (`envs/molbio/`, 11 families incl. v3–v6) | 357 | 43 | 33 | 46 | **111** | 43 | **200** | 81 | **184** |
-| **ChemOpt** (`envs/chemopt/`, 6 families) | 100 | 35 | 7 | 3 | **17** | 4 | **24** | 34 | **24** |
-| **RetroGen** (`envs/retrogen/`, 5 families) | 88 | 23 | 8 | 9 | **20** | 5 | **34** | 23 | **34** |
-| **Total (All 4 Domains, 73 families)** | **1,620** | **130** | **98** | **158** | **693** | **198** | **1,049** | **343** | **590** |
+| Domain | All Calibrated | `2–6/8` Band | **Balanced RL Pool** | On-Policy SFT | Teacher SFT | **Kickstart SFT** | **Offline-GRPO Groups (Completions)** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **BioLab** (`envs/biolab/`, Rémy v1–v7) | 1,075 | 791 | **348** | 1,125 | 388 | **1,513** | **429** (3,194) |
+| **MolBio** (`envs/molbio/`, Rémy v1–v6) | 357 | 200 | **184** | 651 | 44 | **695** | **222** (1,550) |
+| **RetroGen** (`envs/retrogen/`, Ludo hardened) | 516 | 187 | **140** | 934 | 330 | **2,564** | **170** (1,051) |
+| **ChemOpt** (`envs/chemopt/`, Brad v3 Oracle-B) | 225 | 157 | **91** | 793 | 37 | **830** | **181** (1,424) |
+| **Total (Unified 3-Teammate `curated_v3/`)** | **2,173** | **1,335** (`850` core) | **763** | **3,503** | **799** | **5,602** | **1,002** (**7,219**) |
 
-- **Modal Halo-Template (`f798c1d6...`) Verified Subset:** **`1,047`** tasks → **`813`** in band `2–6/8` (**`561`** core `3–5/8`), curated to **`432`** balanced RL tasks (`reports/BALANCED_RL_POOL_MODAL_HALO_ONLY_V2.jsonl`).
-- **Curated Clean Halo 1.3.0 SFT Kickstart Traces (HF `curated_v2/`):** **`4,352`** total (`2,413` clean on-policy Gemma 4 with `0` double-user / `0` FINAL-TURN nudges / `0` EOF truncations / `0` SyntaxErrors + `639` clean Nebius `DeepSeek-V4-Pro` teacher traces + `1,300` zero-contamination audited `AdithyaSK/RetroEnv-SFT`).
-- **Audits:** `0` cross-cohort collisions · `0` held-out seed (`>=90000`) violations · `0` BixBench overlap · `0` grader leakage · `0` secrets.
+- **Audits & Hygiene (`curated_v3/`):** `0` held-out violations (`seed >= 90000`, `lead_idx >= 150`, `task_idx >= 180`, `eval_only`) · `0` Brad `harvest`/`marginal` or unreliable ChemOpt families (`cns_bbb_safety`, `cns_herg_bbb`, `pareto_tri_admet`) · `0` double-user turns · `0` FINAL-TURN nudges or SyntaxError/EOFError in SFT · `100%` Arrow-safe OpenAI wire-form `arguments` & `tools` live-verified against `gemma4-reasoning-effort.jinja` (including the Offline-GRPO prefix invariant) · `0` BixBench/RetroEnv test overlap · `0` secrets.
 
 ## Directory Layout
 
 - `envs/` — Portable environment generators and Modal calibration runners (`biolab/`, `retrogen/`, `chemopt/`, `molbio/`).
-- `calibration/` — Gemma 4 vLLM Modal server, live calibration tally (`tally_calibrated_envs.py`), and Halo dataset assembler/auditor (`assemble_and_audit_datasets.py`).
-- `reports/` — Compact audit summary (`MASTER_REPORT.json`), H200 vLLM FP8/saturation benchmark (`vllm_h200_benchmark.json`), and calibrated task manifests (`CALIBRATED_100_AT_50PCT_ENVS.jsonl`, `CALIBRATED_25_75_ENVS.jsonl`).
-- `recipes/` — Halo 1.3.0 SFT and offline/online GRPO YAML recipes.
+- `calibration/` — Gemma 4 vLLM Modal server, live calibration tally (`tally_calibrated_envs.py`), Halo dataset assembler (`assemble_and_audit_datasets.py`), and unified 3-teammate `curated_v3` builder (`build_curated_team_v3.py`).
+- `reports/` — Unified team audit (`TEAM_V3_AUDIT_REPORT.json`, `TEAM_V3_SUMMARY_TABLES.md`, `BALANCED_RL_POOL_TEAM_V3.jsonl`), prior v1/v2 audit reports, and H200 vLLM FP8/saturation benchmark (`vllm_h200_benchmark.json`).
+- `recipes/` — Halo 1.3.0 `bf16` SFT, Offline-GRPO, and Online Env-GRPO YAML recipes, recipe validator (`validate_recipes.py`), plus `recipes/whitecircle/` scientific-integrity policies and offline reward-blending pipeline.
 - `eval/` — Reproducible 3-seed evaluation scripts comparing base `google/gemma-4-26B-A4B-it` vs post-trained checkpoints.
 - `AGENTS.md` — Team & coding-agent coordination rules, disjoint seed/offset/branch lanes, and environment-hardening playbook.
 
