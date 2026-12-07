@@ -5,3 +5,4 @@ hf_staging/
 .env*
 __pycache__/
 *.pyc
+envs/MASTER_RELEASE/

@@ -1,0 +1,98 @@
+{
+  "elapsed_sec": 377.2,
+  "unique_smiles_embedded": 48235,
+  "metrics": {
+    "herg": {
+      "task_type": "classification",
+      "n_train": 9411,
+      "n_valid": 1344,
+      "n_test": 2690,
+      "oracle_a_molformer_5head": {
+        "test_auroc": 0.851
+      },
+      "oracle_b_morgan_gbdt": {
+        "test_auroc": 0.8695
+      },
+      "oracle_ab_test_corr": 0.8171,
+      "test_mean_epistemic_std": 0.0795
+    },
+    "solubility": {
+      "task_type": "regression",
+      "n_train": 6987,
+      "n_valid": 998,
+      "n_test": 1997,
+      "oracle_a_molformer_5head": {
+        "test_r2": 0.7354,
+        "test_rmse": 1.1803
+      },
+      "oracle_b_morgan_gbdt": {
+        "test_r2": 0.7581,
+        "test_rmse": 1.1285
+      },
+      "oracle_ab_test_corr": 0.9079,
+      "test_mean_epistemic_std": 0.3044
+    },
+    "bbb": {
+      "task_type": "classification",
+      "n_train": 1421,
+      "n_valid": 203,
+      "n_test": 406,
+      "oracle_a_molformer_5head": {
+        "test_auroc": 0.892
+      },
+      "oracle_b_morgan_gbdt": {
+        "test_auroc": 0.896
+      },
+      "oracle_ab_test_corr": 0.8613,
+      "test_mean_epistemic_std": 0.0535
+    },
+    "ames": {
+      "task_type": "classification",
+      "n_train": 5094,
+      "n_valid": 727,
+      "n_test": 1457,
+      "oracle_a_molformer_5head": {
+        "test_auroc": 0.8229
+      },
+      "oracle_b_morgan_gbdt": {
+        "test_auroc": 0.8301
+      },
+      "oracle_ab_test_corr": 0.7562,
+      "test_mean_epistemic_std": 0.0669
+    },
+    "cyp3a4": {
+      "task_type": "classification",
+      "n_train": 8629,
+      "n_valid": 1232,
+      "n_test": 2467,
+      "oracle_a_molformer_5head": {
+        "test_auroc": 0.8729
+      },
+      "oracle_b_morgan_gbdt": {
+        "test_auroc": 0.885
+      },
+      "oracle_ab_test_corr": 0.8395,
+      "test_mean_epistemic_std": 0.0736
+    },
+    "hlm": {
+      "task_type": "classification",
+      "n_train": 4209,
+      "n_valid": 601,
+      "n_test": 1203,
+      "oracle_a_molformer_5head": {
+        "test_auroc": 0.7718
+      },
+      "oracle_b_morgan_gbdt": {
+        "test_auroc": 0.8101
+      },
+      "oracle_ab_test_corr": 0.7288,
+      "test_mean_epistemic_std": 0.0584
+    }
+  },
+  "lead_pool_sizes": {
+    "leadopt_herg_sol": 200,
+    "cns_bbb_safety": 200,
+    "detox_ames_cyp3a4": 200,
+    "metab_shield_scaffoldhop": 200
+  }
+}

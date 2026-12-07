@@ -17,7 +17,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 BASE = Path(os.environ.get("BIO_POSTTRAIN_RUNS_ROOT", str(Path(__file__).resolve().parents[1] / "envs")))
-BIX_EVAL = Path(os.environ.get("BIXBENCH_EVAL_JSONL", ""))
+_BIX_EVAL_RAW = os.environ.get("BIXBENCH_EVAL_JSONL", "").strip()
+# An unset variable must mean "no eval file", not Path("") == the working directory, which
+# `exists()` accepts and then opens as a directory.
+BIX_EVAL = Path(_BIX_EVAL_RAW) if _BIX_EVAL_RAW else None
 OUT = BASE / "MASTER_RELEASE"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -53,7 +56,7 @@ def audit_halo_row(row: dict) -> list[str]:
 def main():
     # 1. Collect BixBench question strings for contamination audit
     bix_questions = set()
-    if BIX_EVAL.exists():
+    if BIX_EVAL and BIX_EVAL.is_file():
         for r in iter_jsonl(BIX_EVAL):
             q = (r.get("question") or "").strip().lower()
             if q:

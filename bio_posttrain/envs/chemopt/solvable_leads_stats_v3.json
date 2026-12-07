@@ -1,0 +1,80 @@
+{
+  "leadopt_herg_sol": {
+    "pool_version": "v3",
+    "scanned": 700,
+    "kept": 676,
+    "solvable_d1": 676,
+    "solvable_d2": 648,
+    "solvable_d3": 564,
+    "solvable_d4": 478,
+    "rate_d1": 0.966,
+    "rate_d2": 0.926,
+    "rate_d3": 0.806,
+    "rate_d4": 0.683
+  },
+  "cns_bbb_safety": {
+    "pool_version": "v3",
+    "scanned": 700,
+    "kept": 274,
+    "solvable_d1": 274,
+    "solvable_d2": 219,
+    "solvable_d3": 159,
+    "solvable_d4": 62,
+    "rate_d1": 0.391,
+    "rate_d2": 0.313,
+    "rate_d3": 0.227,
+    "rate_d4": 0.089
+  },
+  "detox_ames_cyp3a4": {
+    "pool_version": "v3",
+    "scanned": 547,
+    "kept": 290,
+    "solvable_d1": 290,
+    "solvable_d2": 182,
+    "solvable_d3": 71,
+    "solvable_d4": 26,
+    "rate_d1": 0.53,
+    "rate_d2": 0.333,
+    "rate_d3": 0.13,
+    "rate_d4": 0.048
+  },
+  "metab_shield_scaffoldhop": {
+    "pool_version": "v3",
+    "scanned": 700,
+    "kept": 174,
+    "solvable_d1": 174,
+    "solvable_d2": 119,
+    "solvable_d3": 68,
+    "solvable_d4": 19,
+    "rate_d1": 0.249,
+    "rate_d2": 0.17,
+    "rate_d3": 0.097,
+    "rate_d4": 0.027
+  },
+  "pareto_tri_admet": {
+    "pool_version": "v3",
+    "scanned": 700,
+    "kept": 497,
+    "solvable_d1": 497,
+    "solvable_d2": 397,
+    "solvable_d3": 290,
+    "solvable_d4": 215,
+    "rate_d1": 0.71,
+    "rate_d2": 0.567,
+    "rate_d3": 0.414,
+    "rate_d4": 0.307
+  },
+  "cns_herg_bbb": {
+    "pool_version": "v3",
+    "scanned": 135,
+    "kept": 24,
+    "solvable_d1": 24,
+    "solvable_d2": 17,
+    "solvable_d3": 4,
+    "solvable_d4": 0,
+    "rate_d1": 0.178,
+    "rate_d2": 0.126,
+    "rate_d3": 0.03,
+    "rate_d4": 0.0
+  }
+}

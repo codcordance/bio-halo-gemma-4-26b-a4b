@@ -1,0 +1,32 @@
+{
+  "elapsed_sec": 126.2,
+  "clean_leads": 15188,
+  "scaffold_cap": 2,
+  "pool_limit": 700,
+  "pools": {
+    "leadopt_herg_sol": {
+      "matched": 2296,
+      "pooled": 700
+    },
+    "cns_bbb_safety": {
+      "matched": 888,
+      "pooled": 700
+    },
+    "detox_ames_cyp3a4": {
+      "matched": 656,
+      "pooled": 547
+    },
+    "metab_shield_scaffoldhop": {
+      "matched": 4035,
+      "pooled": 700
+    },
+    "pareto_tri_admet": {
+      "matched": 1572,
+      "pooled": 700
+    },
+    "cns_herg_bbb": {
+      "matched": 169,
+      "pooled": 135
+    }
+  }
+}
