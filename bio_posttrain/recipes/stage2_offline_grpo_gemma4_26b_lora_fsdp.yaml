@@ -1,0 +1,85 @@
+# Stage 2 Offline GRPO (LoRA r=64, bf16, FSDP2 DP) — google/gemma-4-26B-A4B-it
+# Memory-efficient LoRA Offline GRPO runnable on 2x, 4x, or 8x H200/B200 GPUs.
+#
+# Launch on 4x H200 (pure FSDP2 DP=4, EP=1):
+#   torchrun --nproc_per_node=4 scripts/training/grpo/offline.py \
+#     bio_posttrain/recipes/stage2_offline_grpo_gemma4_26b_lora_fsdp.yaml \
+#     --model_name_or_path=$HALO_SCRATCH/checkpoints/gemma4-26b-bio-sft-merged \
+#     --dataset=/path/to/BIO_OFFLINE_GRPO_TRAIN.jsonl \
+#     --output_dir=$HALO_SCRATCH/checkpoints/gemma4-26b-bio-offline-grpo-lora
+
+# --- Model ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+attn_implementation: sdpa
+moe_balancing: none
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+
+# --- Parallelism (Plain FSDP2 DP; valid on 1, 2, 4, or 8 GPUs) ---
+expert_parallel_size: 1
+
+# --- Dataset (Halo Offline GRPO schema: prompt, completions, rewards, tools) ---
+dataset:
+  - /data/bio_posttrain/BIO_OFFLINE_GRPO_TRAIN.jsonl
+tools_field: tools
+test_size: 0.05
+
+# --- Offline GRPO Hyperparameters ---
+use_chunked_grpo_logprobs: true     # required for Gemma 4 (~262k vocab)
+loss_type: dapo
+advantage_method: quantile_norm
+policy_gradient_formulation: prob_weighted
+kl_beta: 0.0
+drop_degenerate_groups: true
+initial_min_log_prob: -0.5
+min_log_prob: -3.0
+
+# --- Training (bf16 default) ---
+seed: 42
+bf16: true
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+num_train_epochs: 1.0
+gradient_accumulation_steps: 8
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 1.0e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 10
+
+# --- Sequence Lengths ---
+max_prompt_length: 4096
+max_completion_length: 12288
+
+# --- Output ---
+output_dir: /tmp/halo-bio-checkpoints/gemma4-26b-bio-offline-grpo-lora
+save_strategy: steps
+save_steps: 50
+eval_strategy: steps
+eval_steps: 50
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+num_eval_examples: 0
+
+# --- Data ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
+
+# --- PEFT (Language-model attention projections) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.05
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj

@@ -1,0 +1,80 @@
+# Stage 2 Offline GRPO (Full-Parameter, bf16, EP=8) — google/gemma-4-26B-A4B-it
+# Trains on pre-computed pass@8 multi-turn trajectories & verifiable rewards grouped by task
+# (generated via bio_posttrain/recipes/prepare_offline_grpo_dataset.py from calibrated
+# 2/8-6/8 tasks across BioLab, RetroGen, ChemOpt, and MolBio).
+#
+# Launch on 8x H200 / B200 (1 NVLink domain; EP=8 single dispatch group, DP=8):
+#   torchrun --nproc_per_node=8 scripts/training/grpo/offline.py \
+#     bio_posttrain/recipes/stage2_offline_grpo_gemma4_26b_ep8.yaml \
+#     --model_name_or_path=$HALO_SCRATCH/checkpoints/gemma4-26b-bio-sft-ep8/checkpoint-<step> \
+#     --dataset=/path/to/BIO_OFFLINE_GRPO_TRAIN.jsonl \
+#     --output_dir=$HALO_SCRATCH/checkpoints/gemma4-26b-bio-offline-grpo-ep8
+
+# --- Model ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+attn_implementation: sdpa
+moe_balancing: none
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+
+# --- Parallelism (8 GPUs: EP=8 single dispatch group, DP=8) ---
+expert_parallel_size: 8
+fp32_experts: true
+
+# --- Dataset (Halo Offline GRPO schema: prompt, completions, rewards, tools) ---
+dataset:
+  - /data/bio_posttrain/BIO_OFFLINE_GRPO_TRAIN.jsonl
+tools_field: tools
+test_size: 0.05
+
+# --- Offline GRPO Hyperparameters ---
+use_chunked_grpo_logprobs: true     # required for Gemma 4 (~262k vocab)
+loss_type: dapo                     # token mean over every row of the optimizer step
+advantage_method: quantile_norm     # rank-based normal advantages; robust to reward scale differences
+policy_gradient_formulation: prob_weighted
+kl_beta: 0.0
+drop_degenerate_groups: true        # drop any group with identical rewards across completions
+initial_min_log_prob: -0.5          # linearly schedules to min_log_prob (-3.0)
+min_log_prob: -3.0
+
+# --- Training (bf16 default) ---
+seed: 42
+bf16: true
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+num_train_epochs: 1.0
+gradient_accumulation_steps: 8
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 2.0e-06
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 10
+
+# --- Sequence Lengths ---
+max_prompt_length: 4096
+max_completion_length: 12288
+
+# --- Output ---
+output_dir: /tmp/halo-bio-checkpoints/gemma4-26b-bio-offline-grpo-ep8
+save_strategy: steps
+save_steps: 50
+eval_strategy: steps
+eval_steps: 50
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+num_eval_examples: 0
+
+# --- Data ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
+
+# --- PEFT ---
+use_peft: false

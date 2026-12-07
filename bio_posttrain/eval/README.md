@@ -1,6 +1,62 @@
-# Reproducible Evaluation (`eval/`)
+# Reproducible 3-Seed Held-Out Evaluation (`eval/`)
 
-Place the single-command evaluation runner (`finetune.eval_command` in `competition/submission.yaml`) here.
+Single-command, 3-seed evaluation runner (`finetune.eval_command` in `competition/submission.yaml`) comparing base `google/gemma-4-26B-A4B-it` against our Halo 1.3.0 post-trained checkpoint.
 
-- Must score both the unmodified base model (`google/gemma-4-26B-A4B-it`) and the Halo post-trained checkpoint across **3 seeds** on strictly disjoint public evaluation data (BixBench / RetroEnv `test` / reserved held-out seeds `>= 90000`, `lead_offset >= 150`, `task_offset >= 180`).
-- Must run cleanly without private API keys or package installs inside the Halo 1.3.0 rerun environment (or document any public HF dataset/model downloads).
+## Strictly Held-Out Split (Zero Contamination)
+
+Defined immutably in `bio_posttrain/eval/heldout_manifest.py` (72 held-out tasks, 18 per suite), strictly inside the reserved ranges from `bio_posttrain/AGENTS.md`:
+- **BioLab:** `seed >= 90000` (`90000..90017`, 9 hardened families × 2 seeds; pure-Python runnable locally & on Modal)
+- **MolBio:** `seed >= 91000` (`91000..91017`, 6 families × 3 seeds)
+- **RetroGen:** `task_offset >= 180` (`180..197`, 6 families × 3 tasks)
+- **ChemOpt:** `lead_offset >= 150` (`150..167`, 6 families × 3 leads)
+
+Every run executes a mandatory zero-contamination preflight audit against `bio_posttrain/reports/BALANCED_RL_POOL_V2.jsonl` and `CALIBRATED_*.jsonl` before launching any episode.
+
+## Commands
+
+### 1. Deterministic Zero-GPU Self-Test & Contamination Audit
+
+```bash
+python3 bio_posttrain/eval/run_heldout_eval.py --backend selftest
+```
+
+### 2. Local Token-Free 3-Seed Eval (Halo Rerun Environment)
+
+Serve the model locally on port 8000 (vLLM or SGLang with `jinja-templates/gemma4/gemma4-reasoning-effort.jinja` and `--tool-call-parser gemma4 --reasoning-parser gemma4`), then run:
+
+```bash
+# Base model:
+python3 bio_posttrain/eval/run_heldout_eval.py \
+  --model google/gemma-4-26B-A4B-it \
+  --base-url http://localhost:8000/v1 \
+  --backend local \
+  --seeds 42,43,44 \
+  --output-dir /tmp/halo-bio-eval/base
+
+# Post-trained model:
+python3 bio_posttrain/eval/run_heldout_eval.py \
+  --model hackhalogemmabio/gemma-4-26b-a4b-bio-halo \
+  --base-url http://localhost:8000/v1 \
+  --backend local \
+  --seeds 42,43,44 \
+  --output-dir /tmp/halo-bio-eval/posttrained
+```
+
+### 3. Full 4-Suite 3-Seed Eval on Modal
+
+```bash
+python3 bio_posttrain/eval/run_heldout_eval.py \
+  --model hackhalogemmabio/gemma-4-26b-a4b-bio-halo \
+  --base-url https://<your-vllm-endpoint>.modal.run/v1 \
+  --backend modal \
+  --seeds 42,43,44 \
+  --output-dir /tmp/halo-bio-eval/modal_posttrained
+```
+
+### 4. Generate Base-vs-Posttrained Comparison & `submission.yaml` Block
+
+```bash
+python3 bio_posttrain/eval/compare_eval_results.py \
+  --baseline /tmp/halo-bio-eval/base/eval_summary.json \
+  --candidate /tmp/halo-bio-eval/posttrained/eval_summary.json
+```
