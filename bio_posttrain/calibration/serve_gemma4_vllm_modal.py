@@ -29,10 +29,14 @@ import modal
 
 app = modal.App("gemma4-vllm-server")
 hf_vol = modal.Volume.from_name("gemma4-hf-weights-cache", create_if_missing=True)
+train_vol = modal.Volume.from_name("halo-bio-train", create_if_missing=True)
 
 _HERE = Path(__file__).resolve()
 _REPO_ROOT = _HERE.parents[2] if len(_HERE.parents) > 2 else Path("/root")
 SERVING_MODE = os.environ.get("VLLM_SERVING_MODE", "bf16").strip().lower()
+MODEL_PATH = os.environ.get("VLLM_MODEL_PATH", "google/gemma-4-26B-A4B-it").strip()
+SERVED_NAME = os.environ.get("VLLM_SERVED_NAME", "google/gemma-4-26b-a4b-it").strip()
+MAX_CONTAINERS = int(os.environ.get("VLLM_MAX_CONTAINERS", "1"))
 
 vllm_image = (
     modal.Image.from_registry("vllm/vllm-openai:v0.32.0", add_python="3.12")
@@ -41,6 +45,8 @@ vllm_image = (
         "HF_HUB_ENABLE_HF_TRANSFER": "1",
         "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
         "VLLM_SERVING_MODE": SERVING_MODE,
+        "VLLM_MODEL_PATH": MODEL_PATH,
+        "VLLM_SERVED_NAME": SERVED_NAME,
     })
     .add_local_file(
         str(_REPO_ROOT / "jinja-templates/gemma4/gemma4-reasoning-effort.jinja"),
@@ -54,16 +60,18 @@ vllm_image = (
     gpu="H200",
     cpu=8.0,
     memory=49152,
-    volumes={"/root/.cache/huggingface": hf_vol},
+    volumes={"/root/.cache/huggingface": hf_vol, "/data": train_vol},
     scaledown_window=120,
     timeout=1800,
-    max_containers=2,
+    max_containers=MAX_CONTAINERS,
     secrets=[modal.Secret.from_local_environ(["MODAL_VLLM_API_KEY"])],
 )
 @modal.concurrent(max_inputs=256)
 @modal.web_server(port=8000, startup_timeout=600)
 def serve():
     mode = os.environ.get("VLLM_SERVING_MODE", "bf16").strip().lower()
+    model_path = os.environ.get("VLLM_MODEL_PATH", "google/gemma-4-26B-A4B-it").strip()
+    served_name = os.environ.get("VLLM_SERVED_NAME", "google/gemma-4-26b-a4b-it").strip()
     api_key = os.environ["MODAL_VLLM_API_KEY"]
     if not api_key:
         raise ValueError("MODAL_VLLM_API_KEY must be nonempty")
@@ -71,9 +79,9 @@ def serve():
     cmd = [
         "vllm",
         "serve",
-        "google/gemma-4-26B-A4B-it",
+        model_path,
         "--served-model-name",
-        "google/gemma-4-26b-a4b-it",
+        served_name,
         "--host",
         "0.0.0.0",
         "--port",

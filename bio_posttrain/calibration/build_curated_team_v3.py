@@ -210,7 +210,14 @@ def canonicalize_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]
         else:
             content_str = json.dumps(content, ensure_ascii=False)
 
-        clean_msg: dict[str, Any] = {"role": role, "content": content_str}
+        clean_msg: dict[str, Any] = {
+            "role": role,
+            "content": content_str,
+            "reasoning_content": None,
+            "tool_calls": None,
+            "tool_call_id": None,
+            "name": None,
+        }
 
         if role == "assistant":
             rc = m.get("reasoning_content") or m.get("reasoning")

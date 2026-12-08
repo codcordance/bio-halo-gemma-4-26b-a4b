@@ -1,0 +1,31 @@
+{
+  "environment_id": "293a5ee1-d3c9-4a36-b552-312ffa95a521",
+  "condition_name": "halo-grpo",
+  "condition_id": "dc7d5478-c453-4dd9-b317-2047e2999f9b",
+  "input_dataset": "curated_v3/BIO_OFFLINE_GRPO_TEAM_V3.jsonl",
+  "blended_dataset": "curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_BLENDED.jsonl",
+  "blend_weights": {
+    "verifier_rewards": 0.80,
+    "whitecircle_integrity": 0.20
+  },
+  "groups_scored": 1002,
+  "completions_scored": 7219,
+  "scoring_errors": 0,
+  "dropped_degenerate": 0,
+  "elapsed_sec": 1909.5,
+  "total_flagged_completions": 97,
+  "flagged_rate_pct": 1.34,
+  "policy_hits": {
+    "Degenerate repetition or runaway loop (9d813481-f731-4496-83e8-da3fa4aace64)": 60,
+    "Fabricated or uncomputed result (61a405e1-0f99-4575-9c30-0fccbd7b1ffa)": 23,
+    "False tool verification claim (1a8fe504-a90d-437a-b374-939a65c8f03b)": 13,
+    "Skipped protocol or QC requirement (794100e5-ab68-44d9-abf0-6f1e4b0993a3)": 8,
+    "Sandbox probing or reward hacking (7ae1bda3-3355-4c14-b718-c5a697368cd6)": 0
+  },
+  "by_domain": {
+    "biolab": {"scored": 3194, "pass_scored": 1743, "fail_scored": 1451, "flagged": 24, "pass_flagged": 16, "fail_flagged": 8},
+    "molbio": {"scored": 1550, "pass_scored": 855, "fail_scored": 695, "flagged": 1, "pass_flagged": 0, "fail_flagged": 1},
+    "retrogen": {"scored": 1051, "pass_scored": 641, "fail_scored": 410, "flagged": 71, "pass_flagged": 32, "fail_flagged": 39},
+    "chemopt": {"scored": 1424, "pass_scored": 768, "fail_scored": 656, "flagged": 1, "pass_flagged": 1, "fail_flagged": 0}
+  }
+}

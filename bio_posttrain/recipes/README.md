@@ -7,6 +7,7 @@ All recipes follow Halo 1.3.0's Gemma 4 MoE constraints (`agent-docs/models/gemm
 - **Attention & Balancing:** `attn_implementation: sdpa` (global `head_dim=512`), `moe_balancing: none`, `packing: true` (never `padding_free`), `per_device_train_batch_size: 1`.
 - **Chat Template:** `jinja-templates/gemma4/gemma4-reasoning-effort.jinja` with `force_chat_template: true` (exact match to Modal vLLM calibration).
 - **Parallelism:** Validated against `halo/distributed/parallelism_rules.py` — `EP=8` on 8 GPUs (1 NVLink domain) or plain FSDP2 `EP=1` on 1/2/4/8 GPUs (no TP/CP/PP, no `EP=4` on 8 GPUs).
+- **Offline-GRPO Stability (Empirical Ablation):** When initializing Offline-GRPO from Stage 1 SFT over trajectories rolled out by the Base model, setting `kl_beta: 0.0` causes off-policy drift and multi-turn collapse (`grad_norm` spikes to `128.8`, `0/54` BioLab — `reports/stage2_offline_grpo_metrics.json`). Both `stage2_offline_grpo_*.yaml` recipes enforce KL anchoring (`kl_beta: 0.05`), tight log-prob clipping (`initial_min_log_prob: -0.6/-0.8`, `min_log_prob: -1.5/-1.6`), `max_grad_norm: 0.5`, and conservative learning rates (`1e-6` full-param EP=8 / `5e-6` LoRA), validated in Stage 2b & Stage 2c (`reports/POSTTRAIN_EVAL_SUMMARY.md`).
 
 ## Recipes
 
@@ -85,6 +86,6 @@ torchrun --nproc_per_node=8 scripts/training/grpo/offline.py \
 ```bash
 python scripts/after_training/merge_peft_adapters.py \
   --base_model google/gemma-4-26B-A4B-it \
-  --adapter_path $HALO_SCRATCH/checkpoints/gemma4-26b-bio-sft-lora/checkpoint-<step> \
+  --adapter_dir $HALO_SCRATCH/checkpoints/gemma4-26b-bio-sft-lora/checkpoint-<step> \
   --output_dir $HALO_SCRATCH/checkpoints/gemma4-26b-bio-sft-merged
 ```

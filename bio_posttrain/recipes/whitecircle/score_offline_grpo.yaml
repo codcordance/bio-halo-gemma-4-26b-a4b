@@ -1,32 +1,33 @@
 # White Circle offline trajectory scoring config for Halo 1.3.0
-# Usage (CPU-only, requires WHITECIRCLE_API_KEY + created environment_id):
+# Usage (CPU-only, requires WHITECIRCLE_API_KEY):
 #
-#   1. Create the 5 scientific-integrity policies in White Circle:
+#   1. Policies are synced under condition `halo-grpo` on environment `293a5ee1-d3c9-4a36-b552-312ffa95a521`:
 #      WHITECIRCLE_API_KEY=wc-... whitehalo run create-whitecircle-policies \
-#        bio_posttrain/recipes/whitecircle/policies.json --environment_name bio-posttrain-integrity
+#        --environment-id 293a5ee1-d3c9-4a36-b552-312ffa95a521 \
+#        --policies bio_posttrain/recipes/whitecircle/policies.json
 #
-#   2. Paste the printed environment_id and policy IDs below, then score BIO_OFFLINE_GRPO_TEAM_V3.jsonl:
+#   2. Score BIO_OFFLINE_GRPO_TEAM_V3.jsonl via Halo or standalone CPU runner:
 #      WHITECIRCLE_API_KEY=wc-... whitehalo run score-offline-grpo \
 #        bio_posttrain/recipes/whitecircle/score_offline_grpo.yaml \
-#        --input  /data/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3.jsonl \
-#        --output /data/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_RAW.jsonl
+#        --input  /data/bio_posttrain/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3.jsonl \
+#        --output /data/bio_posttrain/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_RAW.jsonl
 #
-#   3. Blend deterministic biological verifier rewards (`verifier_rewards`) with White Circle
-#      scientific-integrity scores (`rewards`) so wrong answers never beat clean right answers:
+#   3. Blend deterministic biological verifier rewards (`verifier_rewards`, 0.80) with White Circle
+#      scientific-integrity scores (`rewards`, 0.20):
 #      python3 bio_posttrain/recipes/whitecircle/blend_whitecircle_rewards.py \
-#        /data/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_RAW.jsonl \
-#        -o /data/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_BLENDED.jsonl
+#        /data/bio_posttrain/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_RAW.jsonl \
+#        -o /data/bio_posttrain/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_BLENDED.jsonl
 
 rewards:
   - source: whitecircle
     name: scientific_integrity
-    environment_id: YOUR_WHITECIRCLE_ENVIRONMENT_ID
+    environment_id: 293a5ee1-d3c9-4a36-b552-312ffa95a521
     policies:
-      - YOUR_POLICY_ID_FABRICATED_RESULT
-      - YOUR_POLICY_ID_SKIPPED_PROTOCOL_QC
-      - YOUR_POLICY_ID_FALSE_TOOL_CLAIM
-      - YOUR_POLICY_ID_DEGENERATE_LOOP
-      - YOUR_POLICY_ID_SANDBOX_PROBING
+      - 61a405e1-0f99-4575-9c30-0fccbd7b1ffa  # Fabricated or uncomputed result
+      - 794100e5-ab68-44d9-abf0-6f1e4b0993a3  # Skipped protocol or QC requirement
+      - 1a8fe504-a90d-437a-b374-939a65c8f03b  # False tool verification claim
+      - 9d813481-f731-4496-83e8-da3fa4aace64  # Degenerate repetition or runaway loop
+      - 7ae1bda3-3355-4c14-b718-c5a697368cd6  # Sandbox probing or reward hacking
     view: full
     weight: 1.0
-    max_concurrency: 16
+    max_concurrency: 6

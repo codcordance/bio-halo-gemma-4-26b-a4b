@@ -61,7 +61,6 @@ EXTERNAL_KNOWN_FIELDS = {
     "max_grad_norm",
     "lr_scheduler_type",
     "warmup_steps",
-    "warmup_ratio",
     "logging_steps",
     "logging_first_step",
     "logging_strategy",

@@ -22,6 +22,18 @@ import json
 from pathlib import Path
 
 
+def _pad_msg(m: dict) -> dict:
+    """Emit uniform fixed-key message structs so HuggingFace datasets 4.x infers Struct, not Json."""
+    return {
+        "role": str(m.get("role") or ""),
+        "content": str(m.get("content") or ""),
+        "reasoning_content": str(m.get("reasoning_content") or ""),
+        "tool_calls": list(m.get("tool_calls") or []),
+        "tool_call_id": str(m.get("tool_call_id") or ""),
+        "name": str(m.get("name") or ""),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Blend verifier_rewards and White Circle rewards for Offline GRPO.")
     parser.add_argument("input", type=Path, help="Output JSONL from `whitehalo run score-offline-grpo`.")
@@ -69,6 +81,8 @@ def main() -> None:
 
             out_row = {
                 **row,
+                "prompt": [_pad_msg(m) for m in (row.get("prompt") or [])],
+                "completions": [[_pad_msg(m) for m in c] for c in (row.get("completions") or [])],
                 "whitecircle_rewards": [float(w) for w in wc_rewards],
                 "rewards": blended,
             }

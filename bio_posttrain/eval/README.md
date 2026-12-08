@@ -8,7 +8,7 @@ Defined immutably in `bio_posttrain/eval/heldout_manifest.py` (72 held-out tasks
 - **BioLab:** `seed >= 90000` (`90000..90017`, 5 pure-stdlib families calibrated in `13%–75%`, 18 tasks runnable locally in Halo Docker & on Modal; excludes 94–100% ceiling v7 families)
 - **MolBio:** `seed >= 91000` (`91000..91017`, 6 families calibrated at `d=1..3` in `18%–50%` base range × 3 seeds)
 - **RetroGen:** `task_offset >= 180` (`180..197`, 5 hardened families across `d=1..3`, 18 tasks)
-- **ChemOpt:** `lead_offset >= 150` (`150..167`, strictly Brad's 3 Oracle-B-validated families `detox_ames_cyp3a4`, `leadopt_herg_sol`, `metab_shield_scaffoldhop` × 6 leads each across verified solvable difficulties)
+- **ChemOpt:** `lead_offset >= 110` on `solvable_leads_v3.json` (`110..167`, strictly Brad's 3 Oracle-B-validated families `detox_ames_cyp3a4`, `leadopt_herg_sol`, `metab_shield_scaffoldhop` × 6 leads each across verified solvable difficulties)
 
 Every run executes a mandatory zero-contamination preflight audit against `bio_posttrain/reports/BALANCED_RL_POOL_TEAM_V3.jsonl`, `BALANCED_RL_POOL_V2.jsonl`, and `CALIBRATED_*.jsonl` (checking `seed >= 90000`, `lead_idx >= 150` including `_L###`, and `task_idx >= 180`) before launching any episode.
 
@@ -60,3 +60,11 @@ python3 bio_posttrain/eval/compare_eval_results.py \
   --baseline /tmp/halo-bio-eval/base/eval_summary.json \
   --candidate /tmp/halo-bio-eval/posttrained/eval_summary.json
 ```
+
+### 5. External OOD Benchmark Runners
+
+- **LAB-Bench (1,460 text Qs):** `python3 bio_posttrain/eval/run_labbench_eval.py --base-url <url> --model <model>`
+- **RetroBench-150 Official Test (`LiteFold/RetroEnv-Curated`):** `modal run bio_posttrain/eval/run_retrobench_test_modal.py --base-url <url> --model <model>`
+- **BixBench Real Bioinformatics Capsules:** `modal run bio_posttrain/eval/run_bixbench_eval_modal.py --base-url <url> --model <model> --split-per-question` (includes 32k context guard, `enable_thinking=False` final extraction, and Nebius `google/gemma-3-27b-it` open-answer judge).
+
+See [`../reports/POSTTRAIN_EVAL_SUMMARY.md`](../reports/POSTTRAIN_EVAL_SUMMARY.md) for all comparative results across Base, Stage 1 SFT, Stage 2a (`kl=0` ablation), Stage 2b KL LoRA, and Stage 2c KL Full-Param EP=8.

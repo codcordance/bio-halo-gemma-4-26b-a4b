@@ -1,0 +1,143 @@
+{
+  "generated_utc": "2026-12-08T04:08:00Z",
+  "base_model": "google/gemma-4-26B-A4B-it",
+  "framework": "Halo 1.3.0 (public.ecr.aws/whitecircle/halo:hopper-1.3.0)",
+  "serving": "vLLM 0.32.0 bf16 (gemma4 tool/reasoning parsers + gemma4-reasoning-effort.jinja)",
+  "hf_artifacts": {
+    "dataset_repo": "hackhalogemmabio/halo-ft-gemma-bio-datasets",
+    "model_repo": "hackhalogemmabio/gemma-4-26b-a4b-bio-halo",
+    "main_branch_stage1_sft_bf16_sha": "aa3b345f26e32083e6a204da69cb442d9a758054",
+    "stage2b_kl_lora_branch": "stage2b-offline-grpo-kl-lora",
+    "private": true
+  },
+  "wandb_project": "https://forge.coreweave.com/wandb/remy-siahaan/halo",
+  "wandb_runs": {
+    "base": "https://forge.coreweave.com/wandb/remy-siahaan/halo/runs/83ftytj4",
+    "stage1_sft_ep8": "https://forge.coreweave.com/wandb/remy-siahaan/halo/runs/yqa1z4jh",
+    "stage2a_offline_grpo_kl0_ablation": "https://forge.coreweave.com/wandb/remy-siahaan/halo/runs/c8hlyuv3",
+    "stage2b_offline_grpo_kl_lora": "https://forge.coreweave.com/wandb/remy-siahaan/halo/runs/wspd22ex",
+    "stage2c_offline_grpo_kl_fullparam_ep8": "https://forge.coreweave.com/wandb/remy-siahaan/halo/runs/b8zix5yv"
+  },
+  "whitecircle_scoring": {
+    "environment_id": "293a5ee1-d3c9-4a36-b552-312ffa95a521",
+    "policies_count": 5,
+    "groups_scored": 1002,
+    "completions_scored": 7219,
+    "errors": 0,
+    "flagged_completions": 97,
+    "flag_rate_pct": 1.34,
+    "flags_by_category": {
+      "repetitive_loops": 60,
+      "fabricated_or_uncomputed": 23,
+      "false_verification_claims": 13,
+      "skipped_qc_or_protocol": 8,
+      "sandbox_probing": 0
+    },
+    "reward_blend": "0.80 * verifier_reward + 0.20 * whitecircle_integrity"
+  },
+  "training_runs": {
+    "stage1_sft_ep8": {
+      "hardware": "8x H200 (DP=8, EP=8, bf16, full-param)",
+      "dataset": "curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl (5,602 trajectories)",
+      "epochs": 2.0,
+      "steps": 138,
+      "unmasked_tokens": 40980000,
+      "wall_min": 43.11,
+      "final_eval_loss": 0.1795,
+      "final_eval_token_accuracy": 0.9362
+    },
+    "stage2a_offline_grpo_kl0_ablation": {
+      "hardware": "8x H200 (DP=8, EP=8, bf16, full-param)",
+      "dataset": "curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_BLENDED.jsonl (1,002 groups, 7,219 completions)",
+      "kl_beta": 0.0,
+      "min_log_prob": -3.0,
+      "lr": 2e-6,
+      "steps": 108,
+      "wall_min": 49.34,
+      "outcome": "COLLAPSED_MULTI_TURN_GENERATION (0/54 BioLab on ckpt-55 & ckpt-108; root cause: off-policy shift with kl_beta=0.0, grad_norm spikes to 128.8)"
+    },
+    "stage2b_offline_grpo_kl_lora": {
+      "hardware": "4x H200 (FSDP2 DP=4, LoRA r=64 alpha=128 q/k/v/o_proj)",
+      "init": "stage1-sft-ep8/checkpoint-138",
+      "dataset": "curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_BLENDED.jsonl",
+      "kl_beta": 0.05,
+      "initial_min_log_prob": -0.8,
+      "min_log_prob": -1.6,
+      "max_grad_norm": 0.5,
+      "lr": 5e-6,
+      "steps": 32,
+      "eval_loss": -0.001518,
+      "eval_pos_logps_vs_ref": "-0.6425 vs -0.8328 (+0.1903 nats)",
+      "eval_pos_kl_mean": 0.2162
+    },
+    "stage2c_offline_grpo_kl_fullparam_ep8": {
+      "hardware": "8x H200 (DP=8, EP=8, bf16, full-param) on ludocomito",
+      "init": "stage1-sft-ep8-bf16",
+      "dataset": "curated_v3/BIO_OFFLINE_GRPO_CORE_WC_V3.jsonl (556 groups = 513 core 3-5/8 + 100% of 73 WC-flagged groups; 3,959 completions)",
+      "kl_beta": 0.05,
+      "initial_min_log_prob": -0.6,
+      "min_log_prob": -1.5,
+      "max_grad_norm": 0.5,
+      "lr": 1e-6,
+      "epochs": 1.0,
+      "steps": 59,
+      "unmasked_tokens": 37898201,
+      "wall_min": 38.88,
+      "eval_loss": -0.0112,
+      "eval_pos_logps_vs_ref": "-0.5641 vs -0.8724 (+0.3083 nats)",
+      "eval_pos_kl_mean": 0.3052
+    }
+  },
+  "benchmarks": {
+    "biolab_heldout_primary_3seed": {
+      "conditions": "backend=local, tasks=18 (seeds 90000..90017), seeds=[42,43,44], temp=0.7, max_turns=10, reasoning_effort=low, 0 errors",
+      "base": {"mean_pct": 35.19, "std_pct": 8.49, "per_seed": {"42": 27.78, "43": 44.44, "44": 33.33}, "by_family": {"flow_audit": 91.67, "methyl_audit": 0.0, "hic_audit": 11.11, "paired_splicing": 66.67, "scrna_de_audit": 8.33}},
+      "stage1_sft": {"mean_pct": 53.70, "std_pct": 3.21, "delta_vs_base_pp": 18.52, "per_seed": {"42": 50.0, "43": 55.56, "44": 55.56}, "by_family": {"flow_audit": 83.33, "methyl_audit": 41.67, "hic_audit": 22.22, "paired_splicing": 100.0, "scrna_de_audit": 25.0}},
+      "stage2a_kl0_ablation": {"mean_pct": 0.0, "std_pct": 0.0, "note": "Collapsed without KL"},
+      "stage2b_kl_lora": {"mean_pct": 55.56, "std_pct": 9.62, "delta_vs_base_pp": 20.37, "delta_vs_s1_pp": 1.85, "per_seed": {"42": 61.11, "43": 61.11, "44": 44.44}, "by_family": {"flow_audit": 91.67, "methyl_audit": 58.33, "hic_audit": 0.0, "paired_splicing": 55.56, "scrna_de_audit": 58.33}},
+      "stage2c_kl_fullparam_ep8": {"mean_pct": 53.70, "std_pct": 12.83, "delta_vs_base_pp": 18.52, "per_seed": {"42": 61.11, "43": 61.11, "44": 38.89}, "by_family": {"flow_audit": 66.67, "methyl_audit": 83.33, "hic_audit": 11.11, "paired_splicing": 55.56, "scrna_de_audit": 41.67}}
+    },
+    "molbio_heldout_18x3": {
+      "base": {"pass": 20, "total": 54, "pct": 37.04, "d1_pct": 11.11, "d2_pct": 55.56, "d3_pct": 44.44},
+      "stage1_sft": {"pass": 24, "total": 54, "pct": 44.44, "delta_vs_base_pp": 7.41, "d1_pct": 22.22, "d2_pct": 61.11, "d3_pct": 50.0},
+      "stage2b_kl_lora": {"pass": 22, "total": 54, "pct": 40.74, "delta_vs_base_pp": 3.70, "d1_pct": 11.11, "d2_pct": 61.11, "d3_pct": 50.0},
+      "stage2c_kl_fullparam_ep8": {"pass": 23, "total": 54, "pct": 42.59, "delta_vs_base_pp": 5.56, "d1_pct": 11.11, "d2_pct": 83.33, "d3_pct": 33.33}
+    },
+    "retrogen_heldout_18x3": {
+      "base": {"pass": 29, "total": 54, "pct": 53.70, "by_sub": {"green": 50.0, "partner_hard": 83.3, "green_multi_excl_hard": 33.3, "reagent_partner": 88.9, "route_repair": 11.1}},
+      "stage1_sft": {"pass": 43, "total": 54, "pct": 79.63, "delta_vs_base_pp": 25.93, "by_sub": {"green": 91.7, "partner_hard": 75.0, "green_multi_excl_hard": 83.3, "reagent_partner": 100.0, "route_repair": 44.4}},
+      "stage2b_kl_lora": {"pass": 43, "total": 54, "pct": 79.63, "delta_vs_base_pp": 25.93, "by_sub": {"green": 100.0, "partner_hard": 50.0, "green_multi_excl_hard": 75.0, "reagent_partner": 100.0, "route_repair": 77.8}},
+      "stage2c_kl_fullparam_ep8": {"pass": 42, "total": 54, "pct": 77.78, "delta_vs_base_pp": 24.07, "by_sub": {"green": 100.0, "partner_hard": 75.0, "green_multi_excl_hard": 66.7, "reagent_partner": 77.8, "route_repair": 66.7}}
+    },
+    "chemopt_v3_heldout_18x3": {
+      "base": {"pass": 28, "total": 54, "pct": 51.85, "submit_precision_pct": 56.0, "oracle_b_agree_pct": 78.6},
+      "stage1_sft": {"pass": 24, "total": 54, "pct": 44.44, "delta_vs_base_pp": -7.41, "submit_precision_pct": 58.5, "oracle_b_agree_pct": 79.2, "note": "Dip driven entirely by no_submit increasing 4->13/54"},
+      "stage2b_kl_lora": {"pass": 22, "total": 54, "pct": 40.74, "delta_vs_base_pp": -11.11}
+    },
+    "labbench_ood_1460": {
+      "conditions": "text-only 5 subsets (1,460 Qs), reasoning_effort=off, temp=0.0, seed=42, 0 errors",
+      "base": {"overall_pct": 37.95, "macro_pct": 36.11, "CloningScenarios": 9.09, "ProtocolQA": 59.26, "SeqQA": 40.67, "LitQA2": 40.20, "DbQA": 31.35},
+      "stage1_sft": {"overall_pct": 39.45, "macro_pct": 38.45, "delta_overall_pp": 1.50, "delta_macro_pp": 2.34, "CloningScenarios": 18.18, "ProtocolQA": 60.19, "SeqQA": 44.33, "LitQA2": 38.19, "DbQA": 31.35},
+      "stage2b_kl_lora": {"overall_pct": 38.15, "macro_pct": 37.91, "delta_overall_pp": 0.20, "delta_macro_pp": 1.80, "CloningScenarios": 18.18, "ProtocolQA": 60.19, "SeqQA": 42.00, "LitQA2": 39.20, "DbQA": 30.00},
+      "stage2c_kl_fullparam_ep8": {"overall_pct": 37.74, "macro_pct": 38.04, "delta_overall_pp": -0.21, "delta_macro_pp": 1.93, "CloningScenarios": 21.21, "ProtocolQA": 59.26, "SeqQA": 41.83, "LitQA2": 38.69, "DbQA": 29.23}
+    },
+    "retrobench_150_official_test_targets": {
+      "conditions": "LiteFold/RetroEnv-Curated tasks-private/test.jsonl (150 targets), evaluated in RDKit/PaRoutes 600-template workbench, max_turns=10, temp=0.2, reasoning_effort=low",
+      "base": {"pass": 3, "total": 150, "pct": 2.00, "errors": 11},
+      "stage1_sft": {"pass": 16, "total": 150, "pct": 10.67, "multiplier": 5.33, "errors": 0},
+      "stage2b_kl_lora": {"pass": 17, "total": 150, "pct": 11.33, "multiplier": 5.67, "errors": 0},
+      "stage2c_kl_fullparam_ep8": {"pass": 14, "total": 150, "pct": 9.33, "multiplier": 4.67, "errors": 0}
+    },
+    "bixbench_ood": {
+      "base_full_205": {"correct": 62, "total": 205, "pct": 30.24, "submit_precision_pct": 51.0, "timeouts": 15},
+      "stage2b_paired_59_capsules": {"correct": 12, "total": 59, "pct": 20.34, "base_paired_pct": 23.73, "submit_precision_pct": 60.0, "base_submit_precision_pct": 42.31, "note": "Impacted by extraction thinking bug (1/37 non-empty) and 360s timeout under conc=20"},
+      "stage2c_paired_49_clean": {"correct": 15, "total": 49, "pct": 30.61, "base_paired_pct": 32.65, "submit_precision_pct": 60.0, "base_submit_precision_pct": 48.15, "non_empty_extracted": "23/29", "note": "Stopped cleanly after Wave 1 to enforce ludocomito $40 hard cap ($39.00 spent)"}
+    }
+  },
+  "modal_spend_usd": {
+    "remy_concordance_workspace_delta": 132.24,
+    "ludo_ludocomito_workspace_delta": 39.00,
+    "ludo_hard_cap": 40.00,
+    "billed_cost_both_accounts": 0.00
+  }
+}

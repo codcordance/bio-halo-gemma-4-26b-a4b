@@ -49,7 +49,7 @@ gradient_checkpointing_kwargs:
 learning_rate: 1.0e-04
 weight_decay: 0.01
 lr_scheduler_type: cosine
-warmup_ratio: 0.05
+warmup_steps: 5
 
 # --- Checkpointing & Evaluation ---
 save_strategy: steps

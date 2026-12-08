@@ -5,7 +5,9 @@
 - **Partner Tracks:** `modal`, `nebius`, `openrouter`, `white-circle`
 - **Team:** `@codcordance` (lead), `@thecolorblue`, `@ludocomito`
 - **Datasets & Oracles (HF):** [`hackhalogemmabio/halo-ft-gemma-bio-datasets`](https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets) *(private during development; public before cutoff)*
-- **Checkpoint Repo (HF):** [`hackhalogemmabio/gemma-4-26b-a4b-bio-halo`](https://huggingface.co/hackhalogemmabio/gemma-4-26b-a4b-bio-halo) *(private during development; public before cutoff)*
+- **Checkpoint Repo (HF):** [`hackhalogemmabio/gemma-4-26b-a4b-bio-halo`](https://huggingface.co/hackhalogemmabio/gemma-4-26b-a4b-bio-halo) (`main` = Stage 1 SFT `bf16`, `stage2b-offline-grpo-kl-lora` = Stage 2b KL Offline-GRPO LoRA; *private during development, public before cutoff*)
+- **W&B Training & Eval Logs:** [`remy-siahaan/halo`](https://forge.coreweave.com/wandb/remy-siahaan/halo) (5 synced runs: Base, Stage 1 SFT, Stage 2a `kl=0` ablation, Stage 2b KL LoRA, Stage 2c KL Full-Param EP=8)
+- **Full Comparative Report:** [`reports/POSTTRAIN_EVAL_SUMMARY.md`](reports/POSTTRAIN_EVAL_SUMMARY.md) ([JSON](reports/POSTTRAIN_EVAL_SUMMARY.json))
 
 ## Project Goal
 
@@ -28,6 +30,22 @@ Post-train **`google/gemma-4-26B-A4B-it`** with **Halo 1.3.0** to substantially 
    - **Stage 2 — Offline-GRPO + White Circle Policy Scoring (`bf16`):** Score our `1,002` calibrated `pass@8` groups (`7,219` completions in `curated_v3/BIO_OFFLINE_GRPO_TEAM_V3.jsonl`) with our 5 scientific-integrity White Circle policies (`recipes/whitecircle/policies.json` via `whitehalo run score-offline-grpo`), blend `0.80 × verifier_reward + 0.20 × whitecircle_integrity` (`blend_whitecircle_rewards.py`), and run Halo 1.3.0 Offline-GRPO (`loss_type: dapo`, `advantage_method: quantile_norm`).
    - **Stage 3 — Iterative On-Policy / Online Env-GRPO & 3-Seed Held-Out + External Benchmarks:** Run a fresh on-policy rollout round (or Halo Online Env-GRPO) from the Stage 1/2 checkpoint and evaluate on our strictly held-out 72-task 3-seed manifest (`eval/run_heldout_eval.py`) plus external BixBench (`205` tasks, base `30.24%`), RetroBench (`150` test targets, base `0/150`), and LAB-Bench.
 
+## Post-Training Results Summary ([`reports/POSTTRAIN_EVAL_SUMMARY.md`](reports/POSTTRAIN_EVAL_SUMMARY.md))
+
+| Benchmark | Base | Stage 1 SFT (`8×H200 EP=8`) | Stage 2a (`kl=0` ablation) | **Stage 2b KL LoRA (`4×H200`)** | Stage 2c KL Full-Param (`8×H200 EP=8`) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **BioLab Held-Out (Primary, 3-seed, 54 eps)** | 35.19% | 53.70% (`+18.52 pp`) | 0.00% *(collapsed)* | **55.56% (`+20.37 pp`)** | 53.70% (`+18.52 pp`; `methyl 83.3%`) |
+| **MolBio Held-Out (18×3 = 54 eps)** | 37.04% | **44.44% (`+7.41 pp`)** | — | 40.74% (`+3.70 pp`) | 42.59% (`+5.56 pp`; `d2 Gibson 83.3%`) |
+| **RetroGen Held-Out (18×3 = 54 eps)** | 53.70% | **79.63% (`+25.93 pp`)** | — | **79.63% (`+25.93 pp`)** | 77.78% (`+24.07 pp`) |
+| **3-Suite Bio/Mol/Retro Combined (162 eps)** | 41.98% | **59.26% (`+17.28 pp`)** | — | 58.64% (`+16.67 pp`) | 58.02% (`+16.05 pp`) |
+| **ChemOpt v3 Held-Out (18×3 = 54 eps)** | **51.85%** | 44.44% *(prec `58.5%`)* | — | 40.74% | — |
+| **RetroBench-150 Official Test (`LiteFold`)** | 2.00% (`3/150`) | 10.67% (`16/150`, `5.33×`) | — | **11.33% (`17/150`, `5.67×`)** | 9.33% (`14/150`, `4.67×`) |
+| **LAB-Bench OOD (1,460 Qs, overall / macro)** | 37.95% / 36.11% | **39.45% / 38.45%** | — | 38.15% / 37.91% | 37.74% / 38.04% (`Cloning 21.2%`) |
+| **BixBench OOD (`submit_answer` precision)** | 51.0% *(48.2% paired)* | — | — | **60.0%** *(59 capsules)* | **60.0%** *(49 clean paired; 30.6% vs 32.7% overall)* |
+
+- **White Circle Offline Scoring:** `1,002/1,002` groups (`7,219/7,219` completions) scored across 5 custom scientific-integrity policies with `0` errors (`97` flagged = `1.34%`: 60 repetitive loops, 23 fabricated/uncomputed, 13 false verification claims, 8 skipped QC; [`reports/WHITE_CIRCLE_OFFLINE_SCORING_REPORT.json`](reports/WHITE_CIRCLE_OFFLINE_SCORING_REPORT.json)).
+- **Key Offline-GRPO Finding:** Running Offline-GRPO from Stage 1 SFT over Base-sampled rollouts with `kl_beta=0.0` causes multi-turn collapse (Stage 2a, `0/54` BioLab, `grad_norm` spike to `128.8`); enabling KL anchoring (`kl_beta=0.05`, `min_log_prob=-1.5/-1.6`, `max_grad_norm=0.5`, conservative LR) completely stabilizes both LoRA (Stage 2b) and Full-Param `8× H200 EP=8` (Stage 2c).
+
 ## Current Calibration & Unified Team Status (`reports/TEAM_V3_AUDIT_REPORT.json`, HF `curated_v3/`)
 
 | Domain | All Calibrated | `2–6/8` Band | **Balanced RL Pool** | On-Policy SFT | Teacher SFT | **Kickstart SFT** | **Offline-GRPO Groups (Completions)** |
@@ -44,7 +62,8 @@ Post-train **`google/gemma-4-26B-A4B-it`** with **Halo 1.3.0** to substantially 
 
 - `envs/` — Portable environment generators and Modal calibration runners (`biolab/`, `retrogen/`, `chemopt/`, `molbio/`).
 - `calibration/` — Gemma 4 vLLM Modal server, live calibration tally (`tally_calibrated_envs.py`), Halo dataset assembler (`assemble_and_audit_datasets.py`), and unified 3-teammate `curated_v3` builder (`build_curated_team_v3.py`).
-- `reports/` — Unified team audit (`TEAM_V3_AUDIT_REPORT.json`, `TEAM_V3_SUMMARY_TABLES.md`, `BALANCED_RL_POOL_TEAM_V3.jsonl`), prior v1/v2 audit reports, and H200 vLLM FP8/saturation benchmark (`vllm_h200_benchmark.json`).
+- `reports/` — Final post-training & benchmark report (`POSTTRAIN_EVAL_SUMMARY.{md,json}`), White Circle scoring report (`WHITE_CIRCLE_OFFLINE_SCORING_REPORT.json`), Halo training metrics (`stage1_sft_metrics.json`, `stage2*_metrics.json`), unified team audit (`TEAM_V3_AUDIT_REPORT.json`, `TEAM_V3_SUMMARY_TABLES.md`, `BALANCED_RL_POOL_TEAM_V3.jsonl`), prior v1/v2 audit reports, and H200 vLLM FP8/saturation benchmark (`vllm_h200_benchmark.json`).
+- `training/` — Modal Halo 1.3.0 training & HF export launcher (`run_halo_modal.py`).
 - `recipes/` — Halo 1.3.0 `bf16` SFT, Offline-GRPO, and Online Env-GRPO YAML recipes, recipe validator (`validate_recipes.py`), plus `recipes/whitecircle/` scientific-integrity policies and offline reward-blending pipeline.
 - `eval/` — Reproducible 3-seed evaluation scripts comparing base `google/gemma-4-26B-A4B-it` vs post-trained checkpoints.
 - `AGENTS.md` — Team & coding-agent coordination rules, disjoint seed/offset/branch lanes, and environment-hardening playbook.
