@@ -205,7 +205,8 @@ def eval_molbio(base_url: str, model: str, out_dir: Path, seeds: list[int], conc
                         submitted = True
                         try:
                             d = json.loads(args["design_json"]) if isinstance(args.get("design_json"), str) else args.get("design_json", {})
-                            passed = bool(eval_fn(task, d).get("passed"))
+                            ev = eval_fn(task, d)
+                            passed = bool(ev.get("all_pass") if "all_pass" in ev else ev.get("passed"))
                         except Exception:
                             passed = False
                         out = "Recorded."
@@ -446,10 +447,14 @@ def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[
 
 def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: int = 24) -> dict:
     rt = load_retrogen_runtime("/data/hf_jobs_cache/retrogen_v1")
-    url = "https://huggingface.co/datasets/LiteFold/RetroEnv-Curated/resolve/main/tasks-private/test.jsonl"
-    req = urllib.request.Request(url, headers={"User-Agent": "halo-eval/1.0"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        test_rows = [json.loads(l) for l in r.read().decode("utf-8").splitlines() if l.strip()][:150]
+    local_rb = Path("/data/hf_jobs_cache/retrogen_v1/retrobench_official_test_150.jsonl")
+    if local_rb.exists():
+        test_rows = [json.loads(l) for l in local_rb.read_text(encoding="utf-8").splitlines() if l.strip()][:150]
+    else:
+        url = "https://huggingface.co/datasets/LiteFold/RetroEnv-Curated/resolve/main/tasks-private/test.jsonl"
+        req = urllib.request.Request(url, headers={"User-Agent": "halo-eval/1.0"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            test_rows = [json.loads(l) for l in r.read().decode("utf-8").splitlines() if l.strip()][:150]
 
     def _one(idx: int, row: dict) -> dict:
         t = _canon(row["target_smiles"])

@@ -20,7 +20,7 @@ MODEL_REV="${MODEL_REV:-main}"
 MODEL_DIR="${MODEL_DIR:-/tmp/stage1_local}"
 RECIPE="${RECIPE:-/workspace/bio_posttrain/recipes/stage3_env_grpo_gemma4_26b_biochem_ep4.yaml}"
 OUT_DIR="${OUT_DIR:-/tmp/checkpoints/stage3-env-grpo-biochem-ep4}"
-HF_OUT_REPO="${HF_OUT_REPO:-Codcordance/gemma-4-26b-a4b-bio-halo-stage3}"
+HF_OUT_REPO="${HF_OUT_REPO:-hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3}"
 HF_OUT_BRANCH="${HF_OUT_BRANCH:-main}"
 EXTRA_ARGS=("$@")
 
@@ -139,7 +139,8 @@ done
 echo "=== [6/7] Launching Halo 1.3.0 Online Environmental GRPO (EP=4, GPUs 0-3) ==="
 mkdir -p "${OUT_DIR}"
 WATCHER_PID=""
-SUPER_SQUASH_AFTER_UPLOAD="${SUPER_SQUASH_AFTER_UPLOAD:-1}"
+SUPER_SQUASH_AFTER_UPLOAD="${SUPER_SQUASH_AFTER_UPLOAD:-0}"
+TAG_STEP_OFFSET="${TAG_STEP_OFFSET:-0}"
 if [ "${SKIP_UPLOAD:-0}" != "1" ]; then
   python3 -u - <<PY &
 import os, shutil, time
@@ -151,6 +152,7 @@ repo_id = "${HF_OUT_REPO}"
 branch = "${HF_OUT_BRANCH}"
 model_dir = Path("${MODEL_DIR}")
 super_squash = "${SUPER_SQUASH_AFTER_UPLOAD}" == "1"
+tag_offset = int("${TAG_STEP_OFFSET}")
 log_file = Path("/tmp/ckpt_watcher.log")
 api = HfApi(token=os.environ["HF_TOKEN"])
 api.create_repo(repo_id=repo_id, repo_type="model", private=True, exist_ok=True)
@@ -180,6 +182,9 @@ while True:
             continue
         # Wait 10s to make sure all safetensors shards finished flushing
         time.sleep(10)
+        local_step = int(c.name.split("-")[-1])
+        global_step = local_step + tag_offset
+        tag_name = f"step-{global_step}"
         stage_dir = Path(f"/tmp/hf_stage_{c.name}")
         if stage_dir.exists():
             shutil.rmtree(stage_dir)
@@ -192,25 +197,37 @@ while True:
             if not (stage_dir / fname).exists() and (model_dir / fname).exists():
                 os.symlink((model_dir / fname).resolve(), stage_dir / fname)
         try:
-            wlog(f"Uploading {c.name} to {repo_id}@{branch}...")
-            api.upload_folder(
+            wlog(f"Uploading {c.name} (-> tag {tag_name}) to {repo_id}@{branch}...")
+            cinfo = api.upload_folder(
                 folder_path=str(stage_dir),
                 repo_id=repo_id,
                 repo_type="model",
                 revision=branch,
-                commit_message=f"Auto-upload Online Env-GRPO EP=4 {c.name}",
+                commit_message=f"Auto-upload Online Env-GRPO EP=4 {tag_name} (local {c.name})",
             )
             uploaded.add(c.name)
-            wlog(f"Uploaded {c.name} OK!")
+            commit_oid = getattr(cinfo, "oid", None) or branch
+            try:
+                api.create_tag(
+                    repo_id=repo_id,
+                    repo_type="model",
+                    tag=tag_name,
+                    revision=commit_oid,
+                    tag_message=f"Online Env-GRPO EP=4 {tag_name} (local {c.name})",
+                    exist_ok=True,
+                )
+                wlog(f"Uploaded & tagged {tag_name} ({str(commit_oid)[:10]}) OK!")
+            except Exception as tag_exc:
+                wlog(f"Uploaded {c.name} OK, tag {tag_name} warning: {tag_exc}")
             if super_squash:
                 try:
                     api.super_squash_history(
                         repo_id=repo_id,
                         repo_type="model",
                         branch=branch,
-                        commit_message=f"Online Env-GRPO EP=4 {c.name} (squashed for 100GB free-tier quota)",
+                        commit_message=f"Online Env-GRPO EP=4 {tag_name} (squashed for 100GB free-tier quota)",
                     )
-                    wlog(f"Squashed history at {c.name} OK (keeps repo at ~48 GB).")
+                    wlog(f"Squashed history at {tag_name} OK (keeps repo at ~48 GB).")
                 except Exception as sq_exc:
                     wlog(f"Warning: super_squash_history skipped for {c.name}: {sq_exc}")
         except Exception as exc:
@@ -284,25 +301,41 @@ for fname in ("tokenizer.json", "tokenizer_config.json", "processor_config.json"
     if not (stage_dir / fname).exists() and (Path("${MODEL_DIR}") / fname).exists():
         os.symlink((Path("${MODEL_DIR}") / fname).resolve(), stage_dir / fname)
 
-print("Uploading clean checkpoint files:", sorted(p.name for p in stage_dir.iterdir()))
-api.upload_folder(
+local_step = int(latest.name.split("-")[-1])
+global_step = local_step + int("${TAG_STEP_OFFSET:-0}")
+tag_name = f"step-{global_step}"
+print(f"Uploading clean checkpoint files ({tag_name}):", sorted(p.name for p in stage_dir.iterdir()))
+cinfo = api.upload_folder(
     folder_path=str(stage_dir),
     repo_id=repo_id,
     repo_type="model",
     revision=branch,
-    commit_message=f"Upload Online Env-GRPO EP=4 {latest.name}",
+    commit_message=f"Upload Online Env-GRPO EP=4 {tag_name} (local {latest.name})",
 )
-if "${SUPER_SQUASH_AFTER_UPLOAD:-1}" == "1":
+commit_oid = getattr(cinfo, "oid", None) or branch
+try:
+    api.create_tag(
+        repo_id=repo_id,
+        repo_type="model",
+        tag=tag_name,
+        revision=commit_oid,
+        tag_message=f"Online Env-GRPO EP=4 {tag_name} (local {latest.name})",
+        exist_ok=True,
+    )
+    print(f"HF_TAG_CREATED: {repo_id}@{tag_name} ({str(commit_oid)[:10]})")
+except Exception as tag_exc:
+    print(f"Warning: final tag {tag_name} skipped: {tag_exc}")
+if "${SUPER_SQUASH_AFTER_UPLOAD:-0}" == "1":
     try:
         api.super_squash_history(
             repo_id=repo_id,
             repo_type="model",
             branch=branch,
-            commit_message=f"Online Env-GRPO EP=4 {latest.name} (squashed for 100GB free-tier quota)",
+            commit_message=f"Online Env-GRPO EP=4 {tag_name} (squashed for 100GB free-tier quota)",
         )
     except Exception as sq_exc:
         print(f"Warning: final super_squash_history skipped: {sq_exc}")
-print(f"HF_UPLOAD_COMPLETE: {repo_id}@{branch} ({latest.name})")
+print(f"HF_UPLOAD_COMPLETE: {repo_id}@{branch} ({tag_name})")
 PY
 
 exit "${TRAIN_RC}"

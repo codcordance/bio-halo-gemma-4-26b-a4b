@@ -4,7 +4,7 @@
 **W&B Project:** https://wandb.ai/remy-siahaan/halo  
 **Private HF Model Repos:**
 - `hackhalogemmabio/gemma-4-26b-a4b-bio-halo` (`@main` = Stage 1 SFT `bf16`, `sha=aa3b345f`; `@stage2b-offline-grpo-kl-lora` = Stage 2b KL-GRPO LoRA adapter)
-- `Codcordance/gemma-4-26b-a4b-bio-halo-stage3` (`@e7460cd2b2` = Stage 3 Online Env-GRPO Full-Param `EP=4` `checkpoint-10`, `48.10 GB`, private)  
+- `hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3` (`@step-10` = Stage 3 Online Env-GRPO Full-Param `EP=4` `checkpoint-10`, `48.10 GB`, manual-gated on org)  
 **Private HF Dataset Repo:** `hackhalogemmabio/halo-ft-gemma-bio-datasets` (`curated_v3/`, `hf_jobs_cache/`, zero-contamination audited)
 
 ---
@@ -50,12 +50,24 @@
 
 ### C. Stage 3 — Full-Parameter Online Environmental GRPO (`EP=4`, HF Jobs `h200x8`, Run `0659c1ad`)
 
-Running **Halo 1.3.0 Online Environmental GRPO** (`full-ep4`, `bf16`, `AdamWBF16`, 2× vLLM `0.32.0` `TP=2` rollout servers, NCCL weight-sync parity `0.017 nats`, `1,920` live multi-turn episodes across 30 steps) directly on top of **Stage 1 SFT** with anti-`no_submit` shaping (`submission_reward=+0.15`, `turn_overflow_penalty=0.35`) cures the off-policy `no_submit` regression and achieves a clean second-stage jump over Stage 1 SFT ([full step-by-step metrics](stage3_env_grpo_metrics.json)):
+Running **Halo 1.3.0 Online Environmental GRPO** (`full-ep4`, `bf16`, `AdamWBF16`, 2× vLLM `0.32.0` `TP=2` rollout servers, NCCL weight-sync parity `0.017 nats`, `1,920` live multi-turn episodes across 30 steps) directly on top of **Stage 1 SFT** cures the off-policy `no_submit` regression and achieves **4/4 new all-time records** on held-out & external OOD benchmarks after just **10 steps (`hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@step-10`)**:
+
+| Held-Out / External OOD Benchmark (`bf16`, `0` errors) | Base | Stage 1 SFT | Stage 2c Offline-GRPO | **Stage 3 Online Env-GRPO (`step-10`)** |
+|---|---:|---:|---:|---:|
+| **BioLab Held-Out Primary (3-seed, 54 eps)** | `35.19%` (`19/54`) | `53.70%` (`29/54`) | `53.70%` (`29/54`) | **`61.11%` (`33/54`, `+25.93 pp` vs Base / `+7.41 pp` vs SFT)** |
+| ↳ `remy_v7_scrna_de_audit` | `8.33%` | `25.00%` | `41.67%` | **`66.67%` (`8×` Base)** |
+| **RetroGen Held-Out (18×3 = 54 eps)** | `53.70%` (`29/54`) | `79.63%` (`43/54`) | `77.78%` (`42/54`) | **`81.48%` (`44/54`, `+27.78 pp` vs Base / `+1.85 pp` vs SFT)** |
+| **RetroBench-150 Official Test (`LiteFold`)** | `2.00%` (`3/150`) | `10.67%` (`16/150`) | `9.33%` (`14/150`) | **`19.33%` (`29/150`, `9.67×` Base / `+8.66 pp` vs SFT)** |
+| **LAB-Bench OOD (1,460 Qs, `effort=off`)** | `37.95%` | `39.45%` | `37.74%` | **`40.00%` (`+2.05 pp` vs Base / `+0.55 pp` vs SFT; `DbQA 34.04%`)** |
+
+*(MolBio held-out & BixBench full-image eval pending post-continuation: our `step-10` eval caught a `"passed"` vs `"all_pass"` key mismatch in the MolBio verifier wrapper — now fixed in `halo_bio_env.py` and `run_all_evals_local.py` for Ludo's continuation run — and BixBench requires the full R/Bioconductor Modal container for apples-to-apples comparison.)*
+
+**In-training stratified 36-task eval progression ([full step-by-step metrics](stage3_env_grpo_metrics.json)):**
 
 | Stage 3 Eval Checkpoint (`36` stratified BioLab/MolBio/RetroGen tasks) | Verified Pass | Submitted via Tool | Truncation | Eval Reward | BioLab Reward | MolBio Reward | RetroGen Reward | Mean Gen Tokens |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | **Step 0 (Stage 1 SFT baseline, run `5877f7d1`)** | `57.58%` | `72.73%` | `23.08%` | `0.8676` | `0.848` | `0.060` | `1.302` | `7,206` |
-| **Step 10 (`checkpoint-10`, uploaded to HF `e7460cd2b2`)** | **`64.10%`** (`+6.52 pp`) | **`79.49%`** (`+6.76 pp`) | `20.51%` | `0.9926` | `1.029` | **`0.345`** (`5.75×`) | `1.253` | `4,527` (`-37%`) |
+| **Step 10 (`@step-10`, saved on HF org)** | **`64.10%`** (`+6.52 pp`) | **`79.49%`** (`+6.76 pp`) | `20.51%` | `0.9926` | `1.029` | **`0.345`** (`5.75×`) | `1.253` | `4,527` (`-37%`) |
 | **Step 20 (Peak Eval)** | **`66.67%`** (**`+9.09 pp`**) | **`79.49%`** (`+6.76 pp`) | `20.51%` | **`1.0240`** | **`1.174`** (`+0.326`) | `0.242` (`4.0×`) | `1.152` | `4,847` |
 | **Step 30** | `58.97%` (`+1.39 pp`) | **`79.49%`** (`+6.76 pp`) | `20.51%` | `0.9326` | `0.908` | `0.338` (`5.6×`, `0%` trunc) | `1.272` | `4,344` |
 

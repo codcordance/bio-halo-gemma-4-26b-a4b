@@ -37,7 +37,8 @@ MODEL_REPO="${MODEL_REPO:-hackhalogemmabio/gemma-4-26b-a4b-bio-halo}"
 MODEL_REV="${MODEL_REV:-main}"
 HF_OUT_REPO=""
 HF_OUT_BRANCH="main"
-SUPER_SQUASH="${SUPER_SQUASH_AFTER_UPLOAD:-1}"
+SUPER_SQUASH="${SUPER_SQUASH_AFTER_UPLOAD:-0}"
+TAG_STEP_OFFSET="${TAG_STEP_OFFSET:-0}"
 SKIP_SYNC=0
 DETACH=0
 EXTRA_TRAINER_ARGS=()
@@ -55,6 +56,7 @@ while [[ $# -gt 0 ]]; do
     --out-repo) HF_OUT_REPO="$2"; shift 2 ;;
     --out-branch) HF_OUT_BRANCH="$2"; shift 2 ;;
     --super-squash) SUPER_SQUASH="$2"; shift 2 ;;
+    --tag-offset) TAG_STEP_OFFSET="$2"; shift 2 ;;
     --skip-sync) SKIP_SYNC=1; shift ;;
     --detach|-d) DETACH=1; shift ;;
     --) shift; EXTRA_TRAINER_ARGS+=("$@"); break ;;
@@ -91,7 +93,7 @@ else
   MAX_STEPS="${MAX_STEPS:-30}"
   TIMEOUT="${TIMEOUT:-155m}"
   JOB_NAME="stage3-env-grpo-biochem-ep4"
-  HF_OUT_REPO="${HF_OUT_REPO:-${HF_USER}/gemma-4-26b-a4b-bio-halo-stage3}"
+  HF_OUT_REPO="${HF_OUT_REPO:-hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3}"
   SKIP_UPLOAD_ENV="0"
   EXTRA_TRAINER_ARGS+=(--max_steps="${MAX_STEPS}" --save_steps="${SAVE_STEPS}" --eval_steps="${EVAL_STEPS}")
 fi
@@ -155,6 +157,7 @@ exec uvx --from huggingface_hub hf jobs run \
   --env "HF_OUT_BRANCH=${HF_OUT_BRANCH}" \
   --env "SKIP_UPLOAD=${SKIP_UPLOAD_ENV}" \
   --env "SUPER_SQUASH_AFTER_UPLOAD=${SUPER_SQUASH}" \
+  --env "TAG_STEP_OFFSET=${TAG_STEP_OFFSET}" \
   --env "WANDB_ENTITY=${WANDB_ENTITY:-remy-siahaan}" \
   --env "WANDB_PROJECT=${WANDB_PROJECT:-halo}" \
   -v hf://datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets:/data:ro \

@@ -875,8 +875,9 @@ class BioChemEnvironment(NativeToolUseEnvironment):
             design = self._parse_json_obj(design_json)
             st = self._ep_state[traj.info["_ep_uid"]]
             res = st["molbio_eval_fn"](st["molbio_task"], design)
-            passed = bool(res.get("passed"))
-            detail = "molbio_pass" if passed else f"molbio_fail:{str(res.get('failures', []))[:120]}"
+            passed = bool(res.get("all_pass") if "all_pass" in res else res.get("passed"))
+            fails = res.get("failed_checks", res.get("failures", []))
+            detail = "molbio_pass" if passed else f"molbio_fail:{str(fails)[:120]}"
         except Exception as exc:
             passed = False
             detail = f"molbio_parse_err:{exc}"

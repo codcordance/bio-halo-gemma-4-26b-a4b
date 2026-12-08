@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-08T16:35:00Z",
+  "generated_utc": "2026-12-08T19:07:00Z",
   "base_model": "google/gemma-4-26B-A4B-it",
   "framework": "Halo 1.3.0 (public.ecr.aws/whitecircle/halo:hopper-1.3.0)",
   "serving": "vLLM 0.32.0 bf16 (gemma4 tool/reasoning parsers + gemma4-reasoning-effort.jinja)",
@@ -8,8 +8,9 @@
     "model_repo": "hackhalogemmabio/gemma-4-26b-a4b-bio-halo",
     "main_branch_stage1_sft_bf16_sha": "aa3b345f26e32083e6a204da69cb442d9a758054",
     "stage2b_kl_lora_branch": "stage2b-offline-grpo-kl-lora",
-    "stage3_online_env_grpo_repo": "Codcordance/gemma-4-26b-a4b-bio-halo-stage3",
-    "stage3_online_env_grpo_ckpt10_sha": "e7460cd2b2a661b96713c9e6178f0aeb87dc8e75",
+    "stage3_online_env_grpo_repo": "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3",
+    "stage3_online_env_grpo_step10_tag": "step-10",
+    "stage3_online_env_grpo_gated_manual": true,
     "private": true
   },
   "wandb_project": "https://forge.coreweave.com/wandb/remy-siahaan/halo",
@@ -116,7 +117,8 @@
       "stage1_sft": {"mean_pct": 53.70, "std_pct": 3.21, "delta_vs_base_pp": 18.52, "per_seed": {"42": 50.0, "43": 55.56, "44": 55.56}, "by_family": {"flow_audit": 83.33, "methyl_audit": 41.67, "hic_audit": 22.22, "paired_splicing": 100.0, "scrna_de_audit": 25.0}},
       "stage2a_kl0_ablation": {"mean_pct": 0.0, "std_pct": 0.0, "note": "Collapsed without KL"},
       "stage2b_kl_lora": {"mean_pct": 55.56, "std_pct": 9.62, "delta_vs_base_pp": 20.37, "delta_vs_s1_pp": 1.85, "per_seed": {"42": 61.11, "43": 61.11, "44": 44.44}, "by_family": {"flow_audit": 91.67, "methyl_audit": 58.33, "hic_audit": 0.0, "paired_splicing": 55.56, "scrna_de_audit": 58.33}},
-      "stage2c_kl_fullparam_ep8": {"mean_pct": 53.70, "std_pct": 12.83, "delta_vs_base_pp": 18.52, "per_seed": {"42": 61.11, "43": 61.11, "44": 38.89}, "by_family": {"flow_audit": 66.67, "methyl_audit": 83.33, "hic_audit": 11.11, "paired_splicing": 55.56, "scrna_de_audit": 41.67}}
+      "stage2c_kl_fullparam_ep8": {"mean_pct": 53.70, "std_pct": 12.83, "delta_vs_base_pp": 18.52, "per_seed": {"42": 61.11, "43": 61.11, "44": 38.89}, "by_family": {"flow_audit": 66.67, "methyl_audit": 83.33, "hic_audit": 11.11, "paired_splicing": 55.56, "scrna_de_audit": 41.67}},
+      "stage3_online_env_grpo_step10": {"mean_pct": 61.11, "std_pct": 16.67, "delta_vs_base_pp": 25.93, "delta_vs_s1_pp": 7.41, "per_seed": {"42": 77.78, "43": 61.11, "44": 44.44}, "by_family": {"flow_audit": 66.67, "methyl_audit": 66.67, "hic_audit": 22.22, "paired_splicing": 77.78, "scrna_de_audit": 66.67}, "errors": 0}
     },
     "molbio_heldout_18x3": {
       "base": {"pass": 20, "total": 54, "pct": 37.04, "d1_pct": 11.11, "d2_pct": 55.56, "d3_pct": 44.44},
@@ -128,7 +130,8 @@
       "base": {"pass": 29, "total": 54, "pct": 53.70, "by_sub": {"green": 50.0, "partner_hard": 83.3, "green_multi_excl_hard": 33.3, "reagent_partner": 88.9, "route_repair": 11.1}},
       "stage1_sft": {"pass": 43, "total": 54, "pct": 79.63, "delta_vs_base_pp": 25.93, "by_sub": {"green": 91.7, "partner_hard": 75.0, "green_multi_excl_hard": 83.3, "reagent_partner": 100.0, "route_repair": 44.4}},
       "stage2b_kl_lora": {"pass": 43, "total": 54, "pct": 79.63, "delta_vs_base_pp": 25.93, "by_sub": {"green": 100.0, "partner_hard": 50.0, "green_multi_excl_hard": 75.0, "reagent_partner": 100.0, "route_repair": 77.8}},
-      "stage2c_kl_fullparam_ep8": {"pass": 42, "total": 54, "pct": 77.78, "delta_vs_base_pp": 24.07, "by_sub": {"green": 100.0, "partner_hard": 75.0, "green_multi_excl_hard": 66.7, "reagent_partner": 77.8, "route_repair": 66.7}}
+      "stage2c_kl_fullparam_ep8": {"pass": 42, "total": 54, "pct": 77.78, "delta_vs_base_pp": 24.07, "by_sub": {"green": 100.0, "partner_hard": 75.0, "green_multi_excl_hard": 66.7, "reagent_partner": 77.8, "route_repair": 66.7}},
+      "stage3_online_env_grpo_step10": {"pass": 44, "total": 54, "pct": 81.48, "delta_vs_base_pp": 27.78, "delta_vs_s1_pp": 1.85, "submit_rate_pct": 94.44, "by_sub": {"green": 100.0, "partner_hard": 66.67, "green_multi_excl_hard": 91.67, "reagent_partner": 100.0, "route_repair": 44.44}}
     },
     "chemopt_v3_heldout_18x3": {
       "base": {"pass": 28, "total": 54, "pct": 51.85, "submit_precision_pct": 56.0, "oracle_b_agree_pct": 78.6},
@@ -140,14 +143,16 @@
       "base": {"overall_pct": 37.95, "macro_pct": 36.11, "CloningScenarios": 9.09, "ProtocolQA": 59.26, "SeqQA": 40.67, "LitQA2": 40.20, "DbQA": 31.35},
       "stage1_sft": {"overall_pct": 39.45, "macro_pct": 38.45, "delta_overall_pp": 1.50, "delta_macro_pp": 2.34, "CloningScenarios": 18.18, "ProtocolQA": 60.19, "SeqQA": 44.33, "LitQA2": 38.19, "DbQA": 31.35},
       "stage2b_kl_lora": {"overall_pct": 38.15, "macro_pct": 37.91, "delta_overall_pp": 0.20, "delta_macro_pp": 1.80, "CloningScenarios": 18.18, "ProtocolQA": 60.19, "SeqQA": 42.00, "LitQA2": 39.20, "DbQA": 30.00},
-      "stage2c_kl_fullparam_ep8": {"overall_pct": 37.74, "macro_pct": 38.04, "delta_overall_pp": -0.21, "delta_macro_pp": 1.93, "CloningScenarios": 21.21, "ProtocolQA": 59.26, "SeqQA": 41.83, "LitQA2": 38.69, "DbQA": 29.23}
+      "stage2c_kl_fullparam_ep8": {"overall_pct": 37.74, "macro_pct": 38.04, "delta_overall_pp": -0.21, "delta_macro_pp": 1.93, "CloningScenarios": 21.21, "ProtocolQA": 59.26, "SeqQA": 41.83, "LitQA2": 38.69, "DbQA": 29.23},
+      "stage3_online_env_grpo_step10": {"overall_pct": 40.00, "macro_pct": 37.40, "delta_overall_pp": 2.05, "delta_vs_s1_overall_pp": 0.55, "CloningScenarios": 12.12, "ProtocolQA": 58.33, "SeqQA": 43.83, "LitQA2": 38.69, "DbQA": 34.04, "errors": 0}
     },
     "retrobench_150_official_test_targets": {
       "conditions": "LiteFold/RetroEnv-Curated tasks-private/test.jsonl (150 targets), evaluated in RDKit/PaRoutes 600-template workbench, max_turns=10, temp=0.2, reasoning_effort=low",
       "base": {"pass": 3, "total": 150, "pct": 2.00, "errors": 11},
       "stage1_sft": {"pass": 16, "total": 150, "pct": 10.67, "multiplier": 5.33, "errors": 0},
       "stage2b_kl_lora": {"pass": 17, "total": 150, "pct": 11.33, "multiplier": 5.67, "errors": 0},
-      "stage2c_kl_fullparam_ep8": {"pass": 14, "total": 150, "pct": 9.33, "multiplier": 4.67, "errors": 0}
+      "stage2c_kl_fullparam_ep8": {"pass": 14, "total": 150, "pct": 9.33, "multiplier": 4.67, "errors": 0},
+      "stage3_online_env_grpo_step10": {"pass": 29, "total": 150, "pct": 19.33, "multiplier": 9.67, "delta_vs_s1_pp": 8.66, "submit_rate_pct": 64.67, "errors": 0, "note": "Evaluated with strict 600-template RDKit verifier (no reference-step fallback) on exact LiteFold/RetroEnv-Curated tasks-private/test.jsonl"}
     },
     "bixbench_ood": {
       "base_raw_205": {"correct": 62, "total": 205, "pct": 30.24, "submit_correct": 50, "submit_total": 98, "submit_precision_pct": 51.02, "submit_rate_pct": 47.80, "non_timeout_correct": 60, "non_timeout_total": 190, "non_timeout_pct": 31.58, "timeouts": 15},
