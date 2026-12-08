@@ -41,7 +41,7 @@ Post-train **`google/gemma-4-26B-A4B-it`** with **Halo 1.3.0** to substantially 
 | **ChemOpt v3 Held-Out (18×3 = 54 eps)** | **51.85%** | 44.44% *(prec `58.5%`)* | — | 40.74% | — |
 | **RetroBench-150 Official Test (`LiteFold`)** | 2.00% (`3/150`) | 10.67% (`16/150`, `5.33×`) | — | **11.33% (`17/150`, `5.67×`)** | 9.33% (`14/150`, `4.67×`) |
 | **LAB-Bench OOD (1,460 Qs, overall / macro)** | 37.95% / 36.11% | **39.45% / 38.45%** | — | 38.15% / 37.91% | 37.74% / 38.04% (`Cloning 21.2%`) |
-| **BixBench OOD (`submit_answer` precision)** | 51.0% *(48.2% paired)* | — | — | **60.0%** *(59 capsules)* | **60.0%** *(49 clean paired; 30.6% vs 32.7% overall)* |
+| **BixBench OOD (Full `205/205` / `submit` prec)** | **31.22% clean** (`30.24%` raw) / `49.5%` | — | — | `20.34%` *(59 pre-fix)* / `60.0%` | `26.83%` (`55/205`) / **`58.3%`** *(rate `35.1%`)* |
 
 - **White Circle Offline Scoring:** `1,002/1,002` groups (`7,219/7,219` completions) scored across 5 custom scientific-integrity policies with `0` errors (`97` flagged = `1.34%`: 60 repetitive loops, 23 fabricated/uncomputed, 13 false verification claims, 8 skipped QC; [`reports/WHITE_CIRCLE_OFFLINE_SCORING_REPORT.json`](reports/WHITE_CIRCLE_OFFLINE_SCORING_REPORT.json)).
 - **Key Offline-GRPO Finding:** Running Offline-GRPO from Stage 1 SFT over Base-sampled rollouts with `kl_beta=0.0` causes multi-turn collapse (Stage 2a, `0/54` BioLab, `grad_norm` spike to `128.8`); enabling KL anchoring (`kl_beta=0.05`, `min_log_prob=-1.5/-1.6`, `max_grad_norm=0.5`, conservative LR) completely stabilizes both LoRA (Stage 2b) and Full-Param `8× H200 EP=8` (Stage 2c).

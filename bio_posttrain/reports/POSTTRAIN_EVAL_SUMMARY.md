@@ -39,8 +39,12 @@
 | ↳ `LitQA2` (199 Qs) | **`40.20%`** | `38.19%` | `39.20%` | `38.69%` |
 | ↳ `DbQA` (520 Qs) | **`31.35%`** | **`31.35%`** | `30.00%` | `29.23%` |
 | **RetroBench-150 Official Test Targets** *(RDKit/PaRoutes 600-template verifier, `max_turns=10`)* | `2.00%` (`3/150`) | `10.67%` (`16/150`, `5.33×`) | **`11.33%` (`17/150`, `5.67×`, 0 errs)** | `9.33%` (`14/150`, `4.67×`, 0 errs) |
-| **BixBench OOD — `submit_answer` precision** | `48.15%` (`13/27` paired) / `51.0%` (205) | — | **`60.00%`** (`12/20`) | **`60.00%`** (`12/20`, **`+11.85 pp`**) |
-| **BixBench OOD — Overall paired** | `32.65%` (`16/49`) / `30.24%` (`62/205`) | — | `20.34%` (`12/59`, pre-fix) | `30.61%` (`15/49`, `0` errs, 32k guard) |
+| **BixBench OOD — Full `205/205` Overall** | `30.24%` (`62/205` raw) / **`31.22%`** (`64/205` clean*) | — | `20.34%` (`12/59`, pre-fix) | `26.83%` (`55/205`, `-4.39 pp` vs clean) |
+| ↳ `submit_answer` precision (rate) | `51.02%` (`47.8%`) / `49.52%` (`51.2%` clean) | — | `60.00%` (`12/20`) | **`58.33%`** (`42/72`, **`+8.81 pp`**; rate `35.1%`) |
+| ↳ Paired both-submitted (`n=53`) | `60.38%` (`32/53`) | — | — | **`62.26%`** (`33/53`, `+1.89 pp`) |
+| ↳ Paired non-timeout/non-error (`n=126`) | **`38.10%`** (`48/126`) | — | — | `34.13%` (`43/126`, `-3.97 pp`) |
+
+*\*Base clean (`64/205 = 31.22%`): reran 14/15 Dec-3 Base timeouts at `episode_timeout=900s` (`2/14 -> 4/14`, `+2` correct; `bix-3-q4` OOMed 6 GiB CPU worker). Head-to-head vs Base clean across all 205 questions: `47` both correct, `17` Base-only, `8` Stage 2c-only, `133` both wrong. As on ChemOpt v3, Stage 2c achieves higher precision when submitting (`58.33%` vs `49.52%`) but submits much less frequently (`35.1%` vs `51.2%`), hitting 75 timeouts and 37 max-turn cutoffs.*
 
 ---
 
@@ -52,6 +56,6 @@
 2. **Critical Offline-GRPO Ablation (`kl_beta=0.0` vs `kl_beta=0.05`):**
    - **Stage 2a (`kl_beta=0.0`, `min_log_prob=-3.0`, `lr=2e-6`):** Initializing Offline-GRPO from Stage 1 SFT on Base-sampled trajectories without KL caused severe off-policy distribution shift (`positive/logps_mean` dropped `-0.39 → -1.45`, `grad_norm` spiked to `128.8`), collapsing multi-turn tool generation to `0/54` on BioLab (both `checkpoint-55` and `checkpoint-108`).
    - **Stage 2b (`kl_beta=0.05`, LoRA `r=64`, `min_log_prob=-1.6`, `max_grad_norm=0.5`):** Live k3 KL anchoring completely cured collapse (`eval_positive/logps` rose `+0.190 nats` above S1 ref, `kl_mean=0.216`) and achieved our **#1 Primary 3-seed BioLab (`55.56%`, `+20.37 pp`)** and **#1 RetroBench-150 (`11.33%`, `5.67×`)**.
-   - **Stage 2c (`kl_beta=0.05`, Full-Param `8× H200` `EP=8`, `min_log_prob=-1.5`, `lr=1e-6`, `max_grad_norm=0.5`, 1.0 epoch on `BIO_OFFLINE_GRPO_CORE_WC_V3`):** Rock-solid through 59/59 steps (`eval_loss=-0.0112`, `eval_positive/logps` `+0.308 nats` vs ref, `kl_mean=0.305`), setting new highs on **`methyl_audit` (`83.3%`)**, **`MolBio d2` Gibson (`83.3%`)**, and **`LAB-Bench CloningScenarios` (`21.21%`)**, while achieving **`60.0%` `submit_answer` precision** on BixBench (`+11.85 pp` over paired Base).
+   - **Stage 2c (`kl_beta=0.05`, Full-Param `8× H200` `EP=8`, `min_log_prob=-1.5`, `lr=1e-6`, `max_grad_norm=0.5`, 1.0 epoch on `BIO_OFFLINE_GRPO_CORE_WC_V3`):** Rock-solid through 59/59 steps (`eval_loss=-0.0112`, `eval_positive/logps` `+0.308 nats` vs ref, `kl_mean=0.305`), setting new highs on **`methyl_audit` (`83.3%`)**, **`MolBio d2` Gibson (`83.3%`)**, and **`LAB-Bench CloningScenarios` (`21.21%`)**, while achieving **`58.33%` `submit_answer` precision** on full 205/205 BixBench (`+8.81 pp` over clean Base `49.52%`), though overall BixBench is `55/205 = 26.83%` vs clean Base `64/205 = 31.22%` due to lower submit rate (`35.1%` vs `51.2%`) and off-policy Base-sampled RL traces.
 3. **Clear Next Step for Stage 3 (Online Env-GRPO / On-Policy Iteration):**
    - Both Stage 2b and Stage 2c prove KL-anchored Offline-GRPO works cleanly over off-policy Base traces, with the remaining ceiling (`ChemOpt no_submit` and BixBench 25-turn completion rate) directly addressable via **on-policy trajectory collection from Stage 1 SFT / Online Env-GRPO** with White Circle live scoring.

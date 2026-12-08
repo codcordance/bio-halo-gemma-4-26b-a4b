@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 from pathlib import Path
@@ -153,7 +154,7 @@ Example Output: <grade> correct </grade>
 """
 
 
-def _trim_messages_to_budget(messages: list[dict], max_chars: int = 80000) -> list[dict]:
+def _trim_messages_to_budget(messages: list[dict], max_chars: int = 64000) -> list[dict]:
     """Ensure multi-turn history stays safely inside vLLM's 32,768-token context window."""
     total = sum(len(json.dumps(m, ensure_ascii=False)) for m in messages)
     if total <= max_chars or len(messages) <= 4:
@@ -484,7 +485,7 @@ def run_capsule(
                     base_url=agent_base_url,
                     api_key=agent_api_key,
                     model_id=agent_model,
-                    messages=_trim_messages_to_budget(extract_msgs, max_chars=75000),
+                    messages=_trim_messages_to_budget(extract_msgs, max_chars=60000),
                     tools=None,
                     max_tokens=512,
                     temperature=0.0,
@@ -565,6 +566,7 @@ def main(
     only_question_ids: str = "",
     concurrency: int = 12,
     max_turns: int = 25,
+    episode_timeout: int = 900,
     reasoning_effort: str = "medium",
     output_dir: str = "/tmp/halo-bio-eval/stage2_grpo_bixbench",
 ) -> None:
@@ -628,28 +630,30 @@ def main(
     t0 = time.monotonic()
     total_modal = 0.0
     total_judge = 0.0
-    for i in range(0, len(selected_capsules), concurrency):
-        wave = selected_capsules[i : i + concurrency]
-        handles = [
-            (
-                cuuid,
-                run_capsule.spawn(
-                    capsule_uuid=cuuid,
-                    data_folder=dfolder,
-                    questions=qs,
-                    agent_base_url=agent_base_url,
-                    agent_api_key=agent_key,
-                    agent_model=agent_model,
-                    openrouter_api_key=or_key,
-                    max_turns=max_turns,
-                    reasoning_effort=reasoning_effort,
-                ),
-            )
-            for cuuid, dfolder, qs in wave
-        ]
-        for cuuid, h in handles:
+    done_in_run = 0
+
+    def _run_one(item: tuple[str, str, list[dict]]) -> tuple[str, dict]:
+        cuuid, dfolder, qs = item
+        res = run_capsule.remote(
+            capsule_uuid=cuuid,
+            data_folder=dfolder,
+            questions=qs,
+            agent_base_url=agent_base_url,
+            agent_api_key=agent_key,
+            agent_model=agent_model,
+            openrouter_api_key=or_key,
+            max_turns=max_turns,
+            episode_timeout=episode_timeout,
+            reasoning_effort=reasoning_effort,
+        )
+        return cuuid, res
+
+    with ThreadPoolExecutor(max_workers=max(1, concurrency)) as pool:
+        futs = {pool.submit(_run_one, item): item[0] for item in selected_capsules}
+        for fut in as_completed(futs):
+            cuuid = futs[fut]
             try:
-                cap_res = h.get()
+                _, cap_res = fut.result()
             except Exception as ex:
                 print(f"  [CAPSULE ERROR {cuuid}]: {type(ex).__name__}: {ex}", flush=True)
                 continue
@@ -658,14 +662,16 @@ def main(
                 for rec in cap_res["results"]:
                     f.write(json.dumps(rec) + "\n")
                     total_judge += float(rec["judge_cost"])
-        all_done = [json.loads(l) for l in out_path.read_text().splitlines() if l.strip()]
-        n_ok = sum(int(r["grade"]) for r in all_done)
-        print(
-            f"--- Wave {i // concurrency + 1}: {len(all_done)}/{max_questions} qs | "
-            f"acc={n_ok}/{len(all_done)} ({100 * n_ok / max(1, len(all_done)):.2f}%) | "
-            f"cpu_modal=${total_modal:.3f} | judge_or=${total_judge:.3f} | t={time.monotonic() - t0:.0f}s ---",
-            flush=True,
-        )
+            done_in_run += 1
+            if done_in_run % 15 == 0 or done_in_run == len(selected_capsules):
+                all_done = [json.loads(l) for l in out_path.read_text().splitlines() if l.strip()]
+                n_ok = sum(int(r["grade"]) for r in all_done)
+                print(
+                    f"--- Progress {done_in_run}/{len(selected_capsules)} ({len(all_done)}/{max_questions} qs) | "
+                    f"acc={n_ok}/{len(all_done)} ({100 * n_ok / max(1, len(all_done)):.2f}%) | "
+                    f"cpu_modal=${total_modal:.3f} | judge=${total_judge:.3f} | t={time.monotonic() - t0:.0f}s ---",
+                    flush=True,
+                )
 
     final_rows = [json.loads(l) for l in out_path.read_text().splitlines() if l.strip()]
     n_tot = len(final_rows)
