@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# One-command full benchmark suite launcher on HF Jobs `h200` (`$5/h`, 1x H200, 23 vCPU, 256 GB RAM).
+# Evaluates any HF model repo on BioLab (54 eps), MolBio (54 eps), RetroGen (54 eps),
+# RetroBench-150, LAB-Bench (1,460 Qs), and BixBench (59 or 205 capsules).
+#
+# Usage:
+#   bash bio_posttrain/training/hf_jobs/launch_eval_hf.sh \
+#     --model-repo Codcordance/gemma-4-26b-a4b-bio-halo-stage3 \
+#     --run-tag stage3_env_grpo_step60 \
+#     --bix-suite bixbench59
+
+MODEL_REPO=""
+RUN_TAG="stage3_env_grpo"
+BIX_SUITE="bixbench59"
+TIMEOUT="150m"
+DETACH=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --model-repo) MODEL_REPO="$2"; shift 2 ;;
+    --run-tag) RUN_TAG="$2"; shift 2 ;;
+    --bix-suite) BIX_SUITE="$2"; shift 2 ;;
+    --timeout) TIMEOUT="$2"; shift 2 ;;
+    --detach|-d) DETACH=1; shift ;;
+    *) echo "Unknown arg: $1"; exit 1 ;;
+  esac
+done
+
+: "${MODEL_REPO:?--model-repo is required (e.g. Codcordance/gemma-4-26b-a4b-bio-halo-stage3)}"
+
+if [ -f "${HOME}/.env.bixbench" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "${HOME}/.env.bixbench"
+  set +a
+fi
+if [ -z "${HF_TOKEN:-}" ] && [ -f "${HOME}/.cache/huggingface/token" ]; then
+  HF_TOKEN="$(cat "${HOME}/.cache/huggingface/token")"
+  export HF_TOKEN
+fi
+: "${HF_TOKEN:?HF_TOKEN must be set}"
+: "${NEBIUS_API_KEY:?NEBIUS_API_KEY must be set (for BixBench grading)}"
+
+DETACH_FLAG=()
+[ "${DETACH}" -eq 1 ] && DETACH_FLAG=(-d)
+
+export HF_TOKEN NEBIUS_API_KEY
+exec uvx --from huggingface_hub hf jobs run \
+  "${DETACH_FLAG[@]}" \
+  --name "eval-${RUN_TAG}" \
+  --flavor h200 \
+  --timeout "${TIMEOUT}" \
+  --secrets HF_TOKEN \
+  --secrets NEBIUS_API_KEY \
+  --env "MODEL_REPO=${MODEL_REPO}" \
+  --env "SERVED_NAME=${RUN_TAG}" \
+  --env "RUN_TAG=${RUN_TAG}" \
+  --env "BIX_SUITE=${BIX_SUITE}" \
+  -v "hf://datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets:/data:ro" \
+  public.ecr.aws/whitecircle/halo:hopper-1.3.0 \
+  -- bash /data/hf_jobs_code/bio_posttrain/training/hf_jobs/run_eval_in_container.sh

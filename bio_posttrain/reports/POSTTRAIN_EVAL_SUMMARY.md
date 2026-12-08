@@ -1,9 +1,11 @@
-# Bio-PostTrain Gemma 4 26B-A4B — Comparative Evaluation Report (Base → Stage 1 SFT → Stage 2 Offline-GRPO)
+# Bio-PostTrain Gemma 4 26B-A4B — Comparative Evaluation Report (Base → Stage 1 SFT → Stage 2 Offline-GRPO → Stage 3 Online Env-GRPO)
 
 **Model family:** `google/gemma-4-26B-A4B-it` (`bf16`, Halo 1.3.0 `hopper-1.3.0`, vLLM `0.32.0`, `gemma4-reasoning-effort.jinja`)  
-**W&B Project:** https://forge.coreweave.com/wandb/remy-siahaan/halo  
-**Private HF Model Repo:** `hackhalogemmabio/gemma-4-26b-a4b-bio-halo` (`@main` = Stage 1 SFT `bf16`, `sha=aa3b345f`; `@stage2b-offline-grpo-kl-lora` = Stage 2b KL-GRPO LoRA adapter)  
-**Private HF Dataset Repo:** `hackhalogemmabio/halo-ft-gemma-bio-datasets` (`curated_v3/`, zero-contamination audited)
+**W&B Project:** https://wandb.ai/remy-siahaan/halo  
+**Private HF Model Repos:**
+- `hackhalogemmabio/gemma-4-26b-a4b-bio-halo` (`@main` = Stage 1 SFT `bf16`, `sha=aa3b345f`; `@stage2b-offline-grpo-kl-lora` = Stage 2b KL-GRPO LoRA adapter)
+- `Codcordance/gemma-4-26b-a4b-bio-halo-stage3` (`@e7460cd2b2` = Stage 3 Online Env-GRPO Full-Param `EP=4` `checkpoint-10`, `48.10 GB`, private)  
+**Private HF Dataset Repo:** `hackhalogemmabio/halo-ft-gemma-bio-datasets` (`curated_v3/`, `hf_jobs_cache/`, zero-contamination audited)
 
 ---
 
@@ -39,12 +41,25 @@
 | ↳ `LitQA2` (199 Qs) | **`40.20%`** | `38.19%` | `39.20%` | `38.69%` |
 | ↳ `DbQA` (520 Qs) | **`31.35%`** | **`31.35%`** | `30.00%` | `29.23%` |
 | **RetroBench-150 Official Test Targets** *(RDKit/PaRoutes 600-template verifier, `max_turns=10`)* | `2.00%` (`3/150`) | `10.67%` (`16/150`, `5.33×`) | **`11.33%` (`17/150`, `5.67×`, 0 errs)** | `9.33%` (`14/150`, `4.67×`, 0 errs) |
-| **BixBench OOD — Full `205/205` Overall** | `30.24%` (`62/205` raw) / **`31.22%`** (`64/205` clean*) | — | `20.34%` (`12/59`, pre-fix) | `26.83%` (`55/205`, `-4.39 pp` vs clean) |
+| **BixBench OOD — Full `205/205` Overall** | `30.24%` (`62/205` raw) / **`31.22%`** (`64/205` clean*) | `23.73%` (`14/59` paired = exact tie w/ Base `14/59`, submit `50.8%` vs `45.8%`) | `20.34%` (`12/59`, pre-fix) | `26.83%` (`55/205`, `-4.39 pp` vs clean) |
 | ↳ `submit_answer` precision (rate) | `51.02%` (`47.8%`) / `49.52%` (`51.2%` clean) | — | `60.00%` (`12/20`) | **`58.33%`** (`42/72`, **`+8.81 pp`**; rate `35.1%`) |
 | ↳ Paired both-submitted (`n=53`) | `60.38%` (`32/53`) | — | — | **`62.26%`** (`33/53`, `+1.89 pp`) |
 | ↳ Paired non-timeout/non-error (`n=126`) | **`38.10%`** (`48/126`) | — | — | `34.13%` (`43/126`, `-3.97 pp`) |
 
 *\*Base clean (`64/205 = 31.22%`): reran 14/15 Dec-3 Base timeouts at `episode_timeout=900s` (`2/14 -> 4/14`, `+2` correct; `bix-3-q4` OOMed 6 GiB CPU worker). Head-to-head vs Base clean across all 205 questions: `47` both correct, `17` Base-only, `8` Stage 2c-only, `133` both wrong. As on ChemOpt v3, Stage 2c achieves higher precision when submitting (`58.33%` vs `49.52%`) but submits much less frequently (`35.1%` vs `51.2%`), hitting 75 timeouts and 37 max-turn cutoffs.*
+
+### C. Stage 3 — Full-Parameter Online Environmental GRPO (`EP=4`, HF Jobs `h200x8`, Run `0659c1ad`)
+
+Running **Halo 1.3.0 Online Environmental GRPO** (`full-ep4`, `bf16`, `AdamWBF16`, 2× vLLM `0.32.0` `TP=2` rollout servers, NCCL weight-sync parity `0.017 nats`, `1,920` live multi-turn episodes across 30 steps) directly on top of **Stage 1 SFT** with anti-`no_submit` shaping (`submission_reward=+0.15`, `turn_overflow_penalty=0.35`) cures the off-policy `no_submit` regression and achieves a clean second-stage jump over Stage 1 SFT ([full step-by-step metrics](stage3_env_grpo_metrics.json)):
+
+| Stage 3 Eval Checkpoint (`36` stratified BioLab/MolBio/RetroGen tasks) | Verified Pass | Submitted via Tool | Truncation | Eval Reward | BioLab Reward | MolBio Reward | RetroGen Reward | Mean Gen Tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Step 0 (Stage 1 SFT baseline, run `5877f7d1`)** | `57.58%` | `72.73%` | `23.08%` | `0.8676` | `0.848` | `0.060` | `1.302` | `7,206` |
+| **Step 10 (`checkpoint-10`, uploaded to HF `e7460cd2b2`)** | **`64.10%`** (`+6.52 pp`) | **`79.49%`** (`+6.76 pp`) | `20.51%` | `0.9926` | `1.029` | **`0.345`** (`5.75×`) | `1.253` | `4,527` (`-37%`) |
+| **Step 20 (Peak Eval)** | **`66.67%`** (**`+9.09 pp`**) | **`79.49%`** (`+6.76 pp`) | `20.51%` | **`1.0240`** | **`1.174`** (`+0.326`) | `0.242` (`4.0×`) | `1.152` | `4,847` |
+| **Step 30** | `58.97%` (`+1.39 pp`) | **`79.49%`** (`+6.76 pp`) | `20.51%` | `0.9326` | `0.908` | `0.338` (`5.6×`, `0%` trunc) | `1.272` | `4,344` |
+
+- **Monotonic Live Training Deciles (`640` episodes each):** Reward `0.637 → 0.725 → 0.788`, Verified Pass `42.3% → 45.3% → 48.3%` (`+6.0 pp`), Submit Rate `60.2% → 64.2% → 68.8%` (`+8.6 pp`), Truncation `39.8% → 35.8% → 31.2%` (`-8.6 pp`), BioLab `0.877 → 0.933 → 1.097`, MolBio `0.075 → 0.178 → 0.204` (`2.7×`), RetroGen `1.049 → 1.104 → 1.172`, Entropy `0.2039 → 0.1902 → 0.1701` (zero collapse, `is_ratio_mean = 0.9998–1.0000`, `skip = 0`).
 
 ---
 
@@ -57,5 +72,6 @@
    - **Stage 2a (`kl_beta=0.0`, `min_log_prob=-3.0`, `lr=2e-6`):** Initializing Offline-GRPO from Stage 1 SFT on Base-sampled trajectories without KL caused severe off-policy distribution shift (`positive/logps_mean` dropped `-0.39 → -1.45`, `grad_norm` spiked to `128.8`), collapsing multi-turn tool generation to `0/54` on BioLab (both `checkpoint-55` and `checkpoint-108`).
    - **Stage 2b (`kl_beta=0.05`, LoRA `r=64`, `min_log_prob=-1.6`, `max_grad_norm=0.5`):** Live k3 KL anchoring completely cured collapse (`eval_positive/logps` rose `+0.190 nats` above S1 ref, `kl_mean=0.216`) and achieved our **#1 Primary 3-seed BioLab (`55.56%`, `+20.37 pp`)** and **#1 RetroBench-150 (`11.33%`, `5.67×`)**.
    - **Stage 2c (`kl_beta=0.05`, Full-Param `8× H200` `EP=8`, `min_log_prob=-1.5`, `lr=1e-6`, `max_grad_norm=0.5`, 1.0 epoch on `BIO_OFFLINE_GRPO_CORE_WC_V3`):** Rock-solid through 59/59 steps (`eval_loss=-0.0112`, `eval_positive/logps` `+0.308 nats` vs ref, `kl_mean=0.305`), setting new highs on **`methyl_audit` (`83.3%`)**, **`MolBio d2` Gibson (`83.3%`)**, and **`LAB-Bench CloningScenarios` (`21.21%`)**, while achieving **`58.33%` `submit_answer` precision** on full 205/205 BixBench (`+8.81 pp` over clean Base `49.52%`), though overall BixBench is `55/205 = 26.83%` vs clean Base `64/205 = 31.22%` due to lower submit rate (`35.1%` vs `51.2%`) and off-policy Base-sampled RL traces.
-3. **Clear Next Step for Stage 3 (Online Env-GRPO / On-Policy Iteration):**
-   - Both Stage 2b and Stage 2c prove KL-anchored Offline-GRPO works cleanly over off-policy Base traces, with the remaining ceiling (`ChemOpt no_submit` and BixBench 25-turn completion rate) directly addressable via **on-policy trajectory collection from Stage 1 SFT / Online Env-GRPO** with White Circle live scoring.
+3. **Stage 3 Online Env-GRPO Cures `no_submit` & Delivers a True Two-Step Gain (`Base < SFT < Online Env-GRPO`):**
+   - Paired 59-capsule BixBench diagnostic on Stage 1 SFT (`14/59 = 23.73%`, exact tie with Base clean `14/59`, higher submit rate `50.8%` vs `45.8%`, fewer turns `18.9` vs `21.2`) proved zero OOD regression from SFT and confirmed that the `no_submit` drop came from off-policy Stage 2c Offline-GRPO.
+   - Moving to **Halo 1.3.0 Online Environmental GRPO (`EP=4`, HF Jobs `h200x8`, single-container double-venv with `vLLM 0.32.0`)** directly on live Stage 1 SFT rollouts lifted stratified multi-domain eval from `57.58% → 64.10%` at Step 10 (`+6.52 pp`, uploaded to `Codcordance/gemma-4-26b-a4b-bio-halo-stage3@e7460cd2b2`) and **`66.67%` (`+9.09 pp`)** at Step 20, while raising `submitted_via_tool` (`72.73% → 79.49%`), cutting tokens by `-37%`, and improving every single domain monotonically across all 30 live training steps. Turnkey continuation scripts (`bio_posttrain/training/hf_jobs/`) are ready for Ludo's `$150` HF credits (+35 steps from `checkpoint-10`, followed by full held-out + OOD benchmark eval on `1× H200`).

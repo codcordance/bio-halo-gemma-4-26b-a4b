@@ -1,0 +1,137 @@
+# Stage 3 Online Environmental GRPO (Full-Param EP=4, bf16, Live White Circle Integrity) — google/gemma-4-26B-A4B-it
+# Initialized from Stage 1 SFT (`hackhalogemmabio/gemma-4-26b-a4b-bio-halo@main`).
+# Based on Halo 1.3.0's verified Gemma 4 full-EP4 environmental GRPO recipe
+# (`examples/grpo/environmental/gemma4/vllm/gemma4-26b-a4b-code-contests-full-ep4.yaml`).
+#
+# Hardware layout on HF Jobs `h200x8` (8x H200 141GB, 184 vCPU, 2 TB RAM):
+#   - GPUs 4-5: vLLM 0.32.0 rollout server 0 (TP=2, port 8000, group_port 51216)
+#   - GPUs 6-7: vLLM 0.32.0 rollout server 1 (TP=2, port 8001, group_port 51217)
+#   - GPUs 0-3: Halo trainer (Full-Param EP=4, FSDP2 ZeRO-2, DP=4)
+#
+# Reproducible for any teammate via:
+#   bash bio_posttrain/training/hf_jobs/launch_env_grpo_hf.sh
+
+# --- Model (Stage 1 SFT bf16 mounted at /models/stage1 on HF Jobs) ---
+model_name_or_path: /models/stage1
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+attn_implementation: sdpa
+
+# --- Parallelism (4 train GPUs: EP=4 single dispatch group, DP=4, ZeRO-2) ---
+expert_parallel_size: 4
+fsdp_reshard_after_forward: false
+ep_buffer_backend: legacy
+fp32_experts: false
+use_peft: false
+
+# --- Environment (BioLab + MolBio + RetroGen native multi-turn verifier) ---
+environment_type: bio_chem
+max_turns: 10
+environment_kwargs:
+  cmd_timeout: 25
+  molbio_eval_budget: 4
+  retrogen_cache_dir: /data/hf_jobs_cache/retrogen_v1
+  submission_reward: 0.15
+  no_tool_use_penalty: 0.20
+  turn_overflow_penalty: 0.35
+  length_cutoff_penalty: 0.08
+  tool_error_penalty: 0.05
+  reasoning_effort: low
+  reasoning_effort_profiles:
+    low: {reasoning_budget: 10000, reasoning_price: 0.005}
+    medium: {reasoning_budget: 16000, reasoning_price: 0.003}
+
+# --- Rewards: Deterministic Bio-Chem Verifiers + Anti-no_submit / Turn-Budget Shaping ---
+# (White Circle live API removed from inner 8x H200 loop after smoke test showed 429 rate-limit latency;
+#  White Circle scientific-integrity audit is applied post-hoc on saved trajectories.)
+rewards:
+  - source: environment
+    weight: 1.0
+
+# --- Ray Workers (runs on 184 vCPU / 2 TB RAM inside h200x8 HF Job) ---
+rollout_actor_budget: 64
+max_concurrent_rollouts: 48
+
+# --- vLLM Servers (GPUs 4-7, isolated /opt/vllm-venv with Halo patches + pinned NCCL) ---
+rollout_server_configs:
+  - url: "http://127.0.0.1:8000"
+    group_port: 51216
+  - url: "http://127.0.0.1:8001"
+    group_port: 51217
+rollout_connection_timeout: 300.0
+request_timeout: 600.0
+max_retries: 1
+episode_timeout: 1500
+
+# --- Rollout Generation ---
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_max_tokens: 4096
+rollout_max_answer_tokens: 2048
+rollout_max_episode_tokens: 20480
+rollout_reasoning_end_token: "<channel|>"
+reasoning_floor: 0.0
+reasoning_price_cap: 0.20
+
+# --- Prefetch ---
+enable_prefetch: true
+
+# --- Dataset (Zero-Contamination BioLab + MolBio + RetroGen RL Pool) ---
+dataset:
+  - /tmp/bio_env_grpo_ds/train.jsonl
+test_size: 0.06
+max_prompt_length: null
+
+# --- GRPO Objective (KL-free On-Policy DAPO with IS Trust-Region Bands, matching Halo full-EP4) ---
+num_generations: 8
+use_chunked_grpo_logprobs: true
+loss_type: dapo
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+isr_geo_band_min: 0.95
+isr_geo_band_max: 1.05
+isr_veto_min: 1.0e-4
+isr_opsm_delta: 0.05
+skip_update_masked_frac: 0.4
+early_stop_on_skipped_updates: true
+scale_rewards_std_floor: 0.2
+num_generations_eval: 1
+scale_rewards: batch
+drop_degenerate_groups: true
+balance_token_mass: true
+top_entropy_quantile: 1.0
+mask_truncated_completions: false
+
+# --- Training (64 episodes/step = 8 tasks x 8 rollouts, 4 train GPUs x grad_accum 16) ---
+seed: 42
+bf16: true
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+eval_rollout_batch_size: 36
+gradient_accumulation_steps: 16
+max_steps: 30
+learning_rate: 5.0e-07
+lr_scheduler_type: cosine
+warmup_steps: 3
+
+# --- Optimization ---
+moe_balancing: none
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+fp32_grad_reduce: true
+
+# --- Output & Eval ---
+output_dir: /tmp/checkpoints/stage3-env-grpo-biochem-ep4
+save_steps: 10
+save_total_limit: 2
+eval_strategy: steps
+eval_steps: 10
+eval_on_start: false
+
+# --- Logging ---
+project_name: halo
+logging_steps: 1
+logging_first_step: true
+report_to: wandb
+run_name: stage3-env-grpo-biochem-ep4-hf-v2

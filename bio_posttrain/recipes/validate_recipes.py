@@ -72,6 +72,7 @@ EXTERNAL_KNOWN_FIELDS = {
     "eval_steps",
     "eval_on_start",
     "report_to",
+    "run_name",
     "remove_unused_columns",
     "dataloader_num_workers",
     "dataloader_drop_last",
