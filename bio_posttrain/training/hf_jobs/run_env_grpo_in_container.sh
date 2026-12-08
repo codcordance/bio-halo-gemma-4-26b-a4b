@@ -162,7 +162,7 @@ if branch != "main":
     except Exception:
         pass
 uploaded = set()
-skip_prefixes = ("optimizer", "scheduler", "rng_state", "scaler")
+skip_prefixes = ("optimizer", "scheduler", "rng_state", "scaler", "README")
 
 def wlog(msg: str) -> None:
     line = f"[WATCHER {time.strftime('%H:%M:%S')}] {msg}"
@@ -273,7 +273,7 @@ if not ckpts:
 latest = ckpts[-1]
 print(f"Latest checkpoint: {latest}")
 # Upload clean model weights + tokenizer + trainer_state (skip huge optimizer/rng shards to save HF quota!)
-skip_prefixes = ("optimizer", "scheduler", "rng_state", "scaler")
+skip_prefixes = ("optimizer", "scheduler", "rng_state", "scaler", "README")
 api = HfApi(token=os.environ["HF_TOKEN"])
 repo_id = "${HF_OUT_REPO}"
 branch = "${HF_OUT_BRANCH}"

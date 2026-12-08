@@ -193,6 +193,7 @@ artifacts:          # paths with logs, traces or profiles
   - "bio_posttrain/reports/stage2b_offline_grpo_kl_metrics.json"
   - "bio_posttrain/reports/stage2c_offline_grpo_kl_ep8_metrics.json"
   - "bio_posttrain/reports/stage3_env_grpo_metrics.json"
+  - "bio_posttrain/reports/stage3_ludo_step10to55_metrics.json"
   - "bio_posttrain/reports/TEAM_V3_AUDIT_REPORT.json"
   - "bio_posttrain/reports/TEAM_V3_SUMMARY_TABLES.md"
   - "bio_posttrain/reports/BALANCED_RL_POOL_TEAM_V3.jsonl"

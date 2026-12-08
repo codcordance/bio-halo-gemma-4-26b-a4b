@@ -62,7 +62,18 @@ Running **Halo 1.3.0 Online Environmental GRPO** (`full-ep4`, `bf16`, `AdamWBF16
 
 *(MolBio held-out & BixBench full-image eval pending post-continuation: our `step-10` eval caught a `"passed"` vs `"all_pass"` key mismatch in the MolBio verifier wrapper — now fixed in `halo_bio_env.py` and `run_all_evals_local.py` for Ludo's continuation run — and BixBench requires the full R/Bioconductor Modal container for apples-to-apples comparison.)*
 
-**In-training stratified 36-task eval progression ([full step-by-step metrics](stage3_env_grpo_metrics.json)):**
+**In-training stratified 36-task eval progression — Run #2 Continuation (`step-10 → step-55`, W&B `9527ef25`, `seed=142`, MolBio `"all_pass"` fixed, `0.003 nats` NCCL parity, `3,114` rollouts, [full metrics](stage3_ludo_step10to55_metrics.json)):**
+
+| Checkpoint Tag (`hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3`) | Verified Pass | Submitted via Tool | Truncation | Eval Reward | BioLab *(trunc)* | MolBio *(trunc)* | RetroGen *(trunc)* |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **`@step-10`** *(baseline)* | `56.41%` | `66.67%` | `33.33%` | `0.8219` | `0.830` *(28.6%)* | `0.458` *(66.7%)* | `0.991` *(25.0%)* |
+| **`@step-20`** | `56.41%` | `69.23%` | `30.77%` | `0.8708` | `0.686` *(47.6%)* | `1.013` *(16.7%)* | `1.124` *(8.3%)* |
+| **`@step-30`** | `84.62%` | `87.18%` | `12.82%` | `1.2120` | `1.252` *(14.3%)* | `1.160` *(16.7%)* | `1.167` *(8.3%)* |
+| **`@step-40`** | `69.23%` | `76.92%` | `23.08%` | `1.0280` | `1.118` *(19.1%)* | `0.827` *(33.3%)* | `0.971` *(25.0%)* |
+| **`@step-50`** | `84.62%` | `87.18%` | `12.82%` | `1.2410` | `1.179` *(19.1%)* | **`1.372`** *(**0.0%**)* | **`1.285`** *(**8.3%**)* |
+| **`@step-55`** *(final peak!)* | **`92.31%` (`36/39`, `+35.90 pp`)** | **`92.31%` (`100%` prec)** | **`7.69%`** | **`1.3300`** | **`1.500`** *(**0.0% !**)* | `1.117` *(16.7%)* | `1.139` *(16.7%)* |
+
+**In-training stratified 36-task eval progression — Run #1 (`step-0 → step-30`, [full step-by-step metrics](stage3_env_grpo_metrics.json)):**
 
 | Stage 3 Eval Checkpoint (`36` stratified BioLab/MolBio/RetroGen tasks) | Verified Pass | Submitted via Tool | Truncation | Eval Reward | BioLab Reward | MolBio Reward | RetroGen Reward | Mean Gen Tokens |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
