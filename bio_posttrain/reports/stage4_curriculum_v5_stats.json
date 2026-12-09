@@ -1,0 +1,73 @@
+{
+  "curriculum_version": "stage4_v5_pass8_calibrated",
+  "calibration_report": "bio_posttrain/reports/stage4_pass8_calibration_report.json",
+  "train_total": 1235,
+  "eval_total": 50,
+  "train_by_domain": {
+    "biolab": 125,
+    "lab_reasoning": 320,
+    "bix_notebook": 400,
+    "retrogen": 275,
+    "molbio": 115
+  },
+  "eval_by_domain": {
+    "bix_notebook": 10,
+    "retrogen": 10,
+    "lab_reasoning": 10,
+    "biolab": 10,
+    "molbio": 10
+  },
+  "train_by_domain_pct": {
+    "biolab": 10.1,
+    "bix_notebook": 32.4,
+    "lab_reasoning": 25.9,
+    "molbio": 9.3,
+    "retrogen": 22.3
+  },
+  "unique_families": 52,
+  "bix_notebook_calibrated_families": 11,
+  "lab_reasoning_calibrated_families": 9,
+  "retrogen_2step_3step_counts": {
+    "retro_curriculum_2step": 101,
+    "retro_curriculum_3step_hard": 97
+  },
+  "top_families": {
+    "retrogen:retro_curriculum_2step": 101,
+    "retrogen:retro_curriculum_3step_hard": 97,
+    "lab_reasoning:lab_seq_splicing_exon_orf": 48,
+    "biolab:vcf_cohort_variants": 45,
+    "lab_reasoning:lab_cloning_gel_diagnostic": 43,
+    "lab_reasoning:lab_seq_orf_mutation": 43,
+    "lab_reasoning:lab_seq_crispr_pam_cut": 42,
+    "bix_notebook:bix_v10_deseq_enrichgo_chain": 38,
+    "bix_notebook:bix_v10_scrna_pseudobulk_de": 35,
+    "molbio:codon_optimization_cloning": 35,
+    "lab_reasoning:lab_seq_primer_amplicon": 35,
+    "molbio:gibson_four_fragment_remy_v3": 33,
+    "bix_notebook:bix_v10_microbiome_clr_decontam": 32,
+    "lab_reasoning:lab_cloning_type2s_gibson": 32,
+    "bix_notebook:bix_v8_scrna_marker_pathway": 31,
+    "bix_notebook:bix_v10_cox_ph_confounded": 30,
+    "lab_reasoning:lab_seq_restriction_digest": 28,
+    "retrogen:retro_green_constrained": 26,
+    "lab_reasoning:lab_protocol_multistep_hard": 25,
+    "biolab:remy_v6_paired_splicing": 25,
+    "bix_notebook:bix_v8_messy_rnaseq_de": 25,
+    "bix_notebook:bix_v10_batch_prot_ols": 24,
+    "lab_reasoning:lab_biostats_genetics": 24,
+    "bix_notebook:bix_v10_bliss_synergy_plates": 24,
+    "bix_notebook:bix_v10_vcf_rare_burden": 24,
+    "bix_notebook:bix_v10_multivar_logistic_or": 22,
+    "retrogen:retro_partner_blind_hard": 20,
+    "biolab:remy_v7_scrna_de_audit": 20,
+    "retrogen:retro_reagent_partner": 20,
+    "molbio:multiplex_pcr_remy_v5": 17,
+    "bix_notebook:bix_v9_codon_selection_dnds": 17,
+    "biolab:remy_v5_methyl_audit": 16,
+    "bix_notebook:remy_v6_hic_audit": 12,
+    "bix_notebook:remy_v5_methyl_audit": 11,
+    "bix_notebook:remy_v7_methyl_clock_v2": 11
+  },
+  "zero_contamination_verified": true,
+  "retrobench_150_smiles_checked": 150
+}

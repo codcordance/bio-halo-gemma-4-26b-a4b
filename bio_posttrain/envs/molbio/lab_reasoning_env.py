@@ -70,6 +70,12 @@ def translate(dna: str) -> str:
     return "".join(aas)
 
 
+def _format_dna_blocks(seq: str, block: int = 5) -> str:
+    """Format DNA into compact 1-based coordinate-labeled blocks so zero-tool models reason without mindless counting."""
+    chunks = [f"[{i + 1}:{seq[i : i + block]}]" for i in range(0, len(seq), block)]
+    return " ".join(chunks)
+
+
 def _format_mcq(rng: random.Random, stem: str, correct_text: str, distractors: list[str]) -> dict:
     opts = [correct_text] + [d for d in distractors if d != correct_text][:3]
     assert len(opts) == 4, f"Expected 4 distinct MCQ options, got {opts}"
@@ -79,7 +85,7 @@ def _format_mcq(rng: random.Random, stem: str, correct_text: str, distractors: l
     for idx, opt in enumerate(opts):
         lines.append(f"{chr(65 + idx)}. {opt}")
     lines.append(
-        "\nThink carefully step by step without using any external tools, then provide your final single-letter "
+        "\nReason concisely without external tools (do not recount repeatedly), then output your final single-letter "
         "choice wrapped in XML tags: <answer>X</answer>."
     )
     return {
@@ -105,7 +111,7 @@ def _rand_dna_avoiding(rng: random.Random, length: int, avoid: list[str]) -> str
 
 def gen_lab_seq_orf_mutation(seed: int, difficulty: int) -> dict:
     rng = random.Random(seed)
-    n_codons = 7 + 2 * difficulty  # 9..13 codons (manageable mentally, tricky with RC/frameshift!)
+    n_codons = 6 + difficulty  # 7..9 codons (concise, formatted with coordinates)
     codons = ["ATG"] + [rng.choice(SENSE_CODONS) for _ in range(n_codons - 1)] + [rng.choice(STOP_CODONS)]
     orf = "".join(codons)
     prefix = _rand_dna_avoiding(rng, rng.randint(4, 9), ["ATG"])
@@ -130,7 +136,7 @@ def gen_lab_seq_orf_mutation(seed: int, difficulty: int) -> dict:
         distractors = [f"{a} (codon position {k})" for a in rng.sample(all_aas, 3)]
         correct_opt = f"{aa_true} (codon position {k})"
         stem = (
-            f"{strand_note}\n\n5'-{shown_seq}-3'\n\n"
+            f"{strand_note}\n\n5'- {_format_dna_blocks(shown_seq, 5)} -3'\n\n"
             f"Locate the open reading frame starting at the first in-frame ATG start codon and ending at the "
             f"first in-frame stop codon. What is the 1-letter amino acid at residue position {k} "
             f"(where the initiating Methionine M is position 1)?"
@@ -164,7 +170,8 @@ def gen_lab_seq_orf_mutation(seed: int, difficulty: int) -> dict:
         ]
         distractors = [x for x in pool_dist if x != true_kind][:3]
         stem = (
-            f"Consider the following 5'->3' DNA coding strand:\n\n5'-{coding_strand}-3'\n\n"
+            f"Consider the following 5'->3' DNA coding strand (1-based block coordinates shown):\n\n"
+            f"5'- {_format_dna_blocks(coding_strand, 5)} -3'\n\n"
             f"Translation starts at the first ATG (1-based nucleotide position {len(prefix)+1}). "
             f"A single-nucleotide substitution changes 1-based nucleotide position {pos_in_coding_1based} "
             f"from `{old_b}` to `{new_b}`. What is the exact consequence on the encoded protein?"
@@ -184,8 +191,8 @@ def gen_lab_seq_restriction_digest(seed: int, difficulty: int) -> dict:
     is_circular = (seed % 2 == 0)
 
     # Construct fragments with exact known cut coordinates
-    n_cuts = rng.randint(2, 3 + (1 if difficulty >= 3 else 0))
-    segs = [_rand_dna_avoiding(rng, rng.randint(12, 28), sites) for _ in range(n_cuts + 1)]
+    n_cuts = rng.randint(2, 3)
+    segs = [_rand_dna_avoiding(rng, rng.randint(8, 16), sites) for _ in range(n_cuts + 1)]
     chosen_enz = [rng.choice(enz_names) for _ in range(n_cuts)]
     parts = [segs[0]]
     for e, seg in zip(chosen_enz, segs[1:], strict=True):
@@ -247,8 +254,8 @@ def gen_lab_seq_restriction_digest(seed: int, difficulty: int) -> dict:
             distractors.append(s)
 
     stem = (
-        f"A {topo} of length {L} bp has the following 5'->3' top-strand sequence:\n\n"
-        f"5'-{dna}-3'\n\n"
+        f"A {topo} of length {L} bp has the following 5'->3' top-strand sequence (1-based 5-bp blocks):\n\n"
+        f"5'- {_format_dna_blocks(dna, 5)} -3'\n\n"
         f"It is digested to completion with {enz_desc} (where `^` marks the top-strand cleavage site). "
         f"What are the exact fragment count and sorted double-stranded fragment lengths?"
     )
@@ -262,11 +269,11 @@ def gen_lab_seq_restriction_digest(seed: int, difficulty: int) -> dict:
 
 def gen_lab_seq_primer_amplicon(seed: int, difficulty: int) -> dict:
     rng = random.Random(seed)
-    L = 75 + 15 * difficulty
+    L = 50 + 10 * difficulty
     template = "".join(rng.choice("ACGT") for _ in range(L))
-    plen = 15 + difficulty  # 16..18 nt
-    fwd_start = rng.randint(5, 18)
-    rev_end = rng.randint(L - 18, L - 4)
+    plen = 12 + difficulty  # 13..15 nt
+    fwd_start = rng.randint(3, 12)
+    rev_end = rng.randint(L - 12, L - 3)
     fwd_primer = template[fwd_start : fwd_start + plen]
     rev_site_top = template[rev_end - plen : rev_end]
     rev_primer_5to3 = revcomp(rev_site_top)
@@ -281,8 +288,8 @@ def gen_lab_seq_primer_amplicon(seed: int, difficulty: int) -> dict:
             f"{amplicon_len + plen} bp",
         ]
         stem = (
-            f"Given the 5'->3' top strand of a {L} bp double-stranded DNA template:\n\n"
-            f"5'-{template}-3'\n\n"
+            f"Given the 5'->3' top strand of a {L} bp double-stranded DNA template (1-based 5-bp blocks):\n\n"
+            f"5'- {_format_dna_blocks(template, 5)} -3'\n\n"
             f"You perform PCR with:\n"
             f"- Forward primer (5'->3'): `{fwd_primer}`\n"
             f"- Reverse primer (5'->3'): `{rev_primer_5to3}`\n\n"
@@ -299,8 +306,8 @@ def gen_lab_seq_primer_amplicon(seed: int, difficulty: int) -> dict:
             distractors.append("".join(rng.choice("ACGT") for _ in range(plen)))
         stem = (
             f"You want to amplify the region from 1-based position {fwd_start+1} to {rev_end} (inclusive) of the "
-            f"following 5'->3' top-strand DNA template using a {plen}-nt forward primer `{fwd_primer}` and a "
-            f"{plen}-nt reverse primer:\n\n5'-{template}-3'\n\n"
+            f"following 5'->3' top-strand DNA template (1-based 5-bp blocks) using a {plen}-nt forward primer `{fwd_primer}` and a "
+            f"{plen}-nt reverse primer:\n\n5'- {_format_dna_blocks(template, 5)} -3'\n\n"
             f"Which sequence (written 5'->3') is the correct reverse primer to anneal to the 3' end of the target?"
         )
         return _format_mcq(rng, stem, rev_primer_5to3, distractors[:3])
@@ -316,8 +323,10 @@ def gen_lab_cloning_type2s_gibson(seed: int, difficulty: int) -> dict:
     variant = seed % 2
     if variant == 0:
         # Golden Gate BsaI (GGTCTC N1/N5) 4-nt overhang extraction & polarity check
-        oh1 = rng.choice(["AATG", "GCTT", "CGAT", "TACG", "CTAG", "GGAC", "TCGA", "ACAT"])
-        oh2 = rng.choice([x for x in ["AATG", "GCTT", "CGAT", "TACG", "GGAC", "ACAT", "TGCA"] if x != oh1])
+        # Non-palindromic high-fidelity Golden Gate 4-nt overhangs (palindromes self-ligate in real cloning!)
+        oh_pool = ["AATG", "GCTT", "TACG", "GGAC", "ACAT", "CCAG", "TTAC", "AGCA", "CCTA", "GTGA"]
+        oh1 = rng.choice(oh_pool)
+        oh2 = rng.choice([x for x in oh_pool if x != oh1 and x != revcomp(oh1)])
         spacer = rng.choice("ACGT")
         flank = "".join(rng.choice("ACGT") for _ in range(4))
         core = _rand_dna_avoiding(rng, 18, ["GGTCTC"])
@@ -335,7 +344,7 @@ def gen_lab_cloning_type2s_gibson(seed: int, difficulty: int) -> dict:
                     site = rng.choice(["GGTCTC", "GAGACC"])
                     c = c[:6] + site + c[12:]
                 frag = flank + "GGTCTC" + spacer + oh1 + c + oh2 + "A" + "GAGACC" + flank
-                descs.append(f"Construct {idx+1}: 5'-{frag}-3'")
+                descs.append(f"Construct {idx+1}: 5'- {_format_dna_blocks(frag, 6)} -3'")
             true_str = f"Construct {bad_idx+1} (contains an internal BsaI recognition site)"
             distractors = [
                 f"Construct {j+1} (contains an internal BsaI recognition site)"
@@ -359,7 +368,7 @@ def gen_lab_cloning_type2s_gibson(seed: int, difficulty: int) -> dict:
                 "Consider the following dsDNA PCR part prepared for BsaI Golden Gate cloning "
                 "(BsaI recognizes `5'-GGTCTC-3'` and cuts 1 nt downstream on the top strand and 5 nt downstream "
                 "on the bottom strand, producing a 4-nt 5' overhang starting after 1 spacer nucleotide):\n\n"
-                f"5'-{insert}-3'\n\n"
+                f"5'- {_format_dna_blocks(insert, 5)} -3'\n\n"
                 "After complete BsaI digestion, what are the exact 4-nt top-strand overhang sequences left at the "
                 "left and right ends of the released core insert?"
             )
@@ -406,114 +415,115 @@ def gen_lab_cloning_type2s_gibson(seed: int, difficulty: int) -> dict:
 
 
 def gen_lab_protocol_wetlab_calc(seed: int, difficulty: int) -> dict:
+    """Hardened multi-step quantitative wet-lab calculations (calibrated for 30-65% GRPO band)."""
     rng = random.Random(seed)
-    sub = seed % 5
+    sub = seed % 3
     if sub == 0:
-        # qPCR 2^(-ddCt)
-        ct_ctrl_goi = round(rng.uniform(22.0, 27.0), 1)
-        ct_ctrl_ref = round(rng.uniform(18.0, 21.0), 1)
-        ct_trt_goi = round(ct_ctrl_goi + rng.uniform(-3.8, 3.2), 1)
-        ct_trt_ref = round(ct_ctrl_ref + rng.uniform(-0.8, 0.8), 1)
-        ddct = (ct_trt_goi - ct_trt_ref) - (ct_ctrl_goi - ct_ctrl_ref)
-        if abs(ddct) < 0.4:
-            ct_trt_goi = round(ct_trt_goi - 2.0, 1)
-            ddct = (ct_trt_goi - ct_trt_ref) - (ct_ctrl_goi - ct_ctrl_ref)
-        fc = 2.0 ** (-ddct)
-        inv_fc = 2.0 ** ddct
-        no_ref_fc = 2.0 ** (-(ct_trt_goi - ct_ctrl_goi))
-        lin_fc = max(0.05, abs(ddct))
-        true_str = f"{fc:.2f}-fold"
-        distractors = [f"{inv_fc:.2f}-fold", f"{no_ref_fc:.2f}-fold", f"{lin_fc:.2f}-fold"]
-        if len(set([true_str] + distractors)) < 4:
-            distractors = [f"{inv_fc:.2f}-fold", f"{fc * 2.0:.2f}-fold", f"{fc / 2.0:.2f}-fold"]
+        # Michaelis-Menten kinetics with competitive vs non-competitive inhibitor!
+        km = rng.choice([2.0, 4.0, 5.0, 8.0, 10.0])  # uM
+        vmax = rng.choice([60.0, 80.0, 100.0, 120.0])  # uM/min
+        s_conc = rng.choice([4.0, 8.0, 10.0, 16.0, 20.0])  # uM
+        ki = rng.choice([1.0, 2.0, 4.0, 5.0])  # uM
+        i_conc = rng.choice([2.0, 4.0, 6.0, 10.0])  # uM
+        alpha = 1.0 + i_conc / ki
+        mode = "competitive" if (seed % 2 == 0) else "non-competitive"
+        v_unin = (vmax * s_conc) / (km + s_conc)
+        if mode == "competitive":
+            v_inh = (vmax * s_conc) / (km * alpha + s_conc)
+            v_wrong_mode = (vmax / alpha) * s_conc / (km + s_conc)
+        else:
+            v_inh = (vmax / alpha) * s_conc / (km + s_conc)
+            v_wrong_mode = (vmax * s_conc) / (km * alpha + s_conc)
+        pct_inh = 100.0 * (1.0 - v_inh / v_unin)
+        wrong_pct_mode = 100.0 * (1.0 - v_wrong_mode / v_unin)
+        wrong_ic50 = 100.0 * (i_conc / (i_conc + ki))
+        wrong_div = 100.0 * (1.0 / alpha)
+        true_str = f"{pct_inh:.1f}%"
+        distractors = []
+        for cand in (wrong_pct_mode, wrong_ic50, wrong_div, min(99.0, pct_inh + 14.5), max(2.0, pct_inh - 14.5)):
+            s = f"{cand:.1f}%"
+            if s != true_str and s not in distractors:
+                distractors.append(s)
         stem = (
-            f"In an RT-qPCR experiment (100% amplification efficiency for both primer pairs), you measure:\n"
-            f"- Control: Target gene Ct = {ct_ctrl_goi}, Housekeeping gene (GAPDH) Ct = {ct_ctrl_ref}\n"
-            f"- Treated: Target gene Ct = {ct_trt_goi}, Housekeeping gene (GAPDH) Ct = {ct_trt_ref}\n\n"
-            f"Using the Livak `2^(-ΔΔCt)` method, what is the relative expression fold change of the target gene "
-            f"in Treated compared to Control?"
+            f"An enzyme follows Michaelis-Menten kinetics with `Km = {km:g} µM` and `Vmax = {vmax:g} µM/min`. "
+            f"You assay the reaction at substrate concentration `[S] = {s_conc:g} µM` in the presence of a "
+            f"**{mode}** inhibitor (`Ki = {ki:g} µM`) at `[I] = {i_conc:g} µM`. "
+            f"What is the exact percent inhibition `100 × (1 - v_inhibited / v_uninhibited)` at this substrate concentration?"
         )
-        return _format_mcq(rng, stem, true_str, distractors)
+        return _format_mcq(rng, stem, true_str, distractors[:3])
     elif sub == 1:
-        # Ligation insert mass (ng)
-        vec_kb = round(rng.uniform(3.0, 8.5), 1)
-        ins_bp = rng.choice([450, 600, 750, 900, 1200, 1500, 1800, 2400])
-        vec_ng = rng.choice([50, 75, 100, 150])
-        ratio = rng.choice([3, 5, 7])
-        ins_ng = vec_ng * (ins_bp / (vec_kb * 1000.0)) * ratio
-        true_str = f"{ins_ng:.2f} ng"
-        distractors = [
-            f"{vec_ng * (vec_kb * 1000.0 / ins_bp) * ratio:.2f} ng",
-            f"{vec_ng * (ins_bp / (vec_kb * 1000.0)) / ratio:.2f} ng",
-            f"{vec_ng * (ins_bp / vec_kb) * ratio:.2f} ng",
-        ]
+        # 3-part Gibson assembly mass & pipetting volume calculation with molar ratio + stock concentration!
+        vec_bp = rng.choice([4000, 4800, 5200, 6000])
+        ins1_bp = rng.choice([600, 900, 1200])
+        ins2_bp = rng.choice([750, 1050, 1500, 1800])
+        vec_ng = rng.choice([60.0, 80.0, 100.0])
+        ratio = rng.choice([2, 3, 4])  # insert:vector molar ratio for each insert
+        stock1 = rng.choice([15.0, 20.0, 25.0])  # ng/uL
+        stock2 = rng.choice([12.0, 18.0, 24.0, 30.0])  # ng/uL
+        vec_stock = rng.choice([40.0, 50.0])  # ng/uL
+        # Required masses: m_i = vec_ng * (ins_i / vec_bp) * ratio
+        m1 = vec_ng * (ins1_bp / vec_bp) * ratio
+        m2 = vec_ng * (ins2_bp / vec_bp) * ratio
+        tot_dna_vol = (vec_ng / vec_stock) + (m1 / stock1) + (m2 / stock2)
+        rxn_vol = 20.0  # 10 uL 2x Gibson Master Mix + DNA + water = 20 uL -> water = 10 - tot_dna_vol
+        water_vol = 10.0 - tot_dna_vol
+        if water_vol < 0.5:
+            vec_ng = 40.0
+            m1 = vec_ng * (ins1_bp / vec_bp) * ratio
+            m2 = vec_ng * (ins2_bp / vec_bp) * ratio
+            tot_dna_vol = (vec_ng / vec_stock) + (m1 / stock1) + (m2 / stock2)
+            water_vol = 10.0 - tot_dna_vol
+        true_str = f"{water_vol:.2f} µL"
+        # Realistic mistakes: forgetting 10 uL 2x MM (using 20 - tot_dna_vol), using 1:1 ratio, swapping bp ratio
+        d1 = 20.0 - tot_dna_vol
+        d2 = 10.0 - ((vec_ng / vec_stock) + (m1 / ratio / stock1) + (m2 / ratio / stock2))
+        d3 = tot_dna_vol
+        distractors = []
+        for cand in (d1, d2, d3, water_vol + 1.5, max(0.2, water_vol - 1.5)):
+            s = f"{cand:.2f} µL"
+            if s != true_str and s not in distractors:
+                distractors.append(s)
         stem = (
-            f"You are setting up a T4 DNA ligation using {vec_ng} ng of a {vec_kb} kb linearized vector and a "
-            f"{ins_bp} bp PCR insert at a {ratio}:1 insert-to-vector molar ratio. "
-            f"How many nanograms of insert DNA should you add?"
+            f"You are preparing a 20.0 µL 3-fragment Gibson Assembly reaction containing 10.0 µL of 2× Gibson Master Mix, "
+            f"linearized vector, two PCR inserts, and nuclease-free water:\n"
+            f"- Vector ({vec_bp} bp, stock {vec_stock:g} ng/µL): use {vec_ng:g} ng\n"
+            f"- Insert 1 ({ins1_bp} bp, stock {stock1:g} ng/µL): add at {ratio}:1 molar ratio to vector\n"
+            f"- Insert 2 ({ins2_bp} bp, stock {stock2:g} ng/µL): add at {ratio}:1 molar ratio to vector\n\n"
+            f"How many microliters (µL) of nuclease-free water must be added to bring the total reaction volume to 20.0 µL?"
         )
-        return _format_mcq(rng, stem, true_str, distractors)
-    elif sub == 2:
-        # Stock molarity dilution (C1 V1 = C2 V2 with unit conversion)
-        stock_mM = rng.choice([10, 20, 50, 100])
-        final_uM = rng.choice([25, 50, 100, 200, 250, 500])
-        final_mL = rng.choice([5, 10, 20, 25, 50])
-        # V1 in uL = (final_uM * final_mL * 1000 uL) / (stock_mM * 1000 uM) = final_uM * final_mL / stock_mM
-        v1_uL = (final_uM * final_mL) / stock_mM
-        true_str = f"{v1_uL:.1f} µL"
-        distractors = [
-            f"{v1_uL * 10.0:.1f} µL",
-            f"{v1_uL / 10.0:.2f} µL",
-            f"{v1_uL * 1000.0:.1f} µL",
-        ]
-        stem = (
-            f"You have a {stock_mM} mM stock solution of a small-molecule inhibitor and need to prepare "
-            f"{final_mL} mL of assay buffer at a final inhibitor concentration of {final_uM} µM. "
-            f"What volume of the {stock_mM} mM stock should you add?"
-        )
-        return _format_mcq(rng, stem, true_str, distractors)
-    elif sub == 3:
-        # Transformation efficiency (CFU / ug DNA)
-        dna_pg = rng.choice([10, 25, 50, 100, 200])
-        total_vol_uL = rng.choice([500, 1000])
-        plated_uL = rng.choice([50, 100, 200])
-        colonies = rng.randint(40, 280)
-        dna_ug = dna_pg * 1e-6
-        frac_plated = plated_uL / total_vol_uL
-        eff = colonies / (dna_ug * frac_plated)
-        true_str = f"{eff:.2e} CFU/µg"
-        distractors = [
-            f"{(colonies / dna_ug):.2e} CFU/µg",
-            f"{(eff / 1000.0):.2e} CFU/µg",
-            f"{(eff * frac_plated * frac_plated):.2e} CFU/µg",
-        ]
-        stem = (
-            f"You transform competent E. coli with {dna_pg} pg of pUC19 plasmid in a final recovery volume of "
-            f"{total_vol_uL} µL, plate {plated_uL} µL onto an LB-Amp plate, and count {colonies} colonies the next "
-            f"morning. What is the transformation efficiency in CFU per µg of plasmid DNA?"
-        )
-        return _format_mcq(rng, stem, true_str, distractors)
+        return _format_mcq(rng, stem, true_str, distractors[:3])
     else:
-        # Centrifuge RCF = 1.118e-5 * r_cm * RPM^2
-        r_cm = round(rng.uniform(7.5, 16.5), 1)
-        rpm = rng.choice([3000, 4000, 6000, 8000, 10000, 12000, 14000])
-        rcf = 1.118e-5 * r_cm * (rpm ** 2)
-        true_str = f"{round(rcf):,} × g"
-        distractors = [
-            f"{round(rcf * 10):,} × g",
-            f"{round(1.118e-5 * r_cm * rpm):,} × g",
-            f"{round(rcf / 2.0):,} × g",
-        ]
+        # Henderson-Hasselbalch buffer preparation (exact mL of conjugate base stock!)
+        pka = rng.choice([6.86, 7.20, 8.06])
+        target_ph = round(pka + rng.choice([-0.40, -0.30, 0.30, 0.40, 0.48]), 2)
+        total_vol_mL = rng.choice([200.0, 250.0, 500.0])
+        final_mM = rng.choice([50.0, 100.0])
+        stock_M = rng.choice([0.5, 1.0])
+        # ratio R = [A-]/[HA] = 10^(pH - pKa); frac_base = R / (1 + R)
+        r_ratio = 10.0 ** (target_ph - pka)
+        frac_base = r_ratio / (1.0 + r_ratio)
+        total_mmol = (final_mM / 1000.0) * total_vol_mL
+        base_mmol = total_mmol * frac_base
+        base_mL = base_mmol / stock_M  # since stock_M = mmol / mL
+        acid_mL = (total_mmol - base_mmol) / stock_M
+        wrong_linear = (total_mmol * (target_ph / (target_ph + pka))) / stock_M
+        wrong_no_r1 = (total_mmol * min(0.99, r_ratio / 2.0)) / stock_M
+        true_str = f"{base_mL:.2f} mL"
+        distractors = []
+        for cand in (acid_mL, wrong_linear, wrong_no_r1, base_mL * 1.35, base_mL * 0.65):
+            s = f"{cand:.2f} mL"
+            if s != true_str and s not in distractors:
+                distractors.append(s)
         stem = (
-            f"A microcentrifuge rotor has a maximum radius of r = {r_cm} cm and is spun at {rpm:,} RPM. "
-            f"Using the standard formula `RCF = 1.118 × 10^-5 × r(cm) × RPM^2`, what is the relative centrifugal "
-            f"force (to the nearest integer × g)?"
+            f"You need to prepare {total_vol_mL:g} mL of {final_mM:g} mM buffer at pH {target_ph:.2f} (pKa = {pka:.2f}) "
+            f"by mixing {stock_M:g} M weak acid (HA) stock, {stock_M:g} M conjugate base (A⁻) stock, and deionized water. "
+            f"Using the Henderson-Hasselbalch equation, what volume of the {stock_M:g} M conjugate base (A⁻) stock is required?"
         )
-        return _format_mcq(rng, stem, true_str, distractors)
+        return _format_mcq(rng, stem, true_str, distractors[:3])
 
 
 # ---------------------------------------------------------------------------
-# 6. lab_biostats_genetics
+# 6. lab_biostats_genetics (hardened multi-step pedigree / 3-pt linkage / CMH)
 # ---------------------------------------------------------------------------
 
 
@@ -521,68 +531,81 @@ def gen_lab_biostats_genetics(seed: int, difficulty: int) -> dict:
     rng = random.Random(seed)
     sub = seed % 3
     if sub == 0:
-        # Hardy-Weinberg autosomal recessive carrier frequency
-        q_val = rng.choice([0.01, 0.02, 0.025, 0.04, 0.05, 0.1])
-        inc_denom = round(1.0 / (q_val * q_val))
-        p_val = 1.0 - q_val
-        carrier = 2.0 * p_val * q_val
-        true_str = f"{100.0 * carrier:.2f}%"
-        distractors = [
-            f"{100.0 * q_val:.2f}%",
-            f"{100.0 * (q_val * q_val):.2f}%",
-            f"{100.0 * (p_val * q_val):.2f}%",
-        ]
-        stem = (
-            f"An autosomal recessive genetic disorder occurs in 1 in {inc_denom:,} newborns in a large population "
-            f"in Hardy-Weinberg equilibrium. What percentage of the population are asymptomatic heterozygous carriers?"
-        )
-        return _format_mcq(rng, stem, true_str, distractors)
-    elif sub == 1:
-        # Bayes Positive Predictive Value (diagnostic assay)
-        prev = rng.choice([0.005, 0.01, 0.02, 0.05, 0.10])
-        sens = rng.choice([0.85, 0.90, 0.95, 0.98])
-        spec = rng.choice([0.90, 0.95, 0.98, 0.99])
-        tp = prev * sens
-        fp = (1.0 - prev) * (1.0 - spec)
-        ppv = tp / (tp + fp)
-        true_str = f"{100.0 * ppv:.1f}%"
+        # Bayesian X-linked recessive pedigree: mother is obligate carrier -> daughter has k unaffected sons!
+        k_sons = rng.choice([2, 3, 4])
+        # Prior P(daughter carrier) = 1/2; P(k unaffected sons | carrier) = (1/2)^k; P(k unaffected sons | non-carrier) = 1
+        p_c_given_sons = (0.5 * (0.5 ** k_sons)) / (0.5 * (0.5 ** k_sons) + 0.5 * 1.0)
+        # Probability her NEXT son is affected = 0.5 * P(carrier | k unaffected sons)
+        p_next_son_aff = 0.5 * p_c_given_sons
+        true_str = f"{100.0 * p_next_son_aff:.2f}%"
         distractors = []
-        for val in (sens, spec, prev * sens, 1.0 - ppv, min(0.99, ppv + 0.15), max(0.01, ppv - 0.15)):
-            s_val = f"{100.0 * val:.1f}%"
-            if s_val != true_str and s_val not in distractors:
-                distractors.append(s_val)
-        distractors = distractors[:3]
+        for cand in (p_c_given_sons, 0.25, 0.5 ** (k_sons + 1), 0.5 ** (k_sons + 2)):
+            s = f"{100.0 * cand:.2f}%"
+            if s != true_str and s not in distractors:
+                distractors.append(s)
+        while len(distractors) < 3:
+            distractors.append(f"{100.0 * (p_next_son_aff * (1.4 + 0.2 * len(distractors))):.2f}%")
         stem = (
-            f"A liquid-biopsy biomarker test for a cancer with population prevalence {100.0*prev:.1f}% has "
-            f"sensitivity {100.0*sens:.0f}% and specificity {100.0*spec:.0f}%. "
-            f"If a randomly screened individual tests positive, what is the Positive Predictive Value (probability "
-            f"they truly have the disease)?"
+            f"A woman's mother is an obligate carrier of a completely penetrant X-linked recessive disorder "
+            f"(the woman's father is unaffected). The woman herself is unaffected and has already had **{k_sons} "
+            f"unaffected sons** with an unaffected partner. Using Bayes' theorem to update her carrier probability, "
+            f"what is the exact probability that her **next son** will be affected?"
         )
-        return _format_mcq(rng, stem, true_str, distractors)
+        return _format_mcq(rng, stem, true_str, distractors[:3])
+    elif sub == 1:
+        # 3-point testcross Coefficient of Coincidence & Interference (I = 1 - CoC)!
+        n_total = 1000
+        dco = rng.choice([4, 6, 8, 10])
+        sco1 = rng.choice([90, 110, 130, 150])
+        sco2 = rng.choice([140, 170, 200, 220])
+        parental = n_total - sco1 - sco2 - dco
+        # Exact recombination fractions r1 = (sco1 + dco)/N, r2 = (sco2 + dco)/N
+        r1 = (sco1 + dco) / n_total
+        r2 = (sco2 + dco) / n_total
+        exp_dco = r1 * r2 * n_total
+        coc = dco / exp_dco
+        interference = 1.0 - coc
+        wrong_no_dco = 1.0 - (dco / ((sco1 / n_total) * (sco2 / n_total) * n_total))
+        true_str = f"{interference:.3f}"
+        distractors = []
+        for cand in (coc, wrong_no_dco, r1 + r2, max(0.02, interference - 0.18), min(0.98, interference + 0.18)):
+            s = f"{cand:.3f}"
+            if s != true_str and s not in distractors:
+                distractors.append(s)
+        stem = (
+            f"In a three-point genetic testcross of 1,000 progeny for linked genes ordered `A — B — C`, you observe:\n"
+            f"- Parental classes: {parental} progeny\n"
+            f"- Single crossovers between A and B: {sco1} progeny\n"
+            f"- Single crossovers between B and C: {sco2} progeny\n"
+            f"- Double crossovers (both A-B and B-C): {dco} progeny\n\n"
+            f"Remembering to include double crossovers in both interval recombination fractions, what is the "
+            f"chromosomal **interference** (`I = 1 - observed_DCO / expected_DCO`) rounded to 3 decimal places?"
+        )
+        return _format_mcq(rng, stem, true_str, distractors[:3])
     else:
-        # 2x2 Case-Control Odds Ratio vs Relative Risk
-        a = rng.randint(25, 80)
-        b = rng.randint(15, 50)
-        c = rng.randint(10, 35)
-        d = rng.randint(40, 120)
-        or_val = (a * d) / (b * c)
-        rr_val = (a / (a + b)) / (c / (c + d))
-        true_str = f"{or_val:.2f}"
-        distractors = [
-            f"{rr_val:.2f}",
-            f"{(b * c) / (a * d):.2f}",
-            f"{(a / b) / (d / c):.2f}",
-        ]
-        if len(set([true_str] + distractors)) < 4:
-            distractors = [f"{rr_val:.2f}", f"{or_val * 1.5:.2f}", f"{or_val / 2.0:.2f}"]
+        # 2-stratum Cochran-Mantel-Haenszel pooled OR vs Simpson's crude OR!
+        a1, b1, c1, d1 = rng.randint(25, 45), rng.randint(10, 20), rng.randint(15, 30), rng.randint(25, 45)
+        a2, b2, c2, d2 = rng.randint(10, 20), rng.randint(35, 60), rng.randint(4, 10), rng.randint(40, 70)
+        n1 = a1 + b1 + c1 + d1
+        n2 = a2 + b2 + c2 + d2
+        cmh = ((a1 * d1 / n1) + (a2 * d2 / n2)) / ((b1 * c1 / n1) + (b2 * c2 / n2))
+        crude = ((a1 + a2) * (d1 + d2)) / ((b1 + b2) * (c1 + c2))
+        avg_or = 0.5 * ((a1 * d1) / (b1 * c1) + (a2 * d2) / (b2 * c2))
+        inv_cmh = 1.0 / cmh
+        true_str = f"{cmh:.2f}"
+        distractors = []
+        for cand in (crude, avg_or, inv_cmh, cmh * 1.45, cmh * 0.65):
+            s = f"{cand:.2f}"
+            if s != true_str and s not in distractors:
+                distractors.append(s)
         stem = (
-            f"In a case-control pharmacogenomics study of an adverse drug reaction:\n"
-            f"- Variant carriers: {a} cases, {b} controls\n"
-            f"- Non-carriers: {c} cases, {d} controls\n\n"
-            f"What is the exact unadjusted Odds Ratio (OR) for the adverse reaction in variant carriers vs non-carriers "
-            f"(rounded to 2 decimal places)?"
+            f"In a two-center clinical study evaluating a drug vs placebo:\n"
+            f"- Center 1: Drug ({a1} responders, {b1} non-responders); Placebo ({c1} responders, {d1} non-responders)\n"
+            f"- Center 2: Drug ({a2} responders, {b2} non-responders); Placebo ({c2} responders, {d2} non-responders)\n\n"
+            f"Compute the exact **Cochran-Mantel-Haenszel (CMH) common Odds Ratio** "
+            f"`(a1*d1/N1 + a2*d2/N2) / (b1*c1/N1 + b2*c2/N2)` rounded to 2 decimal places."
         )
-        return _format_mcq(rng, stem, true_str, distractors)
+        return _format_mcq(rng, stem, true_str, distractors[:3])
 
 
 def grade_lab_reasoning(response: str, ideal: str, eval_mode: str = "mcq_letter") -> tuple[bool, str]:
@@ -615,6 +638,12 @@ LAB_REASONING_GENERATORS = {
     "lab_protocol_wetlab_calc": gen_lab_protocol_wetlab_calc,
     "lab_biostats_genetics": gen_lab_biostats_genetics,
 }
+
+try:
+    from lab_reasoning_v2 import LAB_REASONING_V2_GENERATORS as _V2_GENS
+    LAB_REASONING_GENERATORS.update(_V2_GENS)
+except Exception:
+    pass
 
 
 if __name__ == "__main__":

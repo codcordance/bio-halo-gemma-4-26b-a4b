@@ -1,0 +1,960 @@
+{
+  "model": "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@step-55",
+  "calibration_protocol": {
+    "temperature": 0.9,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "thinking_token_budget_round3_halo_parity": 2048,
+    "rollouts_per_task": 8,
+    "golden_grpo_band_pass1_pct": [
+      12.5,
+      75.0
+    ],
+    "seed_range": "70000..79999 (disjoint from train <60000 and held-out >=90000)"
+  },
+  "rounds": {
+    "round1_v8_v9_lab_v1v2_uncapped": {
+      "model": "gemma-4-26b-a4b-bio-stage3-step55",
+      "n_rollouts": 816,
+      "elapsed_sec": 946.4,
+      "families": {
+        "bix_notebook:bix_v8_flow_gating": {
+          "pass1_pct": 100.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 100.0
+          },
+          "submit_pct": 100.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v8_gwas_eqtl_coloc": {
+          "pass1_pct": 100.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 100.0
+          },
+          "submit_pct": 100.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v8_messy_rnaseq_de": {
+          "pass1_pct": 79.2,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 33.3,
+          "by_diff_pct": {
+            "1": 87.5,
+            "2": 87.5,
+            "3": 62.5
+          },
+          "submit_pct": 95.8,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v8_metagenomics_diversity": {
+          "pass1_pct": 100.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 100.0
+          },
+          "submit_pct": 100.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v8_phylo_alignment": {
+          "pass1_pct": 100.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 100.0
+          },
+          "submit_pct": 100.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v8_scrna_marker_pathway": {
+          "pass1_pct": 50.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 100.0,
+          "by_diff_pct": {
+            "1": 37.5,
+            "2": 50.0,
+            "3": 62.5
+          },
+          "submit_pct": 54.2,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "bix_notebook:bix_v8_somatic_tmb_fisher": {
+          "pass1_pct": 100.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 100.0
+          },
+          "submit_pct": 100.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v8_survival_logrank": {
+          "pass1_pct": 95.8,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 87.5
+          },
+          "submit_pct": 95.8,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v9_anova_interaction_ols": {
+          "pass1_pct": 100.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 100.0
+          },
+          "submit_pct": 100.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v9_codon_selection_dnds": {
+          "pass1_pct": 0.0,
+          "pass8_pct": 0.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "submit_pct": 16.7,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "bix_notebook:bix_v9_dose_response_ic50": {
+          "pass1_pct": 100.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 100.0
+          },
+          "submit_pct": 100.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v9_gsea_id_mapping": {
+          "pass1_pct": 100.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 100.0
+          },
+          "submit_pct": 100.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v9_imaging_morphometry": {
+          "pass1_pct": 100.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 100.0
+          },
+          "submit_pct": 100.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v9_partial_corr_outliers": {
+          "pass1_pct": 100.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 100.0
+          },
+          "submit_pct": 100.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "lab_reasoning:lab_biostats_genetics": {
+          "pass1_pct": 93.8,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 16.7,
+          "by_diff_pct": {
+            "1": 93.8,
+            "2": 87.5,
+            "3": 100.0
+          },
+          "submit_pct": 93.8,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "lab_reasoning:lab_cloning_gel_diagnostic": {
+          "pass1_pct": 2.1,
+          "pass8_pct": 16.7,
+          "in_grpo_band_pct": 16.7,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 6.2
+          },
+          "submit_pct": 2.1,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_cloning_type2s_gibson": {
+          "pass1_pct": 2.1,
+          "pass8_pct": 16.7,
+          "in_grpo_band_pct": 16.7,
+          "by_diff_pct": {
+            "1": 6.2,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "submit_pct": 2.1,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_protocol_multistep_hard": {
+          "pass1_pct": 37.5,
+          "pass8_pct": 83.3,
+          "in_grpo_band_pct": 66.7,
+          "by_diff_pct": {
+            "1": 37.5,
+            "2": 56.2,
+            "3": 18.8
+          },
+          "submit_pct": 37.5,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "lab_reasoning:lab_protocol_wetlab_calc": {
+          "pass1_pct": 87.5,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 33.3,
+          "by_diff_pct": {
+            "1": 81.2,
+            "2": 93.8,
+            "3": 87.5
+          },
+          "submit_pct": 87.5,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "lab_reasoning:lab_seq_crispr_pam_cut": {
+          "pass1_pct": 0.0,
+          "pass8_pct": 0.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "submit_pct": 0.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_seq_orf_mutation": {
+          "pass1_pct": 0.0,
+          "pass8_pct": 0.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "submit_pct": 0.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_seq_primer_amplicon": {
+          "pass1_pct": 0.0,
+          "pass8_pct": 0.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "submit_pct": 0.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_seq_restriction_digest": {
+          "pass1_pct": 0.0,
+          "pass8_pct": 0.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "submit_pct": 0.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_seq_splicing_exon_orf": {
+          "pass1_pct": 0.0,
+          "pass8_pct": 0.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "submit_pct": 0.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        }
+      }
+    },
+    "round2_v10_hard_and_lab_v2_uncapped": {
+      "model": "gemma-4-26b-a4b-bio-stage3-step55",
+      "n_rollouts": 504,
+      "elapsed_sec": 1085.0,
+      "families": {
+        "bix_notebook:bix_v10_batch_prot_ols": {
+          "pass1_pct": 70.8,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 100.0,
+          "by_diff_pct": {
+            "1": 75.0,
+            "2": 62.5,
+            "3": 75.0
+          },
+          "submit_pct": 70.8,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "bix_notebook:bix_v10_bliss_synergy_plates": {
+          "pass1_pct": 79.2,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 66.7,
+          "by_diff_pct": {
+            "1": 62.5,
+            "2": 75.0,
+            "3": 100.0
+          },
+          "submit_pct": 83.3,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v10_cmh_stratified_or": {
+          "pass1_pct": 100.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 100.0
+          },
+          "submit_pct": 100.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v10_cox_ph_confounded": {
+          "pass1_pct": 66.7,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 66.7,
+          "by_diff_pct": {
+            "1": 62.5,
+            "2": 87.5,
+            "3": 50.0
+          },
+          "submit_pct": 83.3,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "bix_notebook:bix_v10_deseq_enrichgo_chain": {
+          "pass1_pct": 33.3,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 100.0,
+          "by_diff_pct": {
+            "1": 50.0,
+            "2": 25.0,
+            "3": 25.0
+          },
+          "submit_pct": 33.3,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "bix_notebook:bix_v10_microbiome_clr_decontam": {
+          "pass1_pct": 50.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 100.0,
+          "by_diff_pct": {
+            "1": 62.5,
+            "2": 25.0,
+            "3": 62.5
+          },
+          "submit_pct": 58.3,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "bix_notebook:bix_v10_multivar_logistic_or": {
+          "pass1_pct": 75.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 100.0,
+          "by_diff_pct": {
+            "1": 75.0,
+            "2": 75.0,
+            "3": 75.0
+          },
+          "submit_pct": 75.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "bix_notebook:bix_v10_phylo_k2p_codon3": {
+          "pass1_pct": 87.5,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 87.5,
+            "2": 87.5,
+            "3": 87.5
+          },
+          "submit_pct": 91.7,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v10_scrna_pseudobulk_de": {
+          "pass1_pct": 45.8,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 100.0,
+          "by_diff_pct": {
+            "1": 50.0,
+            "2": 62.5,
+            "3": 25.0
+          },
+          "submit_pct": 50.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "bix_notebook:bix_v10_vcf_rare_burden": {
+          "pass1_pct": 79.2,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 66.7,
+          "by_diff_pct": {
+            "1": 75.0,
+            "2": 62.5,
+            "3": 100.0
+          },
+          "submit_pct": 79.2,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "bix_notebook:bix_v9_codon_selection_dnds": {
+          "pass1_pct": 4.2,
+          "pass8_pct": 33.3,
+          "in_grpo_band_pct": 33.3,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 12.5
+          },
+          "submit_pct": 8.3,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_biostats_genetics": {
+          "pass1_pct": 83.3,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 33.3,
+          "by_diff_pct": {
+            "1": 87.5,
+            "2": 100.0,
+            "3": 62.5
+          },
+          "submit_pct": 83.3,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "lab_reasoning:lab_cloning_gel_diagnostic": {
+          "pass1_pct": 0.0,
+          "pass8_pct": 0.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "submit_pct": 0.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_cloning_type2s_gibson": {
+          "pass1_pct": 4.2,
+          "pass8_pct": 33.3,
+          "in_grpo_band_pct": 33.3,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 12.5
+          },
+          "submit_pct": 4.2,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_protocol_multistep_hard": {
+          "pass1_pct": 62.5,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 66.7,
+          "by_diff_pct": {
+            "1": 12.5,
+            "2": 100.0,
+            "3": 75.0
+          },
+          "submit_pct": 62.5,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "lab_reasoning:lab_protocol_wetlab_calc": {
+          "pass1_pct": 100.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 100.0
+          },
+          "submit_pct": 100.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "lab_reasoning:lab_seq_crispr_pam_cut": {
+          "pass1_pct": 0.0,
+          "pass8_pct": 0.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "submit_pct": 0.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_seq_orf_mutation": {
+          "pass1_pct": 0.0,
+          "pass8_pct": 0.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "submit_pct": 0.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_seq_primer_amplicon": {
+          "pass1_pct": 0.0,
+          "pass8_pct": 0.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "submit_pct": 0.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_seq_restriction_digest": {
+          "pass1_pct": 0.0,
+          "pass8_pct": 0.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "submit_pct": 0.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_seq_splicing_exon_orf": {
+          "pass1_pct": 0.0,
+          "pass8_pct": 0.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "submit_pct": 0.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        }
+      }
+    },
+    "round3_lab_and_dnds_halo_thinking_budget_2048": {
+      "model": "gemma-4-26b-a4b-bio-stage3-step55",
+      "n_rollouts": 264,
+      "elapsed_sec": 442.0,
+      "families": {
+        "bix_notebook:bix_v9_codon_selection_dnds": {
+          "pass1_pct": 8.3,
+          "pass8_pct": 66.7,
+          "in_grpo_band_pct": 66.7,
+          "by_diff_pct": {
+            "1": 0.0,
+            "2": 12.5,
+            "3": 12.5
+          },
+          "submit_pct": 12.5,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_HARD"
+        },
+        "lab_reasoning:lab_biostats_genetics": {
+          "pass1_pct": 83.3,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 33.3,
+          "by_diff_pct": {
+            "1": 62.5,
+            "2": 87.5,
+            "3": 100.0
+          },
+          "submit_pct": 83.3,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "lab_reasoning:lab_cloning_gel_diagnostic": {
+          "pass1_pct": 66.7,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 100.0,
+          "by_diff_pct": {
+            "1": 75.0,
+            "2": 75.0,
+            "3": 50.0
+          },
+          "submit_pct": 66.7,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "lab_reasoning:lab_cloning_type2s_gibson": {
+          "pass1_pct": 12.5,
+          "pass8_pct": 66.7,
+          "in_grpo_band_pct": 66.7,
+          "by_diff_pct": {
+            "1": 12.5,
+            "2": 0.0,
+            "3": 25.0
+          },
+          "submit_pct": 16.7,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "lab_reasoning:lab_protocol_multistep_hard": {
+          "pass1_pct": 87.5,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 33.3,
+          "by_diff_pct": {
+            "1": 75.0,
+            "2": 100.0,
+            "3": 87.5
+          },
+          "submit_pct": 87.5,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "lab_reasoning:lab_protocol_wetlab_calc": {
+          "pass1_pct": 100.0,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 0.0,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 100.0,
+            "3": 100.0
+          },
+          "submit_pct": 100.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "TOO_EASY"
+        },
+        "lab_reasoning:lab_seq_crispr_pam_cut": {
+          "pass1_pct": 62.5,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 100.0,
+          "by_diff_pct": {
+            "1": 75.0,
+            "2": 75.0,
+            "3": 37.5
+          },
+          "submit_pct": 62.5,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "lab_reasoning:lab_seq_orf_mutation": {
+          "pass1_pct": 66.7,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 66.7,
+          "by_diff_pct": {
+            "1": 50.0,
+            "2": 100.0,
+            "3": 50.0
+          },
+          "submit_pct": 66.7,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "lab_reasoning:lab_seq_primer_amplicon": {
+          "pass1_pct": 41.7,
+          "pass8_pct": 66.7,
+          "in_grpo_band_pct": 33.3,
+          "by_diff_pct": {
+            "1": 100.0,
+            "2": 0.0,
+            "3": 25.0
+          },
+          "submit_pct": 41.7,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "lab_reasoning:lab_seq_restriction_digest": {
+          "pass1_pct": 12.5,
+          "pass8_pct": 66.7,
+          "in_grpo_band_pct": 66.7,
+          "by_diff_pct": {
+            "1": 25.0,
+            "2": 0.0,
+            "3": 12.5
+          },
+          "submit_pct": 16.7,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        },
+        "lab_reasoning:lab_seq_splicing_exon_orf": {
+          "pass1_pct": 45.8,
+          "pass8_pct": 100.0,
+          "in_grpo_band_pct": 100.0,
+          "by_diff_pct": {
+            "1": 50.0,
+            "2": 50.0,
+            "3": 37.5
+          },
+          "submit_pct": 50.0,
+          "empty_submit_pct": 0.0,
+          "verdict": "GOLD"
+        }
+      }
+    }
+  },
+  "selected_v5_gold_slices": {
+    "bix_notebook": {
+      "bix_v10_deseq_enrichgo_chain": {
+        "diffs": [
+          1,
+          2,
+          3
+        ],
+        "pass1_pct": 33.3,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "bix_v10_scrna_pseudobulk_de": {
+        "diffs": [
+          1,
+          2,
+          3
+        ],
+        "pass1_pct": 45.8,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "bix_v10_microbiome_clr_decontam": {
+        "diffs": [
+          1,
+          2,
+          3
+        ],
+        "pass1_pct": 50.0,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "bix_v8_scrna_marker_pathway": {
+        "diffs": [
+          1,
+          2,
+          3
+        ],
+        "pass1_pct": 50.0,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "bix_v10_cox_ph_confounded": {
+        "diffs": [
+          1,
+          3
+        ],
+        "pass1_pct": 56.3,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "bix_v8_messy_rnaseq_de": {
+        "diffs": [
+          3
+        ],
+        "pass1_pct": 62.5,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "bix_v10_vcf_rare_burden": {
+        "diffs": [
+          1,
+          2
+        ],
+        "pass1_pct": 68.8,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "bix_v10_bliss_synergy_plates": {
+        "diffs": [
+          1,
+          2
+        ],
+        "pass1_pct": 68.8,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "bix_v10_batch_prot_ols": {
+        "diffs": [
+          1,
+          2,
+          3
+        ],
+        "pass1_pct": 70.8,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "bix_v10_multivar_logistic_or": {
+        "diffs": [
+          1,
+          2,
+          3
+        ],
+        "pass1_pct": 75.0,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "bix_v9_codon_selection_dnds": {
+        "diffs": [
+          2,
+          3
+        ],
+        "pass1_pct": 12.5,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      }
+    },
+    "lab_reasoning": {
+      "lab_cloning_type2s_gibson": {
+        "diffs": [
+          1,
+          2,
+          3
+        ],
+        "pass1_pct": 12.5,
+        "pass8_pct": 66.7,
+        "in_band_pct": 66.7
+      },
+      "lab_seq_restriction_digest": {
+        "diffs": [
+          1,
+          2,
+          3
+        ],
+        "pass1_pct": 12.5,
+        "pass8_pct": 66.7,
+        "in_band_pct": 66.7
+      },
+      "lab_seq_primer_amplicon": {
+        "diffs": [
+          2,
+          3
+        ],
+        "pass1_pct": 12.5,
+        "pass8_pct": 50.0,
+        "in_band_pct": 50.0
+      },
+      "lab_seq_splicing_exon_orf": {
+        "diffs": [
+          1,
+          2,
+          3
+        ],
+        "pass1_pct": 45.8,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "lab_seq_orf_mutation": {
+        "diffs": [
+          1,
+          3
+        ],
+        "pass1_pct": 50.0,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "lab_seq_crispr_pam_cut": {
+        "diffs": [
+          1,
+          2,
+          3
+        ],
+        "pass1_pct": 62.5,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "lab_biostats_genetics": {
+        "diffs": [
+          1
+        ],
+        "pass1_pct": 62.5,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "lab_cloning_gel_diagnostic": {
+        "diffs": [
+          1,
+          2,
+          3
+        ],
+        "pass1_pct": 66.7,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      },
+      "lab_protocol_multistep_hard": {
+        "diffs": [
+          1
+        ],
+        "pass1_pct": 75.0,
+        "pass8_pct": 100.0,
+        "in_band_pct": 100.0
+      }
+    }
+  }
+}

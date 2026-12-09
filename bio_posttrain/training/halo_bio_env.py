@@ -169,6 +169,8 @@ def load_biolab_registry() -> dict[str, Any]:
         ("biolab_remy_v6", "REMY_V6_GENERATORS"),
         ("biolab_remy_v7", "REMY_V7_GENERATORS"),
         ("biolab_bix_messy_v8", "BIX_MESSY_V8_GENERATORS"),
+        ("biolab_bix_messy_v9", "BIX_MESSY_V9_GENERATORS"),
+        ("biolab_bix_hard_v10", "BIX_HARD_V10_GENERATORS"),
     ]
     for mod_name, attr_name in modules:
         try:

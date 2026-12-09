@@ -1,12 +1,12 @@
-# Stage 4b — Recalibrated 5-Domain Online Environmental GRPO (Full-Param EP=4, bf16)
+# Stage 4b — pass@8-Calibrated 5-Domain Online Environmental GRPO (V5, Full-Param EP=4, bf16)
 # Designed to run on top of Stage 4a OPSD checkpoint (or directly on Stage 3 @step-55):
-#   - `bix_notebook`  (30.6%): 8 messy zero-README BixBench v8 capsules + 18 hard BioLab families
-#                              in exact Jupyter `list_workdir`/`edit_cell`/`submit_answer` workflow
-#   - `lab_reasoning` (25.0%): 6 zero-tool LAB-Bench-aligned verifiable RLVR families
-#                              (SeqQA ORF/mutation/restriction/primer, Golden Gate/Gibson, Wet-lab calc, BioStats)
-#   - `retrogen`      (22.2%): Heavy multi-step 2-step (66) & 3-step (58) + blind/constrained hard routes
-#   - `biolab`        (12.3%): Retention slice of hard `run_shell` BioLab capsules
-#   - `molbio`        ( 9.9%): Retention slice of hard d1/d2/d3 MolBio biophysical design tasks
+#   - `bix_notebook`  (32.4%, 400): 11 empirically pass@8-calibrated GOLD (12.5%-75%) v8/v9/v10
+#                                   zero-spoon-feeding capsules + 16 hard BioLab families in Jupyter mode
+#   - `lab_reasoning` (25.9%, 320): 9 empirically pass@8-calibrated GOLD (12.5%-75%) zero-tool
+#                                   LAB-Bench RLVR slices (SeqQA 5 fams, Cloning 2 fams, BioStats, Protocol)
+#   - `retrogen`      (22.3%, 275): 101x 2-step + 97x 3-step hard + 77 hard blind/green/repair routes
+#   - `biolab`        (10.1%, 125): Retention slice of hard `run_shell` BioLab capsules
+#   - `molbio`        ( 9.3%, 115): Retention slice of hard d1/d2/d3 MolBio biophysical design tasks
 #
 # Hardware layout (8x H200):
 #   - GPUs 4-5: vLLM 0.32.0 rollout server 0 (TP=2, port 8000, group_port 51216)
@@ -70,11 +70,11 @@ reasoning_floor: 0.0
 reasoning_price_cap: 0.20
 enable_prefetch: true
 
-# --- Recalibrated Stage 4 V4 Dataset (1,014 train / 50 stratified eval across all 5 domains) ---
+# --- Empirically pass@8-Calibrated Stage 4 V5 Dataset (1,235 train / 50 stratified eval across 52 families) ---
 dataset:
-  - /data/stage4_curriculum_v4/train.jsonl
+  - /data/stage4_curriculum_v5/train.jsonl
 eval_dataset:
-  - /data/stage4_curriculum_v4/eval.jsonl
+  - /data/stage4_curriculum_v5/eval.jsonl
 max_prompt_length: null
 
 # --- GRPO Objective (DAPO + IS Trust-Region Bands) ---

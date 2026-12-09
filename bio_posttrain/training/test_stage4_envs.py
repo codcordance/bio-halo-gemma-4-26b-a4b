@@ -25,11 +25,14 @@ sys.path.insert(0, str(REPO_ROOT / "bio_posttrain" / "envs" / "biolab"))
 sys.path.insert(0, str(REPO_ROOT / "bio_posttrain" / "envs" / "molbio"))
 
 from biolab_bix_messy_v8 import BIX_MESSY_V8_GENERATORS
+from biolab_bix_messy_v9 import BIX_MESSY_V9_GENERATORS
+from biolab_bix_hard_v10 import BIX_HARD_V10_GENERATORS
 from lab_reasoning_env import LAB_REASONING_GENERATORS, grade_lab_reasoning
 
 
 def test_bix_v8_all() -> None:
-    for name, fn in BIX_MESSY_V8_GENERATORS.items():
+    all_bix = {**BIX_MESSY_V8_GENERATORS, **BIX_MESSY_V9_GENERATORS, **BIX_HARD_V10_GENERATORS}
+    for name, fn in all_bix.items():
         for diff in (1, 2, 3):
             for s in (101, 202, 303):
                 with tempfile.TemporaryDirectory() as td:
@@ -38,7 +41,7 @@ def test_bix_v8_all() -> None:
                     assert files, f"No files generated for {name}"
                     assert not any("readme" in x.lower() for x in files), f"README leak in {name}"
                     assert meta["question"] and meta["ideal"]
-    print(f"[PASS] All {len(BIX_MESSY_V8_GENERATORS)} messy BixBench v8 capsules (72 seed/diff combos)")
+    print(f"[PASS] All {len(all_bix)} messy BixBench v8+v9+v10 capsules ({len(all_bix)*9} seed/diff combos)")
 
 
 def test_lab_reasoning_all() -> None:
@@ -107,6 +110,7 @@ def test_curriculum_zero_contamination(curr_dir: Path) -> None:
     for cand in (
         REPO_ROOT / "bio_posttrain" / "eval" / "retrobench_official_test_150.jsonl",
         Path("/tmp/retrobench_official_test_150.jsonl"),
+        Path("/tmp/retrogen_v1_pull/retrogen_v1/retrobench_official_test_150.jsonl"),
     ):
         if cand.exists():
             for line in cand.read_text().splitlines():
@@ -127,7 +131,8 @@ def test_curriculum_zero_contamination(curr_dir: Path) -> None:
             assert "eval_only" not in tid.lower(), f"eval_only leak: {tid}"
             assert dom in ("biolab", "bix_notebook", "lab_reasoning", "molbio", "retrogen")
             if dom in ("biolab", "bix_notebook", "lab_reasoning", "molbio"):
-                assert int(spec["seed"]) < 90000, f"Held-out seed leak: {spec}"
+                s_val = int(spec["seed"])
+                assert s_val < 60000, f"Calibration/held-out seed leak (must be <60000): {spec}"
             elif dom == "retrogen":
                 assert int(spec["task_idx"]) < 180, f"RetroGen held-out idx leak: {spec}"
                 if spec.get("target_smiles"):
@@ -150,7 +155,7 @@ if __name__ == "__main__":
     test_bix_v8_all()
     test_lab_reasoning_all()
     test_notebook_executor_parity()
-    curr = Path("/tmp/stage4_curriculum_v4")
-    if curr.exists():
-        test_curriculum_zero_contamination(curr)
+    for curr in (Path("/tmp/stage4_curriculum_v5"), Path("/tmp/stage4_curriculum_v4")):
+        if curr.exists():
+            test_curriculum_zero_contamination(curr)
     print("\nALL STAGE 4 CPU VERIFICATION TESTS PASSED!")
