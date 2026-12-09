@@ -12,6 +12,7 @@ set -euo pipefail
 #     --bix-suite bixbench59
 
 MODEL_REPO=""
+MODEL_REV="main"
 RUN_TAG="stage3_env_grpo"
 BIX_SUITE="bixbench59"
 TIMEOUT="150m"
@@ -20,6 +21,7 @@ DETACH=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --model-repo) MODEL_REPO="$2"; shift 2 ;;
+    --model-rev) MODEL_REV="$2"; shift 2 ;;
     --run-tag) RUN_TAG="$2"; shift 2 ;;
     --bix-suite) BIX_SUITE="$2"; shift 2 ;;
     --timeout) TIMEOUT="$2"; shift 2 ;;
@@ -41,20 +43,26 @@ if [ -z "${HF_TOKEN:-}" ] && [ -f "${HOME}/.cache/huggingface/token" ]; then
   export HF_TOKEN
 fi
 : "${HF_TOKEN:?HF_TOKEN must be set}"
-: "${NEBIUS_API_KEY:?NEBIUS_API_KEY must be set (for BixBench grading)}"
+OPT_SECRETS=()
+if [ "${BIX_SUITE}" != "none" ]; then
+  : "${NEBIUS_API_KEY:?NEBIUS_API_KEY must be set (for BixBench grading)}"
+  export NEBIUS_API_KEY
+  OPT_SECRETS+=(--secrets NEBIUS_API_KEY)
+fi
 
 DETACH_FLAG=()
 [ "${DETACH}" -eq 1 ] && DETACH_FLAG=(-d)
 
-export HF_TOKEN NEBIUS_API_KEY
+export HF_TOKEN
 exec uvx --from huggingface_hub hf jobs run \
   "${DETACH_FLAG[@]}" \
   --name "eval-${RUN_TAG}" \
   --flavor h200 \
   --timeout "${TIMEOUT}" \
   --secrets HF_TOKEN \
-  --secrets NEBIUS_API_KEY \
+  "${OPT_SECRETS[@]}" \
   --env "MODEL_REPO=${MODEL_REPO}" \
+  --env "MODEL_REV=${MODEL_REV}" \
   --env "SERVED_NAME=${RUN_TAG}" \
   --env "RUN_TAG=${RUN_TAG}" \
   --env "BIX_SUITE=${BIX_SUITE}" \

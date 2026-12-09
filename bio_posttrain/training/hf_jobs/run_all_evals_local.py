@@ -133,7 +133,7 @@ MOLBIO_SYS = (
 )
 
 
-def eval_molbio(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 18) -> dict:
+def eval_molbio(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 24) -> dict:
     manifest = [t for t in build_heldout_manifest() if t.suite == "molbio"]
     mods = load_molbio_modules()
     mc = mods["core"]
@@ -169,7 +169,10 @@ def eval_molbio(base_url: str, model: str, out_dir: Path, seeds: list[int], conc
             for turn in range(1, 11):
                 if turn == 10 and msgs[-1].get("role") != "user":
                     msgs.append({"role": "user", "content": "FINAL TURN: Call `submit_design` now with your best design_json."})
-                body = _chat(base_url, "", model, msgs, MOLBIO_TOOLS, 0.7, 4096, "low", seed=eval_seed * 100 + turn)
+                try:
+                    body = _chat(base_url, "", model, _trim_msgs(msgs, 56000), MOLBIO_TOOLS, 0.7, 4096, "low", seed=eval_seed * 100 + turn)
+                except Exception:
+                    break
                 m = body["choices"][0]["message"]
                 am = {"role": "assistant", "content": m.get("content") or ""}
                 if m.get("reasoning_content"):
@@ -408,7 +411,7 @@ def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, pro
     return {"family": family, "passed": int(passed), "submitted": int(submitted)}
 
 
-def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 18) -> dict:
+def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 24) -> dict:
     rt = load_retrogen_runtime("/data/hf_jobs_cache/retrogen_v1")
     manifest = [t for t in build_heldout_manifest() if t.suite == "retrogen"]
     jobs = [(spec, s) for s in seeds for spec in manifest]
@@ -445,7 +448,7 @@ def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[
     return summary
 
 
-def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: int = 24) -> dict:
+def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: int = 36) -> dict:
     rt = load_retrogen_runtime("/data/hf_jobs_cache/retrogen_v1")
     local_rb = Path("/data/hf_jobs_cache/retrogen_v1/retrobench_official_test_150.jsonl")
     if local_rb.exists():

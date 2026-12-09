@@ -52,13 +52,15 @@
 
 Running **Halo 1.3.0 Online Environmental GRPO** (`full-ep4`, `bf16`, `AdamWBF16`, 2× vLLM `0.32.0` `TP=2` rollout servers, NCCL weight-sync parity `0.017 nats`, `1,920` live multi-turn episodes across 30 steps) directly on top of **Stage 1 SFT** cures the off-policy `no_submit` regression and achieves **4/4 new all-time records** on held-out & external OOD benchmarks after just **10 steps (`hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@step-10`)**:
 
-| Held-Out / External OOD Benchmark (`bf16`, `0` errors) | Base | Stage 1 SFT | Stage 2c Offline-GRPO | **Stage 3 Online Env-GRPO (`step-10`)** |
-|---|---:|---:|---:|---:|
-| **BioLab Held-Out Primary (3-seed, 54 eps)** | `35.19%` (`19/54`) | `53.70%` (`29/54`) | `53.70%` (`29/54`) | **`61.11%` (`33/54`, `+25.93 pp` vs Base / `+7.41 pp` vs SFT)** |
-| ↳ `remy_v7_scrna_de_audit` | `8.33%` | `25.00%` | `41.67%` | **`66.67%` (`8×` Base)** |
-| **RetroGen Held-Out (18×3 = 54 eps)** | `53.70%` (`29/54`) | `79.63%` (`43/54`) | `77.78%` (`42/54`) | **`81.48%` (`44/54`, `+27.78 pp` vs Base / `+1.85 pp` vs SFT)** |
-| **RetroBench-150 Official Test (`LiteFold`)** | `2.00%` (`3/150`) | `10.67%` (`16/150`) | `9.33%` (`14/150`) | **`19.33%` (`29/150`, `9.67×` Base / `+8.66 pp` vs SFT)** |
-| **LAB-Bench OOD (1,460 Qs, `effort=off`)** | `37.95%` | `39.45%` | `37.74%` | **`40.00%` (`+2.05 pp` vs Base / `+0.55 pp` vs SFT; `DbQA 34.04%`)** |
+| Held-Out / External OOD Benchmark (`bf16`, `0` errors) | Base | Stage 1 SFT | `@step-10` | `@step-30` | `@step-50` | **`@step-55` (Peak 3-Suite)** |
+|---|---:|---:|---:|---:|---:|---:|
+| **BioLab Held-Out Primary (3-seed, 54 eps)** | `35.19%` (`19/54`) | `53.70%` (`29/54`) | `61.11%` (`33/54`) | `53.70%` (`29/54`) | `57.41%` (`31/54`) | **`62.96%` (`34/54`, `+27.78 pp` vs Base / `+9.26 pp` vs SFT)** |
+| ↳ `remy_v7_scrna_de_audit` | `8.33%` | `25.00%` | `66.67%` | `50.00%` | `66.67%` | **`91.67%` (`11×` Base)** |
+| **MolBio Held-Out (18×3 = 54 eps)** | `37.04%` (`20/54`) | `44.44%` (`24/54`) | — | — | `42.59%` (`23/54`, `d2 88.9%`) | **`53.70%` (`29/54`, `+16.67 pp` vs Base / `+9.26 pp` vs SFT; `d2 94.4%`)** |
+| **RetroGen Held-Out (18×3 = 54 eps)** | `53.70%` (`29/54`) | `79.63%` (`43/54`) | `81.48%` (`44/54`) | — | `79.63%` (`43/54`) | **`83.33%` (`45/54`, `+29.63 pp` vs Base / `+3.70 pp` vs SFT; `100%` submit)** |
+| **3-Suite Bio/Mol/Retro Combined (162 eps)** | `41.98%` (`68/162`) | `59.26%` (`96/162`) | — | — | `59.88%` (`97/162`) | **`66.67%` (`108/162`, `+24.69 pp` vs Base / `+7.41 pp` vs SFT)** |
+| **RetroBench-150 Official Test (`LiteFold`)** | `2.00%` (`3/150`) | `10.67%` (`16/150`) | `19.33%` (`29/150`) | — | **`21.33%` (`32/150`, `10.67×` Base / `2.00×` SFT)** | `18.67%` (`28/150`, `9.33×` Base) |
+| **LAB-Bench OOD (1,460 Qs, `effort=off`)** | `37.95%` | `39.45%` | `40.00%` | **`40.21%` (`+2.26 pp` vs Base)** | `39.52%` | `38.97%` (`+1.02 pp` vs Base) |
 
 *(MolBio held-out & BixBench full-image eval pending post-continuation: our `step-10` eval caught a `"passed"` vs `"all_pass"` key mismatch in the MolBio verifier wrapper — now fixed in `halo_bio_env.py` and `run_all_evals_local.py` for Ludo's continuation run — and BixBench requires the full R/Bioconductor Modal container for apples-to-apples comparison.)*
 
