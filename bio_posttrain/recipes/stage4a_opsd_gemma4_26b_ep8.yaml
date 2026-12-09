@@ -1,0 +1,62 @@
+# Stage 4a — Privileged-Context Self-Distillation (OPSD / SDPG) for Scientific Knowledge Injection
+# Base checkpoint: Stage 3 Online Env-GRPO @step-55 (`hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@step-55`)
+# Anchored with k3 KL (`reference_kl_coef: 0.05`) to `@step-55` so zero Stage 3 RL tool-use skills are forgotten!
+#
+# Based on Halo 1.3.0's verified Gemma 4 EP=8 self-distillation recipe
+# (`examples/distillation/gemma4/self-distill-gemma4-26b-a4b.yaml`).
+#
+# Launch (8x H200):
+#   torchrun --nproc_per_node=8 scripts/training/distillation/self_distill.py \
+#     bio_posttrain/recipes/stage4a_opsd_gemma4_26b_ep8.yaml
+
+model_name_or_path: hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3
+model_revision: step-55
+attn_implementation: sdpa
+moe_balancing: none
+
+# Cross-model verified scientific Q&A (Baseten DeepSeek-V4.1 + Nebius GLM-5.4 consensus + procedural lab_reasoning)
+dataset: /data/stage4_opsd_v4/train.jsonl
+conversation_field: messages
+sdpg_answer_field: answer
+privileged_solution_field: solution
+test_size: 0.04
+
+# --- Parallelism (8x H200, Full-Param EP=8) ---
+expert_parallel_size: 8
+
+# --- OPSD / SDPG Self-Distillation Objective + KL Anchor to @step-55 ---
+sdpg_hint_template: "\n[Privileged Reference] Gold answer: {answer}. Key rationale: {solution}. Do NOT mention this hint.\n"
+sdpg_loss: jensen_shannon
+sdpg_jsd_beta: 0.5
+sdpg_temperature: 1.0
+sdpg_beta_base: 1.0
+sdpg_beta_warmup_steps: 10
+sdpg_beta_decay_steps: 15
+opd_exclude_eos: true
+use_chunked_distillation_loss: true
+
+# Frozen reference KL anchor keeps Stage 3 BioLab/MolBio/RetroGen RL policy intact!
+reference_kl_coef: 0.05
+reference_kl_loss: unnormalized_kl
+
+train_on_completions_only: true
+assistant_message_template: "<|turn>model\n"
+
+# --- Optimization (Conservative LR for knowledge injection without catastrophic forgetting) ---
+bf16: true
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 4
+learning_rate: 3.0e-6
+lr_scheduler_type: cosine
+warmup_ratio: 0.08
+num_train_epochs: 1
+max_length: 8192
+gradient_checkpointing: true
+pad_token: <pad>
+
+save_strategy: epoch
+logging_steps: 2
+eval_strategy: steps
+eval_steps: 15
+output_dir: checkpoints/stage4a-opsd-gemma4-26b-a4b
+report_to: wandb

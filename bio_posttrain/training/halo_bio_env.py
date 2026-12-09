@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Native Halo 1.3.0 Multi-Domain Bio-Chem Online Environmental GRPO Environment.
 
-Supports 3 fully deterministic, CPU-verifiable scientific domains inside Halo's Ray rollout pool:
-  1. BioLab   (`run_shell`, `submit_answer`)
-  2. MolBio   (`run_python`, `evaluate_design`, `submit_design`)
-  3. RetroGen (`inspect_molecule`, `check_stock`, `search_disconnections`,
-               `validate_disconnection`, `emit_route`)
+Supports 5 fully deterministic, CPU-verifiable scientific domains inside Halo's Ray rollout pool:
+  1. BioLab        (`run_shell`, `submit_answer`)
+  2. BixNotebook   (`list_workdir`, `edit_cell`, `submit_answer` — exact official BixBench notebook workflow)
+  3. LabReasoning  (zero-tool pure-text verifiable RLVR targeting LAB-Bench SeqQA/Cloning/Protocol/BioStats)
+  4. MolBio        (`run_python`, `evaluate_design`, `submit_design`)
+  5. RetroGen      (`inspect_molecule`, `check_stock`, `search_disconnections`,
+                    `validate_disconnection`, `emit_route`)
 
 Designed for Halo 1.3.0 `scripts/training/grpo/environmental.py` with:
   - Anti-`no_submit` reward shaping (`submission_reward` + `turn_overflow_penalty`)
@@ -57,14 +59,18 @@ RETROGEN_DIR = REPO_ROOT / "bio_posttrain" / "envs" / "retrogen"
 SYSTEM_PROMPT = (
     "You are an expert computational biologist, molecular bioengineer, and synthetic organic chemist. "
     "Follow the exact tool workflow for each task:\n"
-    "- Bioinformatics / multi-omics workspaces: inspect files and run Python/R/bash via `run_shell`, "
-    "then call `submit_answer` with ONLY the concise final answer.\n"
-    "- Molecular / synthetic biology design: read `task_data.json` via `run_python`, test candidates "
+    "- Bioinformatics shell workspaces (`biolab`): inspect files and run Python/R/bash via `run_shell`, "
+    "then call `submit_answer` with ONLY a non-empty concise final answer.\n"
+    "- Bioinformatics Jupyter notebook workspaces (`bix_notebook`): inspect files with `list_workdir`, "
+    "write and run analysis code cells with `edit_cell` (only Python or `%%bash` code cells), then call "
+    "`submit_answer` with a non-empty concise final answer (never leave `answer` blank).\n"
+    "- Zero-tool scientific reasoning (`lab_reasoning`): do NOT call any tools; reason step by step in text "
+    "and wrap your final answer in `<answer>...</answer>`.\n"
+    "- Molecular / synthetic biology design (`molbio`): read `task_data.json` via `run_python`, test candidates "
     "with `evaluate_design` (budget 4), then call `submit_design` with your best `design_json`.\n"
-    "- Retrosynthesis planning: use `inspect_molecule`, `check_stock`, `search_disconnections`, "
+    "- Retrosynthesis planning (`retrogen`): use `inspect_molecule`, `check_stock`, `search_disconnections`, "
     "and `validate_disconnection`, then call `emit_route` with your complete `route_json`.\n"
-    "Always finish by calling the task's submission tool (`submit_answer`, `submit_design`, or `emit_route`) "
-    "before running out of turns. Never guess or fabricate tool outputs."
+    "Always finish cleanly before running out of turns. Never guess or fabricate tool outputs."
 )
 
 # ---------------------------------------------------------------------------
@@ -139,6 +145,7 @@ def _ensure_modal_stub() -> None:
 
 _BIOLAB_REGISTRY: dict[str, Any] | None = None
 _MOLBIO_MODS: dict[str, Any] | None = None
+_LAB_REASONING_MOD: Any | None = None
 _RETRO_CACHE: dict[str, Any] = {}
 _RETRO_LOCK = threading.Lock()
 
@@ -161,6 +168,7 @@ def load_biolab_registry() -> dict[str, Any]:
         ("biolab_remy_v5", "REMY_V5_GENERATORS"),
         ("biolab_remy_v6", "REMY_V6_GENERATORS"),
         ("biolab_remy_v7", "REMY_V7_GENERATORS"),
+        ("biolab_bix_messy_v8", "BIX_MESSY_V8_GENERATORS"),
     ]
     for mod_name, attr_name in modules:
         try:
@@ -170,6 +178,16 @@ def load_biolab_registry() -> dict[str, Any]:
             continue
     _BIOLAB_REGISTRY = reg
     return reg
+
+
+def load_lab_reasoning_module() -> Any:
+    global _LAB_REASONING_MOD
+    if _LAB_REASONING_MOD is not None:
+        return _LAB_REASONING_MOD
+    if str(MOLBIO_DIR) not in sys.path:
+        sys.path.insert(0, str(MOLBIO_DIR))
+    _LAB_REASONING_MOD = importlib.import_module("lab_reasoning_env")
+    return _LAB_REASONING_MOD
 
 
 def load_molbio_modules() -> dict[str, Any]:
@@ -564,7 +582,7 @@ class BioChemEnvironment(NativeToolUseEnvironment):
 
     def _build_tool_registry(self) -> NativeToolRegistry:
         reg = NativeToolRegistry()
-        # --- BioLab tools ---
+        # --- BioLab & BixNotebook tools ---
         reg.register(NativeTool(
             name="run_shell",
             description="Execute a bash command inside the BioLab task working directory. Returns exit_code, stdout, stderr.",
@@ -572,9 +590,27 @@ class BioChemEnvironment(NativeToolUseEnvironment):
             handler=self._tool_run_shell,
         ))
         reg.register(NativeTool(
+            name="list_workdir",
+            description="Recursively lists the contents of the working directory as a nested JSON dictionary (BixNotebook workflow).",
+            parameters=[],
+            handler=self._tool_list_workdir,
+        ))
+        reg.register(NativeTool(
+            name="edit_cell",
+            description=(
+                "Edit the Jupyter notebook by appending or modifying a Python (or %%bash) code cell at `idx`. "
+                "The notebook is automatically re-executed from Cell 0 and its updated markdown state is returned."
+            ),
+            parameters=[
+                ToolParameter(name="contents", type="string", description="Code block to insert into the cell."),
+                ToolParameter(name="idx", type="integer", description="0-based cell index to edit; omit to append a new cell.", required=False),
+            ],
+            handler=self._tool_edit_cell,
+        ))
+        reg.register(NativeTool(
             name="submit_answer",
-            description="Submit the final concise answer for a BioLab task and finish the episode.",
-            parameters=[ToolParameter(name="answer", type="string", description="Concise final answer only.")],
+            description="Submit the final non-empty concise answer for a BioLab or BixNotebook task and finish the episode.",
+            parameters=[ToolParameter(name="answer", type="string", description="Non-empty concise final answer only.")],
             handler=self._tool_submit_answer,
         ))
         # --- MolBio tools ---
@@ -688,16 +724,26 @@ class BioChemEnvironment(NativeToolUseEnvironment):
         traj.info["terminal_called"] = False
         traj.info[EPISODE_SLICES_KEY] = {"domain": domain}
 
-        if domain == "biolab":
+        if domain in ("biolab", "bix_notebook"):
             seed = int(spec["seed"])
             reg = load_biolab_registry()
             if family not in reg:
-                raise ValueError(f"Unknown BioLab family: {family}")
-            wdir = Path(tempfile.mkdtemp(prefix=f"halo_biolab_{family}_"))
+                raise ValueError(f"Unknown BioLab/BixNotebook family: {family}")
+            wdir = Path(tempfile.mkdtemp(prefix=f"halo_{domain}_{family}_"))
             meta = reg[family](seed=seed, difficulty=difficulty, out_dir=wdir)
             traj.info["_workdir"] = str(wdir)
             traj.info["_ideal"] = str(meta["ideal"])
             traj.info["_eval_mode"] = str(meta.get("eval_mode", "str_verifier"))
+            if domain == "bix_notebook":
+                self._ep_state[ep_uid] = {"nb_cells": []}
+        elif domain == "lab_reasoning":
+            seed = int(spec["seed"])
+            lr = load_lab_reasoning_module()
+            if family not in lr.LAB_REASONING_GENERATORS:
+                raise ValueError(f"Unknown lab_reasoning family: {family}")
+            meta = lr.LAB_REASONING_GENERATORS[family](seed=seed, difficulty=difficulty)
+            traj.info["_ideal"] = str(meta["ideal"])
+            traj.info["_eval_mode"] = str(meta.get("eval_mode", "mcq_letter"))
         elif domain == "molbio":
             seed = int(spec["seed"])
             mods = load_molbio_modules()
@@ -777,7 +823,22 @@ class BioChemEnvironment(NativeToolUseEnvironment):
         return outcome
 
     def _finalize_text_response(self, trajectory: Trajectory, action: str, *, last_turn: bool) -> StepOutcome:
-        """Plain prose without a tool call does NOT count as a submission: nudge within max_turns."""
+        """For zero-tool `lab_reasoning`, grade direct text response immediately; otherwise nudge tool use."""
+        if trajectory.info.get("domain") == "lab_reasoning":
+            lr = load_lab_reasoning_module()
+            passed, detail = lr.grade_lab_reasoning(
+                action,
+                str(trajectory.info.get("_ideal", "")),
+                str(trajectory.info.get("_eval_mode", "mcq_letter")),
+            )
+            has_tag = bool(re.search(r"<answer>\s*.*?\s*</answer>", str(action or ""), re.DOTALL | re.I))
+            trajectory.info["final_response"] = str(action or "")[-1000:]
+            trajectory.info["submitted_via_tool"] = has_tag
+            trajectory.info["terminal_called"] = True
+            trajectory.info["verified_pass"] = bool(passed)
+            trajectory.info["grade_detail"] = detail
+            trajectory.info[COMPLETED_KEY] = True
+            return StepOutcome(trajectory=trajectory, reward=0.0, done=True, truncated=False, info={})
         ended = last_turn or trajectory.num_turns >= self.max_turns
         if not ended:
             trajectory.add_message(Message.user(self.TEXT_TURN_NUDGE))
@@ -791,6 +852,9 @@ class BioChemEnvironment(NativeToolUseEnvironment):
 
     def _episode_shaping(self, trajectory: Trajectory) -> dict[str, float]:
         base = super()._episode_shaping(trajectory)
+        if trajectory.info.get("domain") == "lab_reasoning" and base.get("tool_shaping", 0.0) < 0.0:
+            # Zero-tool reasoning tasks should NOT incur no_tool_use_penalty
+            base["tool_shaping"] = min(0.0, base["tool_shaping"] + float(getattr(self, "no_tool_use_penalty", 0.0)))
         sub_bonus = self.submission_reward if trajectory.info.get("submitted_via_tool") else 0.0
         base["submission_shaping"] = sub_bonus
         return base
@@ -809,34 +873,135 @@ class BioChemEnvironment(NativeToolUseEnvironment):
     # Domain guard + tool handlers
     # -----------------------------------------------------------------------
 
-    def _require_domain(self, expected: str) -> Trajectory:
+    def _require_domain(self, expected: str | tuple[str, ...]) -> Trajectory:
         traj = self.active_trajectory()
         if traj is None:
             raise RuntimeError("Tool called outside active episode")
         dom = traj.info.get("domain")
-        if dom != expected:
+        allowed = (expected,) if isinstance(expected, str) else expected
+        if dom not in allowed:
+            if dom == "lab_reasoning":
+                raise ToolCallRefused(
+                    "No external tools are allowed on 'lab_reasoning' tasks. "
+                    "Solve directly in text and output <answer>X</answer>."
+                )
             raise ToolCallRefused(
                 f"Tool belongs to domain '{expected}', but this task is '{dom}'. "
                 f"Use only the tools specified in the prompt."
             )
         return traj
 
-    # --- BioLab ---
+    # --- BioLab & BixNotebook ---
+    @staticmethod
+    def _list_dir_recursive(path: Path) -> dict[str, Any]:
+        index: dict[str, Any] = {}
+        for item in sorted(path.iterdir(), key=lambda p: p.name):
+            if item.name.startswith("."):
+                continue
+            if item.is_dir():
+                index.setdefault("directories", {})
+                index[item.name] = BioChemEnvironment._list_dir_recursive(item)
+            else:
+                index.setdefault("files", []).append(item.name)
+        return index
+
+    def _run_notebook_cells(self, cells: list[str], cwd: Path) -> str:
+        """Execute notebook cells 0..k sequentially in a fresh Python process (supports %%bash cells)."""
+        runner = (
+            "import json, subprocess, sys, traceback\n"
+            "cells = json.loads(open('_nb_cells.json', encoding='utf-8').read())\n"
+            "ns = {'__name__': '__main__'}\n"
+            "outputs = []\n"
+            "for idx, src in enumerate(cells):\n"
+            "    s = str(src)\n"
+            "    if s.lstrip().startswith('%%bash'):\n"
+            "        body = '\\n'.join(s.lstrip().splitlines()[1:])\n"
+            "        p = subprocess.run(['bash', '-lc', body], capture_output=True, text=True)\n"
+            "        out = (p.stdout or '') + (('\\nSTDERR:\\n' + p.stderr) if p.stderr else '')\n"
+            "        outputs.append({'idx': idx, 'out': out[:3000], 'err': '' if p.returncode == 0 else f'exit={p.returncode}'})\n"
+            "        continue\n"
+            "    import io, contextlib\n"
+            "    buf = io.StringIO()\n"
+            "    err = ''\n"
+            "    try:\n"
+            "        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):\n"
+            "            exec(compile(s, f'<cell_{idx}>', 'exec'), ns, ns)\n"
+            "    except Exception:\n"
+            "        err = traceback.format_exc()[-2000:]\n"
+            "    outputs.append({'idx': idx, 'out': buf.getvalue()[:3000], 'err': err})\n"
+            "open('_nb_outputs.json', 'w', encoding='utf-8').write(json.dumps(outputs))\n"
+        )
+        (cwd / "_nb_cells.json").write_text(json.dumps(cells), encoding="utf-8")
+        (cwd / "_nb_runner.py").write_text(runner, encoding="utf-8")
+        res_txt = _run_subprocess_cmd([sys.executable, "_nb_runner.py"], cwd=cwd, timeout_sec=self.cmd_timeout)
+        out_path = cwd / "_nb_outputs.json"
+        outputs = []
+        if out_path.exists():
+            try:
+                outputs = json.loads(out_path.read_text(encoding="utf-8"))
+            except Exception:
+                outputs = []
+        md = []
+        for idx, src in enumerate(cells):
+            md.append(f"### Cell {idx}:\n```python\n{src}\n```")
+            if idx < len(outputs):
+                o = outputs[idx]
+                combined = (o.get("out") or "") + (("\n" + o["err"]) if o.get("err") else "")
+                if combined.strip():
+                    if len(combined) > 3000:
+                        combined = combined[:1500] + "\n<...output limited...>\n" + combined[-1500:]
+                    md.append(f"### Output {idx}:\n```\n{combined}\n```")
+        if not outputs and "exit_code=0" not in res_txt:
+            md.append(f"### Notebook Execution Error:\n```\n{res_txt[:1500]}\n```")
+        return "\n".join(md)[:14000]
+
+    def _tool_list_workdir(self) -> str:
+        traj = self._require_domain("bix_notebook")
+        wdir = Path(traj.info["_workdir"])
+        return json.dumps(self._list_dir_recursive(wdir), indent=2)
+
+    def _tool_edit_cell(self, contents: str, idx: int | None = None) -> str:
+        traj = self._require_domain("bix_notebook")
+        wdir = Path(traj.info["_workdir"])
+        st = self._ep_state[traj.info["_ep_uid"]]
+        cells: list[str] = st["nb_cells"]
+        c_idx = None
+        if idx is not None:
+            try:
+                c_idx = int(idx)
+            except (ValueError, TypeError):
+                c_idx = None
+        if c_idx is None or c_idx < 0 or c_idx >= len(cells):
+            cells.append(str(contents))
+            header = f"Appended new cell (#{len(cells) - 1})."
+        else:
+            cells[c_idx] = str(contents)
+            header = f"Edited cell #{c_idx}."
+        md = self._run_notebook_cells(cells, wdir)
+        return f"{header}\n\nMarkdown representation of notebook contents (/workspace/notebook.ipynb):\n\n{md}"
+
     def _tool_run_shell(self, command: str) -> str:
         traj = self._require_domain("biolab")
         wdir = Path(traj.info["_workdir"])
         return _run_subprocess_cmd(["bash", "-lc", str(command)], cwd=wdir, timeout_sec=self.cmd_timeout)
 
     def _tool_submit_answer(self, answer: str) -> str:
-        traj = self._require_domain("biolab")
-        pred = str(answer).strip()
+        traj = self._require_domain(("biolab", "bix_notebook"))
+        raw_pred = str(answer or "").strip()
+        m_xml = re.search(r"<answer>\s*(.*?)\s*</answer>", raw_pred, re.DOTALL | re.I)
+        pred = m_xml.group(1).strip() if m_xml else raw_pred
+        if not pred:
+            raise ToolCallRefused(
+                "submit_answer requires a non-empty 'answer' string (e.g. submit_answer(answer='0.075')). "
+                "Please call submit_answer again with your concise computed answer."
+            )
         passed, detail = grade_biolab_deterministic(pred, traj.info["_ideal"], traj.info["_eval_mode"])
         traj.info["final_response"] = pred
         traj.info["submitted_via_tool"] = True
         traj.info["terminal_called"] = True
         traj.info["verified_pass"] = bool(passed)
         traj.info["grade_detail"] = detail
-        return "Answer recorded."
+        return f"Submitted answer: {pred}"
 
     # --- MolBio ---
     def _tool_run_python(self, code: str) -> str:

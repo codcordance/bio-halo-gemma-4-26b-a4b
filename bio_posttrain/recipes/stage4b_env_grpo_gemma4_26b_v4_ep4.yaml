@@ -1,0 +1,125 @@
+# Stage 4b — Recalibrated 5-Domain Online Environmental GRPO (Full-Param EP=4, bf16)
+# Designed to run on top of Stage 4a OPSD checkpoint (or directly on Stage 3 @step-55):
+#   - `bix_notebook`  (30.6%): 8 messy zero-README BixBench v8 capsules + 18 hard BioLab families
+#                              in exact Jupyter `list_workdir`/`edit_cell`/`submit_answer` workflow
+#   - `lab_reasoning` (25.0%): 6 zero-tool LAB-Bench-aligned verifiable RLVR families
+#                              (SeqQA ORF/mutation/restriction/primer, Golden Gate/Gibson, Wet-lab calc, BioStats)
+#   - `retrogen`      (22.2%): Heavy multi-step 2-step (66) & 3-step (58) + blind/constrained hard routes
+#   - `biolab`        (12.3%): Retention slice of hard `run_shell` BioLab capsules
+#   - `molbio`        ( 9.9%): Retention slice of hard d1/d2/d3 MolBio biophysical design tasks
+#
+# Hardware layout (8x H200):
+#   - GPUs 4-5: vLLM 0.32.0 rollout server 0 (TP=2, port 8000, group_port 51216)
+#   - GPUs 6-7: vLLM 0.32.0 rollout server 1 (TP=2, port 8001, group_port 51217)
+#   - GPUs 0-3: Halo trainer (Full-Param EP=4, FSDP2 ZeRO-2, DP=4)
+
+model_name_or_path: checkpoints/stage4a-opsd-gemma4-26b-a4b
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+attn_implementation: sdpa
+
+# --- Parallelism ---
+expert_parallel_size: 4
+fsdp_reshard_after_forward: false
+ep_buffer_backend: legacy
+fp32_experts: false
+use_peft: false
+
+# --- 5-Domain BioChemEnvironment (bix_notebook + lab_reasoning + retrogen + biolab + molbio) ---
+environment_type: bio_chem
+max_turns: 12
+environment_kwargs:
+  cmd_timeout: 30
+  molbio_eval_budget: 4
+  retrogen_cache_dir: /data/hf_jobs_cache/retrogen_v1
+  submission_reward: 0.15
+  no_tool_use_penalty: 0.20
+  turn_overflow_penalty: 0.35
+  length_cutoff_penalty: 0.08
+  tool_error_penalty: 0.05
+  reasoning_effort: low
+  reasoning_effort_profiles:
+    low: {reasoning_budget: 10000, reasoning_price: 0.005}
+    medium: {reasoning_budget: 16000, reasoning_price: 0.003}
+
+rewards:
+  - source: environment
+    weight: 1.0
+
+rollout_actor_budget: 64
+max_concurrent_rollouts: 48
+
+rollout_server_configs:
+  - url: "http://127.0.0.1:8000"
+    group_port: 51216
+  - url: "http://127.0.0.1:8001"
+    group_port: 51217
+rollout_connection_timeout: 300.0
+request_timeout: 600.0
+max_retries: 1
+episode_timeout: 1500
+
+# --- Rollout Generation ---
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_max_tokens: 4096
+rollout_max_answer_tokens: 2048
+rollout_max_episode_tokens: 24576
+rollout_reasoning_end_token: "<channel|>"
+reasoning_floor: 0.0
+reasoning_price_cap: 0.20
+enable_prefetch: true
+
+# --- Recalibrated Stage 4 V4 Dataset (1,014 train / 50 stratified eval across all 5 domains) ---
+dataset:
+  - /data/stage4_curriculum_v4/train.jsonl
+eval_dataset:
+  - /data/stage4_curriculum_v4/eval.jsonl
+max_prompt_length: null
+
+# --- GRPO Objective (DAPO + IS Trust-Region Bands) ---
+num_generations: 8
+use_chunked_grpo_logprobs: true
+loss_type: dapo
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+isr_geo_band_min: 0.95
+isr_geo_band_max: 1.05
+isr_veto_min: 1.0e-4
+isr_opsm_delta: 0.05
+skip_update_masked_frac: 0.4
+early_stop_on_skipped_updates: true
+scale_rewards_std_floor: 0.2
+num_generations_eval: 1
+scale_rewards: batch
+drop_degenerate_groups: true
+balance_token_mass: true
+top_entropy_quantile: 1.0
+mask_truncated_completions: false
+
+# --- Training ---
+seed: 242
+bf16: true
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+eval_rollout_batch_size: 50
+gradient_accumulation_steps: 16
+max_steps: 40
+learning_rate: 3.5e-07
+lr_scheduler_type: cosine
+warmup_steps: 3
+
+moe_balancing: none
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+optim: adamw_bf16
+max_grad_norm: 1.0
+
+eval_strategy: steps
+eval_steps: 10
+save_strategy: steps
+save_steps: 10
+logging_steps: 1
+output_dir: checkpoints/stage4b-env-grpo-v4-gemma4-26b-a4b
+report_to: wandb

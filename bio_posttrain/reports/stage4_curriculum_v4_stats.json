@@ -1,0 +1,55 @@
+{
+  "curriculum_version": "stage4_v4_recalibrated",
+  "train_total": 1014,
+  "eval_total": 50,
+  "train_by_domain": {
+    "biolab": 125,
+    "bix_notebook": 310,
+    "lab_reasoning": 254,
+    "retrogen": 225,
+    "molbio": 100
+  },
+  "eval_by_domain": {
+    "molbio": 10,
+    "bix_notebook": 10,
+    "lab_reasoning": 10,
+    "retrogen": 10,
+    "biolab": 10
+  },
+  "train_by_domain_pct": {
+    "biolab": 12.3,
+    "bix_notebook": 30.6,
+    "lab_reasoning": 25.0,
+    "molbio": 9.9,
+    "retrogen": 22.2
+  },
+  "unique_families": 48,
+  "top_families": {
+    "retrogen:retro_curriculum_2step": 66,
+    "retrogen:retro_curriculum_3step_hard": 58,
+    "biolab:vcf_cohort_variants": 45,
+    "lab_reasoning:lab_seq_restriction_digest": 43,
+    "lab_reasoning:lab_seq_orf_mutation": 43,
+    "lab_reasoning:lab_biostats_genetics": 43,
+    "lab_reasoning:lab_protocol_wetlab_calc": 43,
+    "lab_reasoning:lab_seq_primer_amplicon": 42,
+    "lab_reasoning:lab_cloning_type2s_gibson": 40,
+    "retrogen:retro_green_constrained": 37,
+    "molbio:codon_optimization_cloning": 29,
+    "molbio:gibson_four_fragment_remy_v3": 28,
+    "bix_notebook:bix_v8_flow_gating": 25,
+    "retrogen:retro_partner_blind_hard": 25,
+    "bix_notebook:bix_v8_gwas_eqtl_coloc": 25,
+    "biolab:remy_v6_paired_splicing": 25,
+    "bix_notebook:bix_v8_metagenomics_diversity": 24,
+    "bix_notebook:bix_v8_scrna_marker_pathway": 24,
+    "bix_notebook:bix_v8_phylo_alignment": 24,
+    "bix_notebook:bix_v8_somatic_tmb_fisher": 24,
+    "retrogen:retro_reagent_partner": 23,
+    "bix_notebook:bix_v8_survival_logrank": 23,
+    "bix_notebook:bix_v8_messy_rnaseq_de": 23,
+    "biolab:remy_v7_scrna_de_audit": 20,
+    "molbio:multiplex_pcr_remy_v5": 18
+  },
+  "zero_contamination_verified": true
+}
