@@ -1,0 +1,4135 @@
+{
+  "benchmark": "BixBench",
+  "source_repo": "https://github.com/Future-House/BixBench",
+  "dataset": "futurehouse/BixBench (v1.5, 205 questions / 59 capsules)",
+  "model": "google/gemma-4-26B-A4B-it",
+  "provider": "Modal 1x H200 vLLM bf16_fp8_kv (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1)",
+  "judge_model": {
+    "provider": "nebius",
+    "model_id": "google/gemma-3-27b-it"
+  },
+  "generated_at": "2026-12-09T10:10:48.802880+00:00",
+  "agentic": {
+    "execution_env": "Modal linux/amd64 (exact Future-House/data-analysis-crow@v1.5.0 Dockerfile.pinned / aviary-notebook-env packages + jupyter nbconvert)",
+    "settings": {
+      "replicas": 1,
+      "max_steps": 20,
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "avoid_images": true,
+      "tool_choice": "auto",
+      "task_timeout_sec": 900,
+      "reasoning_effort": "default_thinking_on"
+    },
+    "total_questions": 205,
+    "completed_trajectories": 143,
+    "submitted_answer_count": 72,
+    "failed_tasks_count": 62,
+    "error_breakdown": {
+      "TimeoutError": 45,
+      "RuntimeError": 15,
+      "FunctionTimeoutError": 2
+    },
+    "mean_actions": 9.99,
+    "elapsed_wall_sec": 3566.2,
+    "est_modal_cpu_usd": 7.9779,
+    "total_prompt_tokens": 15202791,
+    "total_completion_tokens": 3515343,
+    "metrics_normalized_205": {
+      "open": {
+        "graded": 143,
+        "denominator": 205,
+        "correct": 33,
+        "accuracy": 0.161,
+        "ci95": [
+          0.117,
+          0.2174
+        ]
+      },
+      "mcq_with_refusal": {
+        "graded": 143,
+        "denominator": 205,
+        "correct": 71,
+        "accuracy": 0.3463,
+        "ci95": [
+          0.2846,
+          0.4138
+        ],
+        "refused": 32,
+        "coverage": 0.5415,
+        "precision": 0.6396
+      },
+      "mcq_without_refusal": {
+        "graded": 143,
+        "denominator": 205,
+        "correct": 80,
+        "accuracy": 0.3902,
+        "ci95": [
+          0.3261,
+          0.4585
+        ]
+      }
+    },
+    "metrics_completed_only": {
+      "open": {
+        "correct": 33,
+        "graded": 143,
+        "accuracy": 0.2308,
+        "ci95": [
+          0.1693,
+          0.3063
+        ]
+      },
+      "mcq_with_refusal": {
+        "correct": 71,
+        "graded": 143,
+        "accuracy": 0.4965,
+        "ci95": [
+          0.4157,
+          0.5775
+        ]
+      },
+      "mcq_without_refusal": {
+        "correct": 80,
+        "graded": 143,
+        "accuracy": 0.5594,
+        "ci95": [
+          0.4776,
+          0.6382
+        ]
+      }
+    },
+    "errored_tasks": [
+      {
+        "question_id": "bix-1-q1",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 14"
+      },
+      {
+        "question_id": "bix-10-q3",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-11-q1",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 17"
+      },
+      {
+        "question_id": "bix-11-q4",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-11-q5",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-11-q6",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-13-q1",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-13-q5",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-2-q1",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-20-q1",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-21-q2",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-24-q2",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 17"
+      },
+      {
+        "question_id": "bix-25-q4",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-26-q3",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-26-q4",
+        "error_type": "TimeoutError",
+        "detail": "Notebook execution timed out after 44s"
+      },
+      {
+        "question_id": "bix-26-q5",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 16"
+      },
+      {
+        "question_id": "bix-27-q4",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 14"
+      },
+      {
+        "question_id": "bix-28-q2",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-28-q6",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-3-q1",
+        "error_type": "TimeoutError",
+        "detail": "Notebook execution timed out after 52s"
+      },
+      {
+        "question_id": "bix-3-q2",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 14"
+      },
+      {
+        "question_id": "bix-3-q3",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 9"
+      },
+      {
+        "question_id": "bix-3-q4",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-3-q5",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-31-q1",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-31-q2",
+        "error_type": "TimeoutError",
+        "detail": "Notebook execution timed out after 240s"
+      },
+      {
+        "question_id": "bix-31-q3",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 18"
+      },
+      {
+        "question_id": "bix-31-q4",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 13"
+      },
+      {
+        "question_id": "bix-32-q3",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-32-q4",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-35-q4",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 20"
+      },
+      {
+        "question_id": "bix-38-q1",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 12"
+      },
+      {
+        "question_id": "bix-4-q4",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-4-q6",
+        "error_type": "FunctionTimeoutError",
+        "detail": "Task's current input in-01M9D2CA74HH5KR64ABN4NJMSK:1796808780008-0 hit its timeout of 1150s"
+      },
+      {
+        "question_id": "bix-41-q1",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-42-q1",
+        "error_type": "FunctionTimeoutError",
+        "detail": "Task's current input in-01M9D2EX6MVVBDXVAWHB8EXA5T:1796808864981-0 hit its timeout of 1150s"
+      },
+      {
+        "question_id": "bix-43-q2",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 13"
+      },
+      {
+        "question_id": "bix-43-q5",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-45-q1",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-45-q2",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-45-q5",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 15"
+      },
+      {
+        "question_id": "bix-46-q4",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 16"
+      },
+      {
+        "question_id": "bix-49-q3",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-49-q5",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 17"
+      },
+      {
+        "question_id": "bix-52-q1",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-53-q4",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-53-q5",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-54-q1",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-55-q1",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-58-q1",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-6-q1",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 16"
+      },
+      {
+        "question_id": "bix-6-q3",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 15"
+      },
+      {
+        "question_id": "bix-6-q4",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 11"
+      },
+      {
+        "question_id": "bix-6-q5",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 15"
+      },
+      {
+        "question_id": "bix-60-q1",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 15"
+      },
+      {
+        "question_id": "bix-61-q1",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-61-q3",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 14"
+      },
+      {
+        "question_id": "bix-61-q6",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-7-q1",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before step 13"
+      },
+      {
+        "question_id": "bix-9-q3",
+        "error_type": "RuntimeError",
+        "detail": "All attempts failed (https://ludocomito--gemma4-vllm-server-serve.us-east.modal.run/v1/chat/completions): TimeoutError: The read operation timed out"
+      },
+      {
+        "question_id": "bix-9-q4",
+        "error_type": "TimeoutError",
+        "detail": "Task exceeded 900s before notebook execution"
+      },
+      {
+        "question_id": "bix-9-q5",
+        "error_type": "TimeoutError",
+        "detail": "Notebook execution timed out after 146s"
+      }
+    ],
+    "per_question": [
+      {
+        "question_id": "bix-1-q2",
+        "num_actions": 20,
+        "ideal_answer": "1.9E-05",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "B",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-10-q1",
+        "num_actions": 12,
+        "ideal_answer": "(1.50,1.54)",
+        "agent_answer": "1.2900672016161137",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "C",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-10-q2",
+        "num_actions": 12,
+        "ideal_answer": "(0.74,0.77)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-10-q4",
+        "num_actions": 10,
+        "ideal_answer": "(0.024,0.026)",
+        "agent_answer": "0.04236209613041186",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-10-q5",
+        "num_actions": 9,
+        "ideal_answer": "(0.43,0.45)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "E",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-10-q6",
+        "num_actions": 11,
+        "ideal_answer": "(0.023,0.025)",
+        "agent_answer": "0.07401268416070805",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "E",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-10-q7",
+        "num_actions": 11,
+        "ideal_answer": "(24,26)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "E",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-11-q2",
+        "num_actions": 20,
+        "ideal_answer": "35%",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "D",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-11-q3",
+        "num_actions": 20,
+        "ideal_answer": "0.1126",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "D",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-12-q2",
+        "num_actions": 5,
+        "ideal_answer": "3.5%",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "A",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-12-q3",
+        "num_actions": 10,
+        "ideal_answer": "4.0",
+        "agent_answer": "4.001709401709402",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-12-q4",
+        "num_actions": 7,
+        "ideal_answer": "6948.0",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "Z",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-12-q5",
+        "num_actions": 17,
+        "ideal_answer": "29",
+        "agent_answer": "35",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "A",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-12-q6",
+        "num_actions": 6,
+        "ideal_answer": "6748.0",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-13-q2",
+        "num_actions": 10,
+        "ideal_answer": "166",
+        "agent_answer": "107",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-13-q3",
+        "num_actions": 20,
+        "ideal_answer": "7",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "C",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-13-q4",
+        "num_actions": 7,
+        "ideal_answer": "8.1%",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "B",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "Z",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-14-q1",
+        "num_actions": 12,
+        "ideal_answer": "(0.6 , 0.7)",
+        "agent_answer": "<answer>0.2777777777777778</answer>",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "C",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-14-q2",
+        "num_actions": 9,
+        "ideal_answer": "(0.2, 0.3)",
+        "agent_answer": "<answer>0.0685</answer>",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "D",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-14-q3",
+        "num_actions": 10,
+        "ideal_answer": "4,550",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-16-q1",
+        "num_actions": 6,
+        "ideal_answer": "CDKN1A",
+        "agent_answer": "CCND1",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "D",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-16-q2",
+        "num_actions": 4,
+        "ideal_answer": "Right-skewed with a long tail",
+        "agent_answer": "The skewness of the gene expression (log2(TPM+1)) distribution across all cell lines in the dataset is approximately 0.6897, indicating that the distribution is positively skewed (right-skewed).",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-16-q3",
+        "num_actions": 8,
+        "ideal_answer": "3",
+        "agent_answer": "<answer>3</answer>",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "C",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-16-q4",
+        "num_actions": 7,
+        "ideal_answer": "(20,25)",
+        "agent_answer": "20.53%",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-17-q2",
+        "num_actions": 8,
+        "ideal_answer": "2",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-18-q1",
+        "num_actions": 4,
+        "ideal_answer": "(0.07,0.08)",
+        "agent_answer": "0.076",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-18-q2",
+        "num_actions": 6,
+        "ideal_answer": "82000",
+        "agent_answer": "82000",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-18-q3",
+        "num_actions": 5,
+        "ideal_answer": "(69,72)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-18-q4",
+        "num_actions": 7,
+        "ideal_answer": "(0.031,0.032)",
+        "agent_answer": "0.03153305144341938",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-18-q5",
+        "num_actions": 6,
+        "ideal_answer": "(25,30)",
+        "agent_answer": "0.290142200406749",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-19-q1",
+        "num_actions": 6,
+        "ideal_answer": "337",
+        "agent_answer": "337",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-19-q2",
+        "num_actions": 6,
+        "ideal_answer": "(0.215,0.217)",
+        "agent_answer": "0.2163",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-19-q3",
+        "num_actions": 5,
+        "ideal_answer": "(0.955,0.957)",
+        "agent_answer": "0.9563693455884582",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-19-q4",
+        "num_actions": 6,
+        "ideal_answer": "(1.065,1.067)",
+        "agent_answer": "1.0655868826234562",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-19-q5",
+        "num_actions": 5,
+        "ideal_answer": "337 samples",
+        "agent_answer": "337",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-2-q2",
+        "num_actions": 10,
+        "ideal_answer": "(60,70)",
+        "agent_answer": "61.57%",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-20-q2",
+        "num_actions": 9,
+        "ideal_answer": "(0.9, 1.0)",
+        "agent_answer": "0.7368421052631579",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "D",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-20-q3",
+        "num_actions": 7,
+        "ideal_answer": "(0.80, 1.00)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "A",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-20-q4",
+        "num_actions": 13,
+        "ideal_answer": "(0.80, 1.00)",
+        "agent_answer": "0.8292682926829268",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-22-q1",
+        "num_actions": 6,
+        "ideal_answer": "CD14",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-22-q2",
+        "num_actions": 5,
+        "ideal_answer": "(0.045,0.055)",
+        "agent_answer": "0.06169702304001068",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "C",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-22-q3",
+        "num_actions": 5,
+        "ideal_answer": "(0.03,0.05)",
+        "agent_answer": "0.09750147725474712",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "C",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-22-q4",
+        "num_actions": 7,
+        "ideal_answer": "(0.015,0.025)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "B",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-22-q6",
+        "num_actions": 7,
+        "ideal_answer": "(0.3,0.4)",
+        "agent_answer": "0.050382787150211945",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "D",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-24-q1",
+        "num_actions": 20,
+        "ideal_answer": "Canonical glycolysis",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "E",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-24-q6",
+        "num_actions": 12,
+        "ideal_answer": "Cellular response to decreased oxygen levels",
+        "agent_answer": "<answer>negative regulation of interleukin-10 production</answer>",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "A",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-25-q1",
+        "num_actions": 20,
+        "ideal_answer": "0.26",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "C",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-27-q2",
+        "num_actions": 6,
+        "ideal_answer": "(160,180)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-27-q5",
+        "num_actions": 5,
+        "ideal_answer": "(88,89)",
+        "agent_answer": "56.47",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "E",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-28-q1",
+        "num_actions": 8,
+        "ideal_answer": "5.107 x 10^-47",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-28-q3",
+        "num_actions": 20,
+        "ideal_answer": "-30.4551",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "B",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-28-q4",
+        "num_actions": 7,
+        "ideal_answer": "4639.0",
+        "agent_answer": "3.0",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "C",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-28-q5",
+        "num_actions": 20,
+        "ideal_answer": "-26.9",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "B",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-29-q1",
+        "num_actions": 9,
+        "ideal_answer": "(1.62,1.65)",
+        "agent_answer": "14.672487435352295",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "A",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-29-q2",
+        "num_actions": 8,
+        "ideal_answer": "33-36% increase",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "A",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-29-q3",
+        "num_actions": 11,
+        "ideal_answer": "No significant interaction effect (OR\u22481.0)",
+        "agent_answer": "2.334",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "B",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-29-q4",
+        "num_actions": 12,
+        "ideal_answer": "No significant effect on severity (OR\u22481.02)",
+        "agent_answer": "The impact of the number of patients seen on COVID-19 severity, as predicted by the ordinal regression model (controlling for BCG vaccination, patients interaction frequency, and their interactions), is a coefficient of 0.186764 (p-value = 0.7563), which is not statistically significant.",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-30-q1",
+        "num_actions": 9,
+        "ideal_answer": "28%",
+        "agent_answer": "36.00%",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "E",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-30-q3",
+        "num_actions": 15,
+        "ideal_answer": "0:0",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-30-q5",
+        "num_actions": 9,
+        "ideal_answer": "0",
+        "agent_answer": "0",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-30-q6",
+        "num_actions": 11,
+        "ideal_answer": "49",
+        "agent_answer": "67",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "A",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-32-q2",
+        "num_actions": 20,
+        "ideal_answer": "2",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-33-q1",
+        "num_actions": 6,
+        "ideal_answer": "CD14 Monocytes",
+        "agent_answer": "CD14 Mono",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-33-q6",
+        "num_actions": 5,
+        "ideal_answer": "1",
+        "agent_answer": "<answer>1</answer>",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-34-q1",
+        "num_actions": 10,
+        "ideal_answer": "1.67",
+        "agent_answer": "1.6121007757697456",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-34-q2",
+        "num_actions": 8,
+        "ideal_answer": "2.63",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-34-q3",
+        "num_actions": 9,
+        "ideal_answer": "3516.0",
+        "agent_answer": "4036.0",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "B",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-34-q4",
+        "num_actions": 7,
+        "ideal_answer": "1.94",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-34-q5",
+        "num_actions": 6,
+        "ideal_answer": "1.95",
+        "agent_answer": "1.8302633986385426",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-34-q6",
+        "num_actions": 8,
+        "ideal_answer": "0.91",
+        "agent_answer": "0.9312652998333332",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-35-q1",
+        "num_actions": 17,
+        "ideal_answer": "0.0471",
+        "agent_answer": "0.0471",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-35-q2",
+        "num_actions": 20,
+        "ideal_answer": "3661",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "B",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-35-q3",
+        "num_actions": 20,
+        "ideal_answer": "1.8921",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "A",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-36-q1",
+        "num_actions": 6,
+        "ideal_answer": "(0.76,0.78)",
+        "agent_answer": "153.83600295662492",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "C",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-36-q3",
+        "num_actions": 5,
+        "ideal_answer": "(-0.25,0.25)",
+        "agent_answer": "0.0",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-36-q4",
+        "num_actions": 8,
+        "ideal_answer": "(0.55,0.59)",
+        "agent_answer": "<answer>0.10854510607325243</answer>",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "A",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-36-q5",
+        "num_actions": 5,
+        "ideal_answer": "Normal",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "D",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-37-q1",
+        "num_actions": 6,
+        "ideal_answer": "4.81-fold increase in tumor",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-37-q2",
+        "num_actions": 6,
+        "ideal_answer": "7.29E+07",
+        "agent_answer": "7.29e7",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-37-q3",
+        "num_actions": 6,
+        "ideal_answer": "0.226",
+        "agent_answer": "0.226",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-37-q4",
+        "num_actions": 6,
+        "ideal_answer": "2.27",
+        "agent_answer": "2.27",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-38-q2",
+        "num_actions": 20,
+        "ideal_answer": "0.55",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-38-q3",
+        "num_actions": 20,
+        "ideal_answer": "5%",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-38-q5",
+        "num_actions": 5,
+        "ideal_answer": "94%",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-38-q6",
+        "num_actions": 8,
+        "ideal_answer": "2.178",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "Z",
+            "correct_letter": "D",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-39-q2",
+        "num_actions": 10,
+        "ideal_answer": "2.5",
+        "agent_answer": "2.0",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-4-q1",
+        "num_actions": 20,
+        "ideal_answer": "57%",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-4-q2",
+        "num_actions": 20,
+        "ideal_answer": "0.57",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "D",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "Z",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-4-q3",
+        "num_actions": 14,
+        "ideal_answer": "19808",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "C",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-4-q5",
+        "num_actions": 20,
+        "ideal_answer": "0.26",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "E",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-4-q7",
+        "num_actions": 20,
+        "ideal_answer": "0.45",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "C",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-41-q3",
+        "num_actions": 6,
+        "ideal_answer": "(0.42,0.43)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-41-q4",
+        "num_actions": 10,
+        "ideal_answer": "4",
+        "agent_answer": "4",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-41-q5",
+        "num_actions": 6,
+        "ideal_answer": "5:1",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-42-q2",
+        "num_actions": 4,
+        "ideal_answer": "Highly right-skewed",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-43-q1",
+        "num_actions": 19,
+        "ideal_answer": "Negative regulation of epithelial cell proliferation",
+        "agent_answer": "ribosome biogenesis",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "A",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-43-q3",
+        "num_actions": 8,
+        "ideal_answer": "677",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "D",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-43-q4",
+        "num_actions": 19,
+        "ideal_answer": "8/49",
+        "agent_answer": "<answer>9/934</answer>",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "Z",
+            "correct_letter": "D",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-45-q6",
+        "num_actions": 20,
+        "ideal_answer": "0.27",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "C",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-46-q1",
+        "num_actions": 7,
+        "ideal_answer": "-4.96",
+        "agent_answer": "-4.96",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-47-q2",
+        "num_actions": 5,
+        "ideal_answer": "27.2",
+        "agent_answer": "4.3",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "A",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-47-q3",
+        "num_actions": 9,
+        "ideal_answer": "NOTCH1",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-49-q1",
+        "num_actions": 16,
+        "ideal_answer": "4.80",
+        "agent_answer": "<answer>5.15</answer>",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "C",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-49-q2",
+        "num_actions": 14,
+        "ideal_answer": "7.04E-26",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-49-q4",
+        "num_actions": 12,
+        "ideal_answer": "2118",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "B",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-5-q1",
+        "num_actions": 10,
+        "ideal_answer": "potassium ion transmembrane transport",
+        "agent_answer": "<answer>Endothelial Cell Migration (GO:0043542)</answer>",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "E",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-5-q4",
+        "num_actions": 20,
+        "ideal_answer": "Potassium ion transmembrane transport",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-51-q1",
+        "num_actions": 20,
+        "ideal_answer": "(0.38,0.40)",
+        "agent_answer": null,
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-51-q2",
+        "num_actions": 5,
+        "ideal_answer": "(111.80,111.82)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-51-q3",
+        "num_actions": 6,
+        "ideal_answer": "(0.0024,0.0026)",
+        "agent_answer": "0.0025",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-51-q4",
+        "num_actions": 9,
+        "ideal_answer": "(-0.085, -0.075)",
+        "agent_answer": "<answer>-0.0795</answer>",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "E",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-51-q5",
+        "num_actions": 7,
+        "ideal_answer": "(0.085,0.087)",
+        "agent_answer": "0.0865",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-51-q6",
+        "num_actions": 6,
+        "ideal_answer": "(103.1,105.1)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-51-q8",
+        "num_actions": 6,
+        "ideal_answer": "(-0.064,-0.084) ",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-52-q2",
+        "num_actions": 5,
+        "ideal_answer": "(1.03E-07,1.23E-07)",
+        "agent_answer": "5.1284400105082364e-08",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "A",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-52-q3",
+        "num_actions": 5,
+        "ideal_answer": "(48,50)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "E",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-52-q5",
+        "num_actions": 9,
+        "ideal_answer": "(0.9e-7,1.1e-7)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-52-q6",
+        "num_actions": 5,
+        "ideal_answer": "Chromosome W",
+        "agent_answer": "W",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-52-q7",
+        "num_actions": 8,
+        "ideal_answer": "19,159",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "D",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-53-q2",
+        "num_actions": 8,
+        "ideal_answer": "Increases the number of differentially expressed genes",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-53-q3",
+        "num_actions": 15,
+        "ideal_answer": "22/64",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "A",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-53-q6",
+        "num_actions": 15,
+        "ideal_answer": "Leishmaniasis",
+        "agent_answer": "Malaria",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-54-q2",
+        "num_actions": 5,
+        "ideal_answer": "(0.58,0.59)",
+        "agent_answer": "0.5105866771146099",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-54-q3",
+        "num_actions": 18,
+        "ideal_answer": "(157500,158000)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "C",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-54-q4",
+        "num_actions": 7,
+        "ideal_answer": "(1.13e-10,1.13e-12)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "B",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-54-q5",
+        "num_actions": 10,
+        "ideal_answer": "(0.90,0.99)",
+        "agent_answer": "0.65:1",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "E",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-54-q6",
+        "num_actions": 7,
+        "ideal_answer": "(0.80,0.81)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "C",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-54-q7",
+        "num_actions": 6,
+        "ideal_answer": "(184000,185000)",
+        "agent_answer": "<answer>136546.36</answer>",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "D",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-56-q1",
+        "num_actions": 15,
+        "ideal_answer": "13809",
+        "agent_answer": "19555",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "A",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-57-q1",
+        "num_actions": 10,
+        "ideal_answer": "4.8",
+        "agent_answer": "5.8049%",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "C",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-6-q6",
+        "num_actions": 6,
+        "ideal_answer": "(0,0.09)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-6-q7",
+        "num_actions": 15,
+        "ideal_answer": "cGMP effects",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-61-q2",
+        "num_actions": 12,
+        "ideal_answer": "12.1283",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "E",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "D",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-61-q4",
+        "num_actions": 5,
+        "ideal_answer": "3173",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "E",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-61-q5",
+        "num_actions": 6,
+        "ideal_answer": "2.68",
+        "agent_answer": "2.55",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "D",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "B",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-7-q2",
+        "num_actions": 7,
+        "ideal_answer": "(40,60)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "E",
+            "correct_letter": "D",
+            "refusal_letter": "C"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "C",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-7-q3",
+        "num_actions": 9,
+        "ideal_answer": "(10000,20000)",
+        "agent_answer": "<answer>699</answer>",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "B",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-8-q1",
+        "num_actions": 6,
+        "ideal_answer": "15.6%",
+        "agent_answer": "15.59%",
+        "grades": {
+          "open": {
+            "correct": true,
+            "llm_answer": "1",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "C",
+            "correct_letter": "C",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-8-q2",
+        "num_actions": 5,
+        "ideal_answer": "(900.5,902.5)",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "B"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-8-q3",
+        "num_actions": 5,
+        "ideal_answer": "1.33",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "D"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "D",
+            "correct_letter": "D",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-8-q5",
+        "num_actions": 7,
+        "ideal_answer": "p < 2.2e-16",
+        "agent_answer": "8.1008e-194",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "E",
+            "correct_letter": "E",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-8-q6",
+        "num_actions": 10,
+        "ideal_answer": "680",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": "A"
+          },
+          "mcq_without_refusal": {
+            "correct": true,
+            "llm_answer": "A",
+            "correct_letter": "A",
+            "refusal_letter": null
+          }
+        }
+      },
+      {
+        "question_id": "bix-8-q7",
+        "num_actions": 5,
+        "ideal_answer": "106",
+        "agent_answer": "",
+        "grades": {
+          "open": {
+            "correct": false,
+            "llm_answer": "0",
+            "correct_letter": null,
+            "refusal_letter": null
+          },
+          "mcq_with_refusal": {
+            "correct": true,
+            "llm_answer": "B",
+            "correct_letter": "B",
+            "refusal_letter": "E"
+          },
+          "mcq_without_refusal": {
+            "correct": false,
+            "llm_answer": "A",
+            "correct_letter": "C",
+            "refusal_letter": null
+          }
+        }
+      }
+    ]
+  }
+}

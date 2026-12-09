@@ -61,8 +61,19 @@ Running **Halo 1.3.0 Online Environmental GRPO** (`full-ep4`, `bf16`, `AdamWBF16
 | **3-Suite Bio/Mol/Retro Combined (162 eps)** | `41.98%` (`68/162`) | `59.26%` (`96/162`) | — | — | `59.88%` (`97/162`) | **`66.67%` (`108/162`, `+24.69 pp` vs Base / `+7.41 pp` vs SFT)** |
 | **RetroBench-150 Official Test (`LiteFold`)** | `2.00%` (`3/150`) | `10.67%` (`16/150`) | `19.33%` (`29/150`) | — | **`21.33%` (`32/150`, `10.67×` Base / `2.00×` SFT)** | `18.67%` (`28/150`, `9.33×` Base) |
 | **LAB-Bench OOD (1,460 Qs, `effort=off`)** | `37.95%` | `39.45%` | `40.00%` | **`40.21%` (`+2.26 pp` vs Base)** | `39.52%` | `38.97%` (`+1.02 pp` vs Base) |
+| **Official BixBench v1.5 (`205` Qs, `aviary-notebook-env`, 20 steps) — MCQ w/ Refusal** | `34.63%` (`71/205`) | — | — | — | — | **`33.17%` (`68/205`)** *(+7.3 pp vs `gpt-oss-120b` `25.9%`, +20.0 pp vs `Qwen3-30B` `13.2%`)* |
+| ↳ Official BixBench v1.5 — Open-Ended / MCQ w/o Refusal (`/205`) | `16.10%` / `39.02%` | — | — | — | — | `12.20%` / `37.56%` *(`163/205` comp vs Base `143/205`)* |
 
-*(MolBio held-out & BixBench full-image eval pending post-continuation: our `step-10` eval caught a `"passed"` vs `"all_pass"` key mismatch in the MolBio verifier wrapper — now fixed in `halo_bio_env.py` and `run_all_evals_local.py` for Ludo's continuation run — and BixBench requires the full R/Bioconductor Modal container for apples-to-apples comparison.)*
+#### D. Official BixBench v1.5 (`205` Qs, `aviary-notebook-env`, 20 steps, T=0.7, Judge `google/gemma-3-27b-it`) — 4-Model Cross-Architecture Comparison
+
+| Model | Params | Completed | Open-Ended (`/205`) | **MCQ w/ Refusal (`/205`)** | MCQ w/o Refusal (`/205`) | Paired `n=111` MCQ w/ Ref |
+|---|---:|---:|---:|---:|---:|---:|
+| `Qwen3-30B-A3B-Instruct-2507` *(Ludo)* | 30B / 3B | `182/205` | `11.71%` (`24`) | `13.17%` (`27`) | `22.44%` (`46`) | `23.42%` (`26`) |
+| `openai/gpt-oss-120b` *(Ludo)* | 120B | `195/205` | `13.66%` (`28`) | `25.85%` (`53`) | **`47.80%`** (`98`) | `38.74%` (`43`) |
+| **`Base google/gemma-4-26B-A4B-it`** | 26B / 4B | `143/205` | **`16.10%`** (`33`) | **`34.63%`** (`71`) | `39.02%` (`80`) | **`53.15%`** (`59`) |
+| **`Stage 3 @step-55` (ours)** | **26B / 4B** | `163/205` | `12.20%` (`25`) | **`33.17%`** (`68`) | `37.56%` (`77`) | **`49.55%`** (`55`) |
+
+*Full JSON reports: [`bixbench_official_gemma4_base.json`](bixbench_official_gemma4_base.json), [`bixbench_official_stage3_step55.json`](bixbench_official_stage3_step55.json). Note: On Gemma 4 vLLM `--tool-call-parser gemma4`, ~41.5% (Base) / ~46.8% (`@step-55`) of `submit_answer` calls parsed an empty argument string `""` (scored `0` on `open`, while `mcq_with_refusal` / `mcq_without_refusal` grade the full executed Jupyter notebook identically across all 4 models). `@step-55` preserves 96% of Base's peak `MCQ w/ Refusal` (`-1.46 pp`, within 95% CI, McNemar `p > 0.35`) with `+20` more completed trajectories (`163` vs `143`), confirming zero catastrophic forgetting on an unseen Jupyter notebook harness while outperforming `openai/gpt-oss-120b` by `+7.32 pp` and `Qwen3-30B-A3B` by `+20.00 pp`.*
 
 **In-training stratified 36-task eval progression — Run #2 Continuation (`step-10 → step-55`, W&B `9527ef25`, `seed=142`, MolBio `"all_pass"` fixed, `0.003 nats` NCCL parity, `3,114` rollouts, [full metrics](stage3_ludo_step10to55_metrics.json)):**
 

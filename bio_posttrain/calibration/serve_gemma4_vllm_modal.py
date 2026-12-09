@@ -35,8 +35,13 @@ _HERE = Path(__file__).resolve()
 _REPO_ROOT = _HERE.parents[2] if len(_HERE.parents) > 2 else Path("/root")
 SERVING_MODE = os.environ.get("VLLM_SERVING_MODE", "bf16").strip().lower()
 MODEL_PATH = os.environ.get("VLLM_MODEL_PATH", "google/gemma-4-26B-A4B-it").strip()
+MODEL_REVISION = os.environ.get("VLLM_MODEL_REVISION", "").strip()
 SERVED_NAME = os.environ.get("VLLM_SERVED_NAME", "google/gemma-4-26b-a4b-it").strip()
 MAX_CONTAINERS = int(os.environ.get("VLLM_MAX_CONTAINERS", "1"))
+
+_SECRET_KEYS = ["MODAL_VLLM_API_KEY"]
+if os.environ.get("HF_TOKEN"):
+    _SECRET_KEYS.append("HF_TOKEN")
 
 vllm_image = (
     modal.Image.from_registry("vllm/vllm-openai:v0.32.0", add_python="3.12")
@@ -46,6 +51,7 @@ vllm_image = (
         "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
         "VLLM_SERVING_MODE": SERVING_MODE,
         "VLLM_MODEL_PATH": MODEL_PATH,
+        "VLLM_MODEL_REVISION": MODEL_REVISION,
         "VLLM_SERVED_NAME": SERVED_NAME,
     })
     .add_local_file(
@@ -64,13 +70,14 @@ vllm_image = (
     scaledown_window=120,
     timeout=1800,
     max_containers=MAX_CONTAINERS,
-    secrets=[modal.Secret.from_local_environ(["MODAL_VLLM_API_KEY"])],
+    secrets=[modal.Secret.from_local_environ(_SECRET_KEYS)],
 )
 @modal.concurrent(max_inputs=256)
 @modal.web_server(port=8000, startup_timeout=600)
 def serve():
     mode = os.environ.get("VLLM_SERVING_MODE", "bf16").strip().lower()
     model_path = os.environ.get("VLLM_MODEL_PATH", "google/gemma-4-26B-A4B-it").strip()
+    model_revision = os.environ.get("VLLM_MODEL_REVISION", "").strip()
     served_name = os.environ.get("VLLM_SERVED_NAME", "google/gemma-4-26b-a4b-it").strip()
     api_key = os.environ["MODAL_VLLM_API_KEY"]
     if not api_key:
@@ -104,6 +111,8 @@ def serve():
         "--chat-template",
         "/root/gemma4-reasoning-effort.jinja",
     ]
+    if model_revision:
+        cmd.extend(["--revision", model_revision])
     if mode == "fp8":
         cmd.extend(["--quantization", "fp8", "--kv-cache-dtype", "fp8"])
     elif mode == "bf16_fp8_kv":
