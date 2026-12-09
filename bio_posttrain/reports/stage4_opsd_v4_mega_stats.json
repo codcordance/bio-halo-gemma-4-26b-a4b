@@ -1,0 +1,53 @@
+{
+  "total_verified_rows": 4353,
+  "train_rows": 4233,
+  "eval_rows": 120,
+  "by_domain": {
+    "dbqa_knowledge": 1547,
+    "litqa_mechanisms": 940,
+    "protocol_wetlab": 491,
+    "cloning_design": 308,
+    "bix_computational": 496,
+    "lab_reasoning_procedural": 571
+  },
+  "by_format": {
+    "mcq": 2793,
+    "mcq_procedural": 571,
+    "open_ended": 989
+  },
+  "by_generator": {
+    "deepseek-ai/DeepSeek-V4.1-Flash-Fast": 1728,
+    "procedural:lab_protocol_wetlab_calc": 123,
+    "procedural:lab_biostats_genetics": 66,
+    "procedural:lab_cloning_type2s_gibson": 3,
+    "procedural:lab_seq_orf_mutation": 125,
+    "procedural:lab_seq_restriction_digest": 134,
+    "zai-org/GLM-5.3-Fast": 757,
+    "deepseek-ai/DeepSeek-V4-Pro-0813": 770,
+    "moonshotai/Kimi-K3": 194,
+    "nvidia/nemotron-3-super-120b-a12b": 276,
+    "zai-org/GLM-5.2": 57,
+    "procedural:lab_seq_primer_amplicon": 120
+  },
+  "unique_subdomains": 106,
+  "anti_contamination_audit": {
+    "benchmark_refs_checked": 1466,
+    "bixbench_refs": 205,
+    "labbench_refs": 1261,
+    "max_jaccard_similarity": 0.2075,
+    "max_jaccard_example": [
+      "bixbench",
+      0.208,
+      "In pseudobulk differential expression analysis of single-cell RNA-seq data using"
+    ],
+    "contam_dropped_ge_045": 0,
+    "dup_dropped": 0,
+    "schema_dropped": 0,
+    "zero_contamination_verified": true
+  },
+  "assistant_len_chars": {
+    "min": 131,
+    "median": 569,
+    "max": 1579
+  }
+}

@@ -14,12 +14,12 @@ model_revision: step-55
 attn_implementation: sdpa
 moe_balancing: none
 
-# Cross-model verified scientific Q&A (Baseten DeepSeek-V4.1 + Nebius GLM-5.4 consensus + procedural lab_reasoning)
-dataset: /data/stage4_opsd_v4/train.jsonl
+# Cross-model verified ~4,350-row multi-teacher scientific Q&A (106 subdomains: MCQ + Open-Ended + exact procedural)
+dataset: /data/stage4_opsd_v4_mega/train.jsonl
 conversation_field: messages
 sdpg_answer_field: answer
 privileged_solution_field: solution
-test_size: 0.04
+test_size: 0.03
 
 # --- Parallelism (8x H200, Full-Param EP=8) ---
 expert_parallel_size: 8
@@ -30,8 +30,8 @@ sdpg_loss: jensen_shannon
 sdpg_jsd_beta: 0.5
 sdpg_temperature: 1.0
 sdpg_beta_base: 1.0
-sdpg_beta_warmup_steps: 10
-sdpg_beta_decay_steps: 15
+sdpg_beta_warmup_steps: 15
+sdpg_beta_decay_steps: 25
 opd_exclude_eos: true
 use_chunked_distillation_loss: true
 
