@@ -213,7 +213,8 @@ def _get_retro_runtime() -> dict:
     tpls = [(t["smarts"], t["freq"], AllChem.ReactionFromSmarts(t["smarts"])) for t in raw_tpls[:600]]
     tp = json.loads((rdir / "task_pools.json").read_text())
     hp = json.loads((rdir / "hardened_ludo_pools.json").read_text())
-    _RETRO_CACHE = {"stock": stock, "tpls": tpls, "tp": tp, "hp": hp}
+    v6p = json.loads((rdir / "v6_retro_pools.json").read_text()) if (rdir / "v6_retro_pools.json").exists() else {}
+    _RETRO_CACHE = {"stock": stock, "tpls": tpls, "tp": tp, "hp": hp, "v6p": v6p}
     return _RETRO_CACHE
 
 
@@ -267,16 +268,20 @@ def run_one_rollout(
 
         elif domain in ("bix_notebook", "biolab"):
             from biolab_bix_hard_v10 import BIX_HARD_V10_GENERATORS
+            from biolab_bix_messy_v9 import BIX_MESSY_V9_GENERATORS
             from biolab_bix_r_v11 import BIX_R_V11_GENERATORS
             from biolab_bix_v12_stage6 import BIX_V12_STAGE6_GENERATORS
             from biolab_remy_v5 import REMY_V5_GENERATORS
+            from biolab_remy_v6 import REMY_V6_GENERATORS
             from biolab_remy_v7 import REMY_V7_GENERATORS
 
             reg = {
                 **BIX_V12_STAGE6_GENERATORS,
                 **BIX_R_V11_GENERATORS,
                 **BIX_HARD_V10_GENERATORS,
+                **BIX_MESSY_V9_GENERATORS,
                 **REMY_V5_GENERATORS,
+                **REMY_V6_GENERATORS,
                 **REMY_V7_GENERATORS,
             }
             meta = reg[family](seed=int(seed), difficulty=diff, out_dir=wdir)
@@ -424,11 +429,15 @@ def run_one_rollout(
             if family == "retro_curriculum_2step":
                 pool = rt["tp"]["retro_curriculum_2step"]
                 task = pool[idx_r % len(pool)]
+                search_cap = 6
+            elif family == "retro_curriculum_4step_hard":
+                pool = rt["v6p"]["retro_curriculum_4step_hard"]
+                task = pool[idx_r % len(pool)]
                 search_cap = 8
             else:
                 pool = rt["hp"]["retro_curriculum_3step_hard"]
                 task = pool[idx_r % len(pool)]
-                search_cap = 10 if family == "retro_curriculum_3step_hard" else 5
+                search_cap = 8 if family == "retro_curriculum_3step_hard" else 4
 
             target = task["target_smiles"]
             ref_steps = task["reference_steps"]
@@ -620,14 +629,14 @@ def curate_stage6_pools(
         elif np in (2, 6):
             band_2_6_by_dom[dom].append((1, row))  # priority 1 = outer 2/6 band
 
-    # Build balanced Stage 6 pool targeting ~480-560 tasks (40% bix / 30% retro / 20% lab / 10% replay)
+    # Build balanced Stage 6 pool matching Stage 3 volume (~680-760 tasks: 40% bix / 30% retro / 20% lab / 10% replay)
     # Always prioritize 3-5/8 core first so >=70% of final pool is strict 3-5/8 core!
     target_caps = {
-        "bix_notebook": 220,
-        "retrogen": 165,
-        "lab_reasoning": 110,
-        "biolab": 28,
-        "molbio": 28,
+        "bix_notebook": 300,
+        "retrogen": 225,
+        "lab_reasoning": 150,
+        "biolab": 40,
+        "molbio": 40,
     }
     balanced_all: list[dict] = []
     chosen_stats: Counter[str] = Counter()

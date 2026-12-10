@@ -835,6 +835,8 @@ class BioChemEnvironment(NativeToolUseEnvironment):
                 traj.info["_retro_search_cap"] = 0
             elif family == "retro_forward_bugfix_hard":
                 traj.info["_retro_search_cap"] = 4
+            elif family in ("retro_curriculum_3step_hard", "retro_curriculum_4step_hard"):
+                traj.info["_retro_search_cap"] = 8
             else:
                 traj.info["_retro_search_cap"] = 6
             traj.info["_retro_searches_used"] = 0
@@ -842,6 +844,7 @@ class BioChemEnvironment(NativeToolUseEnvironment):
                 "retro_partner_blind_hard",
                 "retro_green_multi_excl_hard",
                 "retro_curriculum_3step_hard",
+                "retro_curriculum_4step_hard",
                 "retro_convergent_depth",
                 "retro_forward_bugfix_hard",
             )

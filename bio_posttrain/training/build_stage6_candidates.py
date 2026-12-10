@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Generate the Stage 6 dense 19-family candidate pool (~1,000 tasks) for per-task pass@8 calibration.
+"""Generate the expanded Stage 6 candidate pool (~1,850 tasks across 31 focused families) for per-task pass@8 calibration.
 
-Designed to reproduce Stage 3's winning per-task calibration properties (`in_band_2_6 = 100%`,
-`in_core_3_5 >= 70%`) specifically calibrated against `Stage 3 @step-55` across the 4 OOD levers:
-  - Block 1: BixBench-Realistic Notebook (`bix_notebook`, ~420 candidates, 8 families: 5 NEW V12 + 3 GOLD V10/V11)
-  - Block 2: Pure Multi-Step RetroBench (`retrogen`, ~300 candidates, 3 multi-step families, 0 overlap test-150)
-  - Block 3: LAB-Bench Targeted Reasoning (`lab_reasoning`, ~200 candidates, 4 families: 2 NEW V3 DbQA/Protocol + 2 GOLD V2)
-  - Block 4: Anti-Forgetting Replay (`biolab` + `molbio`, ~100 candidates, 4 core families)
+Sized specifically for `Stage 3 @step-55`'s already-strong baseline so that even after dropping
+any saturated (7-8/8) or too-hard (0-1/8) tasks via 2-phase `scout -> full` calibration, the
+surviving pool matches or beats Stage 3's exact `BALANCED_RL_POOL_TEAM_V3` properties
+(`~650-750` tasks, `100%` in `2..6/8`, `>=70%` strictly in `3..5/8` core):
+  - Block 1: BixBench-Realistic Notebook (`bix_notebook`: 750 candidates, 15 families: 8 NEW V12 + 7 GOLD V9/V10/V11)
+  - Block 2: Pure Multi-Step RetroBench (`retrogen`: 520 candidates, 4 families: 2-step, 3-step, 4-step, 3-step bugfix)
+  - Block 3: LAB-Bench Targeted Reasoning (`lab_reasoning`: 420 candidates, 6 families focused on DbQA/ProtocolQA + d2/d3)
+  - Block 4: Anti-Forgetting Replay (`biolab` + `molbio`: 160 candidates, 5 core families)
 
 Zero-contamination guarantees:
   - All procedural seeds in `60000..69999` (strictly disjoint from Stage 3, Stage 4/5 50000..59999,
     old calibration 70000..79999, and reserved held-out >= 90000).
-  - All RetroGen `task_idx < 180` (disjoint from held-out >= 180) and checked against
+  - All RetroGen `task_idx < 180` (disjoint from held-out >= 180) and verified 0 overlap against
     `retrobench_official_test_150.jsonl` SMILES.
 """
 
@@ -31,9 +33,11 @@ sys.path.insert(0, str(REPO_ROOT / "bio_posttrain" / "envs" / "biolab"))
 sys.path.insert(0, str(REPO_ROOT / "bio_posttrain" / "envs" / "molbio"))
 
 from biolab_bix_hard_v10 import BIX_HARD_V10_GENERATORS
+from biolab_bix_messy_v9 import BIX_MESSY_V9_GENERATORS
 from biolab_bix_r_v11 import BIX_R_V11_GENERATORS
 from biolab_bix_v12_stage6 import BIX_V12_STAGE6_GENERATORS
 from biolab_remy_v5 import REMY_V5_GENERATORS
+from biolab_remy_v6 import REMY_V6_GENERATORS
 from biolab_remy_v7 import REMY_V7_GENERATORS
 import lab_reasoning_env as lr_env
 import molbio_v7_stage5 as mv7
@@ -66,18 +70,10 @@ def _biolab_prompt(question: str) -> str:
 
 
 def _retro_prompt(family: str, tsmi: str, broken: list[dict] | None = None) -> str:
-    if family == "retro_curriculum_2step":
+    if family in ("retro_curriculum_2step", "retro_curriculum_3step_hard", "retro_curriculum_4step_hard"):
+        n_steps = {"retro_curriculum_2step": 2, "retro_curriculum_3step_hard": 3, "retro_curriculum_4step_hard": 4}[family]
         return (
-            "Plan a complete, valid 2-step retrosynthetic route from purchasable stock building blocks "
-            "to synthesize the target molecule:\n\n"
-            f"Target SMILES: `{tsmi}`\n\n"
-            "Use `inspect_molecule`, `search_disconnections`, `validate_disconnection`, and `check_stock` "
-            "to verify every reaction step and confirm every leaf building block is in stock, then call "
-            "`emit_route` with the final `route_json`."
-        )
-    if family == "retro_curriculum_3step_hard":
-        return (
-            "Plan a complete, valid 3-step retrosynthetic route from purchasable stock building blocks "
+            f"Plan a complete, valid {n_steps}-step retrosynthetic route from purchasable stock building blocks "
             "to synthesize the target molecule:\n\n"
             f"Target SMILES: `{tsmi}`\n\n"
             "Use `inspect_molecule`, `search_disconnections`, `validate_disconnection`, and `check_stock` "
@@ -132,24 +128,32 @@ def build_stage6_candidates(
         rows.append({"prompt": prompt, "answer": json.dumps(spec, ensure_ascii=False)})
 
     # ------------------------------------------------------------------
-    # Block 1: BixBench-Realistic Notebook (`bix_notebook`: 420 candidates, 8 families)
+    # Block 1: BixBench-Realistic Notebook (`bix_notebook`: 750 candidates, 15 families)
     # ------------------------------------------------------------------
     bix_registry = {}
     bix_registry.update(BIX_V12_STAGE6_GENERATORS)
     bix_registry.update(BIX_R_V11_GENERATORS)
     bix_registry.update(BIX_HARD_V10_GENERATORS)
+    bix_registry.update(BIX_MESSY_V9_GENERATORS)
 
     bix_plan = [
-        # 5 NEW Stage 6 V12 families (290 tasks across d1/d2/d3)
+        # 8 NEW Stage 6 V12 families (480 tasks across d1/d2/d3)
         ("bix_v12_rnaseq_deseq_enrich", 66, (1, 2, 3)),
         ("bix_v12_rnaseq_edger_foldchange", 60, (1, 2, 3)),
         ("bix_v12_phylo_msa_newick", 60, (1, 2, 3)),
         ("bix_v12_genomic_vcf_gff_bed", 60, (1, 2, 3)),
-        ("bix_v12_clinical_survival_cox", 45, (1, 2, 3)),
-        # 3 PROVEN GOLD V10/V11 families (129 tasks across d1/d2/d3)
-        ("bix_v11_r_ancova_interaction", 45, (1, 2, 3)),
-        ("bix_v11_r_deseq_spearman_qc", 45, (1, 2, 3)),
+        ("bix_v12_clinical_survival_cox", 60, (1, 2, 3)),
+        ("bix_v12_bacterial_amr_wgs", 58, (1, 2, 3)),
+        ("bix_v12_proteomics_ms_limma", 58, (1, 2, 3)),
+        ("bix_v12_epigenomics_dmr_atac", 58, (1, 2, 3)),
+        # 7 PROVEN GOLD V9/V10/V11 families (270 tasks across d1/d2/d3)
+        ("bix_v11_r_ancova_interaction", 42, (1, 2, 3)),
+        ("bix_v11_r_deseq_spearman_qc", 42, (1, 2, 3)),
         ("bix_v10_scrna_pseudobulk_de", 39, (1, 2, 3)),
+        ("bix_v10_deseq_enrichgo_chain", 39, (1, 2, 3)),
+        ("bix_v10_cox_ph_confounded", 36, (1, 2, 3)),
+        ("bix_v10_microbiome_clr_decontam", 36, (1, 2, 3)),
+        ("bix_v9_codon_selection_dnds", 36, (1, 2, 3)),
     ]
 
     with tempfile.TemporaryDirectory() as td:
@@ -174,54 +178,40 @@ def build_stage6_candidates(
                 add_row(_bix_prompt(meta["question"]), spec)
 
     # ------------------------------------------------------------------
-    # Block 2: Pure Multi-Step RetroBench (`retrogen`: 300 candidates, 3 families, idx < 180)
+    # Block 2: Pure Multi-Step RetroBench (`retrogen`: 520 candidates, 4 families, idx < 180)
     # ------------------------------------------------------------------
     tp = json.loads((retrogen_dir / "task_pools.json").read_text(encoding="utf-8"))
     hp = json.loads((retrogen_dir / "hardened_ludo_pools.json").read_text(encoding="utf-8"))
+    v6p = json.loads((retrogen_dir / "v6_retro_pools.json").read_text(encoding="utf-8"))
 
-    retro_2_pool = tp.get("retro_curriculum_2step") or []
-    n_r2 = 0
-    for idx, r in enumerate(retro_2_pool[:180]):
-        if n_r2 >= 110:
-            break
-        tsmi = r["target_smiles"]
-        if tsmi in retro_test_smiles:
-            continue
-        spec = {
-            "task_id": f"s6_retro2_idx{idx:03d}",
-            "domain": "retrogen",
-            "family": "retro_curriculum_2step",
-            "difficulty": 2,
-            "seed": None,
-            "task_idx": idx,
-            "target_smiles": tsmi,
-        }
-        add_row(_retro_prompt("retro_curriculum_2step", tsmi), spec)
-        n_r2 += 1
+    for fam, pool_list, target_n, diff in [
+        ("retro_curriculum_2step", tp.get("retro_curriculum_2step") or [], 160, 2),
+        ("retro_curriculum_3step_hard", hp.get("retro_curriculum_3step_hard") or [], 170, 3),
+        ("retro_curriculum_4step_hard", v6p.get("retro_curriculum_4step_hard") or [], 90, 4),
+    ]:
+        taken = 0
+        for idx, r in enumerate(pool_list[:180]):
+            if taken >= target_n:
+                break
+            tsmi = r["target_smiles"]
+            if tsmi in retro_test_smiles:
+                continue
+            spec = {
+                "task_id": f"s6_{fam}_idx{idx:03d}",
+                "domain": "retrogen",
+                "family": fam,
+                "difficulty": diff,
+                "seed": None,
+                "task_idx": idx,
+                "target_smiles": tsmi,
+            }
+            add_row(_retro_prompt(fam, tsmi), spec)
+            taken += 1
 
     retro_3_pool = hp.get("retro_curriculum_3step_hard") or []
-    n_r3 = 0
-    for idx, r in enumerate(retro_3_pool[:180]):
-        if n_r3 >= 110:
-            break
-        tsmi = r["target_smiles"]
-        if tsmi in retro_test_smiles:
-            continue
-        spec = {
-            "task_id": f"s6_retro3_idx{idx:03d}",
-            "domain": "retrogen",
-            "family": "retro_curriculum_3step_hard",
-            "difficulty": 3,
-            "seed": None,
-            "task_idx": idx,
-            "target_smiles": tsmi,
-        }
-        add_row(_retro_prompt("retro_curriculum_3step_hard", tsmi), spec)
-        n_r3 += 1
-
     n_bf = 0
     for idx, r in enumerate(retro_3_pool[:180]):
-        if n_bf >= 80:
+        if n_bf >= 100:
             break
         tsmi = r["target_smiles"]
         if tsmi in retro_test_smiles:
@@ -245,13 +235,15 @@ def build_stage6_candidates(
         n_bf += 1
 
     # ------------------------------------------------------------------
-    # Block 3: LAB-Bench Targeted Reasoning (`lab_reasoning`: 204 candidates, 4 families)
+    # Block 3: LAB-Bench Targeted Reasoning (`lab_reasoning`: 420 candidates, 6 families, d2/d3 weighted)
     # ------------------------------------------------------------------
     lab_plan = [
-        ("lab_dbqa_bio_databases", 66, (1, 2, 3)),
-        ("lab_protocol_troubleshooting", 60, (1, 2, 3)),
-        ("lab_seq_splicing_exon_orf", 39, (1, 2, 3)),
-        ("lab_cloning_gel_diagnostic", 39, (1, 2, 3)),
+        ("lab_dbqa_bio_databases", 120, (1, 2, 3)),
+        ("lab_protocol_troubleshooting", 110, (1, 2, 3)),
+        ("lab_seq_splicing_exon_orf", 60, (2, 3)),
+        ("lab_cloning_gel_diagnostic", 60, (2, 3)),
+        ("lab_protocol_multistep_hard", 35, (2, 3)),
+        ("lab_biostats_genetics", 35, (2, 3)),
     ]
     for fam, count, diffs in lab_plan:
         gen_fn = lr_env.LAB_REASONING_GENERATORS[fam]
@@ -271,14 +263,15 @@ def build_stage6_candidates(
             add_row(task.get("prompt") or task["question"], spec)
 
     # ------------------------------------------------------------------
-    # Block 4: Anti-Forgetting Replay (`biolab` + `molbio`: 96 candidates, 4 core families)
+    # Block 4: Anti-Forgetting Replay (`biolab` + `molbio`: 160 candidates, 5 core families)
     # ------------------------------------------------------------------
-    biolab_reg = {**REMY_V5_GENERATORS, **REMY_V7_GENERATORS}
+    biolab_reg = {**REMY_V5_GENERATORS, **REMY_V6_GENERATORS, **REMY_V7_GENERATORS}
     with tempfile.TemporaryDirectory() as td:
         td_path = Path(td)
         for fam, count, diffs in [
-            ("remy_v7_scrna_de_audit", 24, (2, 3)),
-            ("remy_v5_methyl_audit", 24, (2, 3)),
+            ("remy_v7_scrna_de_audit", 30, (2, 3)),
+            ("remy_v5_methyl_audit", 26, (2, 3)),
+            ("remy_v6_paired_splicing", 24, (2, 3)),
         ]:
             for i in range(count):
                 d = diffs[i % len(diffs)]
@@ -298,8 +291,8 @@ def build_stage6_candidates(
                 add_row(_biolab_prompt(meta["question"]), spec)
 
     for fam, count, diffs in [
-        ("molbio_prime_base_edit", 24, (1, 2)),
-        ("molbio_silent_rs_mutagenesis", 24, (1, 2, 3)),
+        ("molbio_prime_base_edit", 40, (1, 2)),
+        ("molbio_silent_rs_mutagenesis", 40, (1, 2, 3)),
     ]:
         for i in range(count):
             d = diffs[i % len(diffs)]
@@ -316,7 +309,7 @@ def build_stage6_candidates(
             }
             add_row(task.get("prompt") or task["question"], spec)
 
-    # Final contamination audit!
+    # Strict zero-contamination audit
     by_dom: Counter[str] = Counter()
     by_fam: Counter[str] = Counter()
     by_slice: Counter[str] = Counter()

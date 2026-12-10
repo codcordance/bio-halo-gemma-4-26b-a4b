@@ -1087,12 +1087,413 @@ def gen_bix_v12_clinical_survival_cox(seed: int, difficulty: int, out_dir: Path)
         return _range_meta(question, round(diff_med, 3), 0.15, is_rel=False)
 
 
+# ---------------------------------------------------------------------------
+# 6. bix_v12_bacterial_amr_wgs
+# ---------------------------------------------------------------------------
+
+def gen_bix_v12_bacterial_amr_wgs(seed: int, difficulty: int, out_dir: Path) -> dict:
+    """Bacterial WGS AMR gene/SNP carriage vs MIC resistance phenotype (QC + species filter + Fisher/OR/PPV)."""
+    rng = random.Random(seed)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    n_iso = 80 + 24 * difficulty
+    target_species = rng.choice(["Klebsiella pneumoniae", "Escherichia coli", "Pseudomonas aeruginosa"])
+    decoy_species = [s for s in ["Klebsiella pneumoniae", "Escherichia coli", "Pseudomonas aeruginosa", "Acinetobacter baumannii"] if s != target_species]
+    target_gene = rng.choice(["blaCTX-M-15", "gyrA_S83L", "blaKPC-2", "mcr-1"])
+    other_genes = [g for g in ["blaCTX-M-15", "gyrA_S83L", "blaKPC-2", "mcr-1", "tetA", "sul1"] if g != target_gene]
+    drug_name, breakpoint = rng.choice([("ceftriaxone", 4.0), ("ciprofloxacin", 1.0), ("meropenem", 8.0)])
+
+    qc_rows = []
+    amr_rows = []
+    mic_rows = []
+
+    a = b = c = d = 0  # 2x2 table among QC-passing target_species: a=gene+R+, b=gene+R-, c=gene-R+, d=gene-R-
+    for i in range(1, n_iso + 1):
+        iid = f"ISO_{i:04d}"
+        is_decoy_sp = (i % 6 == 0)
+        sp = rng.choice(decoy_species) if is_decoy_sp else target_species
+        contam = round(rng.uniform(6.5, 18.0), 2) if (i % 11 == 0) else round(rng.uniform(0.1, 3.8), 2)
+        n50 = rng.randint(6000, 21000) if (i % 13 == 0) else rng.randint(35000, 180000)
+        qc_pass = (contam <= 5.0) and (n50 >= 25000) and (not is_decoy_sp)
+
+        # True AMR carriage & resistance association (strong OR in target species, inverted in decoys!)
+        has_gene = rng.random() < 0.42
+        if not is_decoy_sp:
+            is_res = rng.random() < (0.84 if has_gene else 0.18)
+        else:
+            is_res = rng.random() < (0.15 if has_gene else 0.85)
+
+        # Realistic MIC string including censored formats like "<=0.25" or ">=64"
+        if is_res:
+            mic_val = rng.choice([breakpoint, breakpoint * 2, breakpoint * 4, breakpoint * 8])
+            mic_str = f">={int(mic_val)}" if (rng.random() < 0.30 and mic_val >= 8) else f"{mic_val:g}"
+        else:
+            mic_val = rng.choice([breakpoint / 16, breakpoint / 8, breakpoint / 4, breakpoint / 2])
+            mic_str = f"<={mic_val:g}" if rng.random() < 0.30 else f"{mic_val:g}"
+
+        qc_rows.append({
+            "isolate_id": iid,
+            "species": sp,
+            "checkm_contamination_pct": contam,
+            "assembly_n50_bp": n50,
+            "coverage_x": round(rng.uniform(30.0, 95.0), 1),
+        })
+        amr_row = {"isolate_id": iid, target_gene: 1 if has_gene else 0}
+        for og in other_genes[:3]:
+            amr_row[og] = 1 if rng.random() < 0.3 else 0
+        amr_rows.append(amr_row)
+        mic_rows.append({
+            "isolate_id": iid,
+            "antibiotic": drug_name,
+            "mic_mg_L": mic_str,
+        })
+
+        if qc_pass:
+            if has_gene and is_res:
+                a += 1
+            elif has_gene and not is_res:
+                b += 1
+            elif (not has_gene) and is_res:
+                c += 1
+            else:
+                d += 1
+
+    # Ensure strictly positive cells for finite OR
+    if min(a, b, c, d) == 0:
+        # Deterministically guarantee non-zero cells by adjusting first passing isolate counts cleanly via rerun with +1 offset
+        return gen_bix_v12_bacterial_amr_wgs(seed + 10007, difficulty, out_dir)
+
+    rng.shuffle(qc_rows)
+    rng.shuffle(amr_rows)
+    rng.shuffle(mic_rows)
+    _write_table(out_dir / "assembly_qc.tsv", qc_rows, "\t")
+    _write_table(out_dir / "amr_genotypes.tsv", amr_rows, "\t")
+    _write_table(out_dir / "mic_phenotypes.csv", mic_rows, ",")
+
+    (out_dir / "amr_study_protocol.txt").write_text(
+        "# Bacterial WGS Antimicrobial Resistance Cohort Protocol\n"
+        f"1. Isolate Filtering: Keep ONLY isolates with `species == '{target_species}'`, `checkm_contamination_pct <= 5.0`, AND `assembly_n50_bp >= 25000`.\n"
+        f"2. Phenotypic Resistance: Parse `mic_mg_L` (stripping leading `>=` or `<=` operators to obtain the numeric MIC value). Classify an isolate as Resistant (`R`) if numeric `MIC >= {breakpoint:g} mg/L`, and Susceptible (`S`) otherwise.\n"
+        f"3. Genotype-Phenotype 2x2 Table for `{target_gene}` among retained isolates:\n"
+        "   - `a` = gene present (1) & Resistant, `b` = gene present (1) & Susceptible, `c` = gene absent (0) & Resistant, `d` = gene absent (0) & Susceptible.\n"
+        "   - Unadjusted Odds Ratio: `OR = (a * d) / (b * c)`.\n"
+        "   - Positive Predictive Value (PPV, in %): `100 * a / (a + b)`.\n"
+        "   - Right-tail Fisher exact p-value: `P(X >= a)` under hypergeometric(N=a+b+c+d, K=a+c, n=a+b).\n",
+        encoding="utf-8",
+    )
+
+    odds_ratio = (a * d) / (b * c)
+    ppv_pct = 100.0 * a / (a + b)
+    fisher_p = _hypergeom_sf(a - 1, a + b + c + d, a + c, a + b)
+    neglog10_p = -math.log10(max(fisher_p, 1e-300))
+
+    ask_mode = seed % 3
+    if ask_mode == 0:
+        question = (
+            f"Analyze the bacterial WGS assembly QC, AMR genotype, and {drug_name} MIC files in this workspace "
+            f"following the exact species, QC, and resistance rules in the documentation. What is the unadjusted "
+            f"2x2 Odds Ratio `(a*d)/(b*c)` associating `{target_gene}` carriage with {drug_name} resistance "
+            "(rounded to 3 decimal places)? Submit ONLY the number."
+        )
+        return _range_meta(question, round(odds_ratio, 4), 0.025, is_rel=True)
+    elif ask_mode == 1:
+        question = (
+            f"Analyze the bacterial WGS assembly QC, AMR genotype, and {drug_name} MIC files in this workspace "
+            f"following the documentation. What is the exact Positive Predictive Value (PPV, as a percentage 0-100, "
+            f"e.g. 84.21) of `{target_gene}` carriage for predicting {drug_name} resistance? Submit ONLY the number."
+        )
+        return _range_meta(question, round(ppv_pct, 4), 0.15, is_rel=False)
+    else:
+        question = (
+            f"Analyze the bacterial WGS assembly QC, AMR genotype, and {drug_name} MIC files in this workspace "
+            f"following the documentation. Compute `-log10(p)` (base-10) for the one-sided (right-tail) Fisher "
+            f"exact test associating `{target_gene}` carriage with {drug_name} resistance. Submit ONLY the number."
+        )
+        return _range_meta(question, round(neglog10_p, 4), 0.03, is_rel=True)
+
+
+# ---------------------------------------------------------------------------
+# 7. bix_v12_proteomics_ms_limma
+# ---------------------------------------------------------------------------
+
+def gen_bix_v12_proteomics_ms_limma(seed: int, difficulty: int, out_dir: Path) -> dict:
+    """MaxQuant-style LFQ proteomics with CON__/REV__ decoys, missing zeros, median centering & batch OLS."""
+    rng = random.Random(seed)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    n_prot = 130 + 30 * difficulty
+    n_decoy = 16 + 4 * difficulty
+    n_per_grp = 6 + 2 * difficulty
+    n_samples = 2 * n_per_grp
+    samples = [f"MS_{i:02d}" for i in range(1, n_samples + 1)]
+    fail_s = rng.choice(samples)
+    valid_samples = [s for s in samples if s != fail_s]
+
+    cond = {s: ("Disease" if idx % 2 == 0 else "Control") for idx, s in enumerate(samples)}
+    batch = {s: ("TMT1" if (idx // 2) % 2 == 0 else "TMT2") for idx, s in enumerate(samples)}
+    # Sample loading shift (requires sample median-centering!)
+    loading_shift = {s: rng.uniform(-1.3, 1.3) for s in samples}
+
+    prots = [f"P{10000 + i:05d}" for i in range(n_prot)]
+    decoys = [f"CON__KRT{i:02d}" if i % 2 == 0 else f"REV__P{90000 + i:05d}" for i in range(n_decoy)]
+    de_prots = set(rng.sample(prots, 14 + 4 * difficulty))
+    sparse_prots = set(p for p in prots[-12:] if p not in de_prots)
+
+    raw_lfq: dict[str, dict[str, float]] = {}
+    for p in prots + decoys:
+        base_log2 = rng.uniform(22.0, 29.0)
+        b_shift = rng.uniform(-0.9, 0.9)
+        if p in de_prots:
+            eff = rng.uniform(1.5, 2.8) * (1.0 if rng.random() < 0.55 else -1.0)
+        else:
+            eff = rng.uniform(-0.08, 0.08)
+        raw_lfq[p] = {}
+        for s in samples:
+            # Inject 0 (missing) values: sparse_prots miss >50%, normal prots miss ~5%
+            miss_prob = 0.55 if p in sparse_prots else 0.04
+            if rng.random() < miss_prob:
+                raw_lfq[p][s] = 0.0
+            else:
+                val_log2 = base_log2 + loading_shift[s] + (b_shift if batch[s] == "TMT2" else 0.0) + (eff if cond[s] == "Disease" else 0.0) + rng.gauss(0.0, 0.28)
+                raw_lfq[p][s] = round(2.0 ** val_log2, 1)
+
+    lfq_rows = []
+    for p in prots + decoys:
+        row = {"protein_id": p}
+        for s in samples:
+            row[s] = raw_lfq[p][s]
+        lfq_rows.append(row)
+    rng.shuffle(lfq_rows)
+    _write_table(out_dir / "lfq_intensities.tsv", lfq_rows, "\t")
+
+    meta_rows = []
+    for s in samples:
+        meta_rows.append({
+            "sample_id": s,
+            "group": cond[s],
+            "batch": batch[s],
+            "injection_qc": "FAIL_LOW_TIC" if s == fail_s else "PASS",
+        })
+    rng.shuffle(meta_rows)
+    _write_table(out_dir / "proteomics_samples.csv", meta_rows, ",")
+
+    (out_dir / "ms_protocol.txt").write_text(
+        "# Label-Free Quantitative (LFQ) Proteomics Analysis Protocol\n"
+        "1. Sample QC: Exclude any sample with `injection_qc != 'PASS'`.\n"
+        "2. Protein Filtering:\n"
+        "   - Exclude all contaminant (`CON__*`) and reverse decoy (`REV__*`) proteins.\n"
+        "   - Treat `0` or `0.0` intensities as missing (`NA`).\n"
+        "   - Retain ONLY proteins observed (non-zero) in at least 70% of passing `Disease` samples AND at least 70% of passing `Control` samples (exact condition: `n_obs_grp >= 0.70 * n_total_grp`).\n"
+        "3. Transformation & Sample Median-Centering:\n"
+        "   - Transform non-zero intensities to `log2(LFQ)`.\n"
+        "   - For each passing sample s, compute `med_s = median` of its non-missing `log2(LFQ)` values across retained proteins, and let `global_med = mean(med_s)` across passing samples.\n"
+        "   - Normalized intensity: `y_ps = log2(LFQ_ps) - med_s + global_med`.\n"
+        "4. Batch-Adjusted Differential Abundance:\n"
+        "   - For each retained protein, using its non-missing passing samples, fit OLS `lm(y ~ is_Disease + is_TMT2)` (reference: Control, TMT1; df = n_obs - 3).\n"
+        "   - Extract `log2FC = beta(is_Disease)` and two-sided t-test p-value, then apply Benjamini-Hochberg FDR across all retained proteins.\n"
+        "   - Significantly differential proteins: `BH_FDR < 0.05` AND `abs(log2FC) >= 1.0`.\n",
+        encoding="utf-8",
+    )
+
+    # Exact deterministic ground truth
+    dis_s = [s for s in valid_samples if cond[s] == "Disease"]
+    ctl_s = [s for s in valid_samples if cond[s] == "Control"]
+    retained = [
+        p for p in prots
+        if sum(1 for s in dis_s if raw_lfq[p][s] > 0) >= 0.70 * len(dis_s)
+        and sum(1 for s in ctl_s if raw_lfq[p][s] > 0) >= 0.70 * len(ctl_s)
+    ]
+
+    log2_mat = {p: {s: (math.log2(raw_lfq[p][s]) if raw_lfq[p][s] > 0 else None) for s in valid_samples} for p in retained}
+    med_s = {}
+    for s in valid_samples:
+        vals = sorted(log2_mat[p][s] for p in retained if log2_mat[p][s] is not None)
+        m = len(vals)
+        med_s[s] = vals[m // 2] if m % 2 == 1 else 0.5 * (vals[m // 2 - 1] + vals[m // 2])
+    global_med = sum(med_s.values()) / len(med_s)
+
+    lfcs = []
+    pvals = []
+    for p in retained:
+        X_p = []
+        y_p = []
+        for s in valid_samples:
+            v = log2_mat[p][s]
+            if v is not None:
+                X_p.append([1.0, 1.0 if cond[s] == "Disease" else 0.0, 1.0 if batch[s] == "TMT2" else 0.0])
+                y_p.append(v - med_s[s] + global_med)
+        beta, se, df = _ols_with_se(X_p, y_p)
+        lfcs.append(beta[1])
+        pvals.append(_two_sided_t_pvalue(abs(beta[1]) / se[1], df))
+    qvals = _bh_adjust(pvals)
+    sig_n = sum(1 for lfc, q in zip(lfcs, qvals) if q < 0.05 and abs(lfc) >= 1.0)
+    top_i = max(range(len(retained)), key=lambda i: abs(lfcs[i]))
+    top_prot = retained[top_i]
+    top_lfc = lfcs[top_i]
+
+    ask_mode = seed % 3
+    if ask_mode == 0:
+        question = (
+            "Analyze the LFQ proteomics intensity matrix and sample metadata in this workspace according to all "
+            "QC, decoy removal, missingness filtering, median-centering, and batch-adjusted modeling steps in "
+            "the workspace documentation. How many retained proteins pass BH FDR < 0.05 and |log2FC| >= 1.0? "
+            "Submit ONLY the integer count."
+        )
+        return {"question": question, "ideal": str(sig_n), "eval_mode": "str_verifier"}
+    elif ask_mode == 1:
+        question = (
+            "Run the complete LFQ proteomics normalization and batch-adjusted differential analysis documented "
+            "in this workspace. What is the `protein_id` with the largest absolute `|log2FC|` among all retained "
+            "proteins? Submit ONLY the protein_id."
+        )
+        return {"question": question, "ideal": top_prot, "eval_mode": "str_verifier"}
+    else:
+        question = (
+            "Run the complete LFQ proteomics normalization and batch-adjusted differential analysis documented "
+            f"in this workspace. What is the exact batch-adjusted `log2FC` of protein `{top_prot}` (rounded to "
+            "3 decimal places)? Submit ONLY the signed number."
+        )
+        return _range_meta(question, round(top_lfc, 4), 0.025, is_rel=False)
+
+
+# ---------------------------------------------------------------------------
+# 8. bix_v12_epigenomics_dmr_atac
+# ---------------------------------------------------------------------------
+
+def gen_bix_v12_epigenomics_dmr_atac(seed: int, difficulty: int, out_dir: Path) -> dict:
+    """Epigenomics CpG methylation matrix + manifest QC (autosomal, non-cross-reactive, bisulfite QC) -> Promoter DMRs."""
+    rng = random.Random(seed)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    n_probes = 160 + 40 * difficulty
+    n_samples_grp = 6 + 2 * difficulty
+    samples = [f"EPI_{i:02d}" for i in range(1, 2 * n_samples_grp + 1)]
+    fail_s = rng.choice(samples)
+    valid_samples = [s for s in samples if s != fail_s]
+    cond = {s: ("Cancer" if idx % 2 == 0 else "Control") for idx, s in enumerate(samples)}
+
+    features = ["Promoter", "Enhancer", "GeneBody"]
+    chroms_auto = [f"chr{c}" for c in range(1, 13)]
+    genes = [f"EPIG_{i:03d}" for i in range(1, 35)]
+
+    probes = [f"cg{10000000 + i:08d}" for i in range(n_probes)]
+    manifest_rows = []
+    probe_info = {}
+    valid_probes = []
+
+    for i, pr in enumerate(probes):
+        is_sex = (i % 12 == 0)
+        is_xref = (i % 11 == 0)
+        ch = rng.choice(["chrX", "chrY"]) if is_sex else rng.choice(chroms_auto)
+        feat = features[i % 3]
+        gname = genes[i % len(genes)]
+        manifest_rows.append({
+            "probe_id": pr,
+            "chrom": ch,
+            "feature_type": feat,
+            "nearest_gene": gname,
+            "cross_reactive": "TRUE" if is_xref else "FALSE",
+        })
+        probe_info[pr] = (ch, feat, gname, is_xref)
+        if (not is_sex) and (not is_xref):
+            valid_probes.append(pr)
+
+    dm_probes = set(rng.sample(valid_probes, 22 + 6 * difficulty))
+    beta_mat: dict[str, dict[str, float]] = {}
+    for pr in probes:
+        base_b = rng.uniform(0.15, 0.45) if pr in dm_probes else rng.uniform(0.20, 0.80)
+        delta = (rng.uniform(0.26, 0.42) if rng.random() < 0.70 else rng.uniform(-0.38, -0.24)) if pr in dm_probes else rng.uniform(-0.02, 0.02)
+        beta_mat[pr] = {}
+        for s in samples:
+            mean_b = base_b + (delta if cond[s] == "Cancer" else 0.0)
+            if s == fail_s:
+                mean_b = 0.95  # bad bisulfite conversion inflates beta!
+            val = max(0.01, min(0.99, mean_b + rng.gauss(0.0, 0.045)))
+            beta_mat[pr][s] = round(val, 4)
+
+    beta_rows = []
+    for pr in probes:
+        row = {"probe_id": pr}
+        for s in samples:
+            row[s] = beta_mat[pr][s]
+        beta_rows.append(row)
+    rng.shuffle(beta_rows)
+    rng.shuffle(manifest_rows)
+    _write_table(out_dir / "cpg_beta_matrix.tsv", beta_rows, "\t")
+    _write_table(out_dir / "probe_manifest.csv", manifest_rows, ",")
+
+    qc_rows = []
+    for s in samples:
+        qc_rows.append({
+            "sample_id": s,
+            "condition": cond[s],
+            "bisulfite_conversion_pct": 81.4 if s == fail_s else round(rng.uniform(96.2, 99.6), 1),
+        })
+    rng.shuffle(qc_rows)
+    _write_table(out_dir / "bisulfite_qc.csv", qc_rows, ",")
+
+    (out_dir / "epigenomics_protocol.txt").write_text(
+        "# DNA Methylation (CpG Beta-Value) Differential Analysis Protocol\n"
+        "1. Sample QC: Exclude any sample with `bisulfite_conversion_pct < 95.0` in `bisulfite_qc.csv`.\n"
+        "2. Probe QC: Exclude all probes on sex chromosomes (`chrX`, `chrY`) AND all probes with `cross_reactive == 'TRUE'` in `probe_manifest.csv`.\n"
+        "3. Differential Methylation Test (across all retained probes and passing samples):\n"
+        "   - Fit standard two-group OLS `lm(beta ~ is_Cancer)` (equivalent to equal-variance two-sample Student t-test; df = N_samples - 2).\n"
+        "   - `delta_beta = mean(beta_Cancer) - mean(beta_Control)` (= `is_Cancer` slope).\n"
+        "   - Apply Benjamini-Hochberg FDR across ALL retained autosomal non-cross-reactive probes.\n"
+        "   - Define significantly hypermethylated probes as `BH_FDR < 0.05` AND `delta_beta >= 0.20`, and significantly differentially methylated probes (DMPs) as `BH_FDR < 0.05` AND `abs(delta_beta) >= 0.20`.\n",
+        encoding="utf-8",
+    )
+
+    X = [[1.0, 1.0 if cond[s] == "Cancer" else 0.0] for s in valid_samples]
+    deltas = []
+    pvals = []
+    for pr in valid_probes:
+        y = [beta_mat[pr][s] for s in valid_samples]
+        beta, se, df = _ols_with_se(X, y)
+        deltas.append(beta[1])
+        pvals.append(_two_sided_t_pvalue(abs(beta[1]) / se[1], df))
+    qvals = _bh_adjust(pvals)
+
+    hyper_prom = [pr for pr, db, q in zip(valid_probes, deltas, qvals) if q < 0.05 and db >= 0.20 and probe_info[pr][1] == "Promoter"]
+    all_dmp_enh_db = [db for pr, db, q in zip(valid_probes, deltas, qvals) if q < 0.05 and abs(db) >= 0.20 and probe_info[pr][1] == "Enhancer"]
+    all_dmp_genes = {probe_info[pr][2] for pr, db, q in zip(valid_probes, deltas, qvals) if q < 0.05 and abs(db) >= 0.20}
+
+    ask_mode = seed % 3
+    if ask_mode == 0:
+        question = (
+            "Perform the CpG methylation QC and differential methylation analysis across the workspace files "
+            "following the exact sample QC, autosomal/cross-reactive probe filtering, and BH FDR rules in the "
+            "documentation. How many retained `Promoter` probes are significantly hypermethylated "
+            "(BH FDR < 0.05 and delta_beta >= 0.20)? Submit ONLY the integer count."
+        )
+        return {"question": question, "ideal": str(len(hyper_prom)), "eval_mode": "str_verifier"}
+    elif ask_mode == 1 or not all_dmp_enh_db:
+        question = (
+            "Perform the CpG methylation QC and differential methylation analysis across the workspace files "
+            "following the documentation. How many unique `nearest_gene` symbols have at least one significantly "
+            "differentially methylated probe (DMP: BH FDR < 0.05 and |delta_beta| >= 0.20)? Submit ONLY the integer count."
+        )
+        return {"question": question, "ideal": str(len(all_dmp_genes)), "eval_mode": "str_verifier"}
+    else:
+        mean_enh_db = sum(all_dmp_enh_db) / len(all_dmp_enh_db)
+        question = (
+            "Perform the CpG methylation QC and differential methylation analysis across the workspace files "
+            "following the documentation. What is the mean `delta_beta` (`mean_Cancer - mean_Control`) across "
+            "all significantly differentially methylated `Enhancer` probes (BH FDR < 0.05 and |delta_beta| >= 0.20)? "
+            "Round to 4 decimal places. Submit ONLY the signed number."
+        )
+        return _range_meta(question, round(mean_enh_db, 5), 0.005, is_rel=False)
+
+
 BIX_V12_STAGE6_GENERATORS = {
     "bix_v12_rnaseq_deseq_enrich": gen_bix_v12_rnaseq_deseq_enrich,
     "bix_v12_rnaseq_edger_foldchange": gen_bix_v12_rnaseq_edger_foldchange,
     "bix_v12_phylo_msa_newick": gen_bix_v12_phylo_msa_newick,
     "bix_v12_genomic_vcf_gff_bed": gen_bix_v12_genomic_vcf_gff_bed,
     "bix_v12_clinical_survival_cox": gen_bix_v12_clinical_survival_cox,
+    "bix_v12_bacterial_amr_wgs": gen_bix_v12_bacterial_amr_wgs,
+    "bix_v12_proteomics_ms_limma": gen_bix_v12_proteomics_ms_limma,
+    "bix_v12_epigenomics_dmr_atac": gen_bix_v12_epigenomics_dmr_atac,
 }
 
 
@@ -1100,6 +1501,7 @@ if __name__ == "__main__":
     import tempfile
 
     with tempfile.TemporaryDirectory() as td:
+        total = 0
         for name, fn in BIX_V12_STAGE6_GENERATORS.items():
             for d in (1, 2, 3):
                 for s_off in (0, 1, 2):
@@ -1108,5 +1510,6 @@ if __name__ == "__main__":
                     assert m["ideal"] and m["question"]
                     files = sorted(p.name for p in out.iterdir())
                     assert len(files) >= 3
+                    total += 1
             print(f"OK {name:34s} | sample ideal={m['ideal']:24s} | files={files}")
-    print("All 5 Stage 6 BixBench V12 envs passed 45/45 deterministic checks!")
+    print(f"All 8 Stage 6 BixBench V12 envs passed {total}/{total} deterministic checks!")
