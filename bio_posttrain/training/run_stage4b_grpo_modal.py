@@ -40,8 +40,8 @@ hf_secret = modal.Secret.from_name("halo-hf-secret")
 stage4b_image = (
     modal.Image.from_registry("public.ecr.aws/whitecircle/halo:hopper-1.3.0")
     .run_commands(
-        "uv pip install --system --quiet biopython rdkit statsmodels scikit-learn scipy pandas",
-        "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends r-base-core && rm -rf /var/lib/apt/lists/*",
+        "uv pip install --system --quiet biopython rdkit statsmodels scikit-learn scipy pandas lifelines",
+        "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends r-base-core r-cran-survival r-cran-ape && rm -rf /var/lib/apt/lists/*",
     )
     .env(
         {

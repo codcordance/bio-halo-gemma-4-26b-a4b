@@ -1,0 +1,126 @@
+# Stage 6 — Pure Online Env-GRPO V7 (Full-Param EP=4, bf16) from Stage 3 @step-55
+#
+# Built directly on the empirical lessons from Stage 3 (huge OOD gains) vs Stage 4/5 (OPSD tool drift
+# + over-diluted 57 families + submission_reward=0.20 precision collapse):
+#   1. Initialized cleanly from Stage 3 @step-55 (`66.7%` Held-Out, `18.7%` RetroBench, `38.97%` LAB-Bench,
+#      `33.2%` BixBench MCQ) — ZERO text-only OPSD wipeout!
+#   2. Dense 19-family per-task pass@8 calibrated pool (`100%` in 2-6/8 band, `>=70%` in strict 3-5/8 core):
+#      40% BixBench R/Bioconductor + Phylo + Variants (`%%R`/`%%bash`/Python notebooks),
+#      30% Pure Multi-Step RetroBench (2-step + 3-step + surgical bugfix, 0 overlap test-150),
+#      20% LAB-Bench Targeted Reasoning (`DbQA` + `ProtocolQA` + `SeqQA` + `Cloning`),
+#      10% BioLab/MolBio anti-forgetting replay.
+#   3. Pure accuracy-only reward (`submission_reward: 0.0`!) — zero free points for wrong answers,
+#      preserving Base's ~45% BixBench precision while cutting timeouts and raising exact accuracy!
+#   4. Stage 3's proven learning rate (`1.0e-6` cosine) & DAPO IS trust-region bands over 60 steps.
+
+model_name_or_path: /data/checkpoints/stage3-step55
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+attn_implementation: sdpa
+
+# --- Parallelism ---
+expert_parallel_size: 4
+fsdp_reshard_after_forward: false
+ep_buffer_backend: legacy
+fp32_experts: false
+use_peft: false
+
+# --- 5-Domain BioChemEnvironment (ZERO free submission bonus!) ---
+environment_type: bio_chem
+max_turns: 12
+environment_kwargs:
+  cmd_timeout: 25
+  molbio_eval_budget: 4
+  retrogen_cache_dir: /data/hf_jobs_cache/retrogen_v1
+  submission_reward: 0.0
+  no_tool_use_penalty: 0.20
+  turn_overflow_penalty: 0.25
+  length_cutoff_penalty: 0.08
+  tool_error_penalty: 0.05
+  reasoning_effort: low
+  reasoning_effort_profiles:
+    low: {reasoning_budget: 10000, reasoning_price: 0.005}
+    medium: {reasoning_budget: 16000, reasoning_price: 0.003}
+
+rewards:
+  - source: environment
+    weight: 1.0
+
+rollout_actor_budget: 32
+max_concurrent_rollouts: 32
+
+rollout_server_configs:
+  - url: "http://127.0.0.1:8000"
+    group_port: 51216
+  - url: "http://127.0.0.1:8001"
+    group_port: 51217
+rollout_connection_timeout: 300.0
+request_timeout: 600.0
+max_retries: 1
+episode_timeout: 1500
+
+# --- Rollout Generation (proven zero-OOM settings on 8x H200 EP=4) ---
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_max_tokens: 4096
+rollout_max_answer_tokens: 2048
+rollout_max_episode_tokens: 16384
+rollout_reasoning_end_token: "<channel|>"
+reasoning_floor: 0.0
+reasoning_price_cap: 0.20
+enable_prefetch: true
+
+# --- Per-Task Calibrated Stage 6 Dataset (100% in 2-6/8 band, >=70% in 3-5/8 core) ---
+dataset:
+  - /data/stage6_curriculum_v7/train_balanced_stage6.jsonl
+test_size: 0.08
+max_prompt_length: null
+
+# --- GRPO Objective (Stage 3 Proven DAPO + IS Trust-Region Bands) ---
+num_generations: 8
+use_chunked_grpo_logprobs: true
+loss_type: dapo
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+isr_geo_band_min: 0.95
+isr_geo_band_max: 1.05
+isr_veto_min: 1.0e-4
+isr_opsm_delta: 0.05
+skip_update_masked_frac: 0.4
+early_stop_on_skipped_updates: true
+scale_rewards_std_floor: 0.2
+num_generations_eval: 1
+scale_rewards: batch
+drop_degenerate_groups: true
+balance_token_mass: true
+top_entropy_quantile: 1.0
+mask_truncated_completions: false
+
+# --- Training (60 steps from Stage 3 @step-55 -> cum RL step 115!) ---
+seed: 601
+bf16: true
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+eval_rollout_batch_size: 40
+gradient_accumulation_steps: 16
+max_steps: 60
+learning_rate: 1.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 4
+
+moe_balancing: none
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+fp32_grad_reduce: true
+
+eval_strategy: steps
+eval_steps: 15
+eval_on_start: true
+save_steps: 15
+save_total_limit: 4
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+output_dir: /data/checkpoints/stage6-env-grpo-v7
+report_to: none

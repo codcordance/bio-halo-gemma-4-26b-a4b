@@ -645,6 +645,12 @@ try:
 except Exception:
     pass
 
+try:
+    from lab_reasoning_v3 import LAB_REASONING_V3_GENERATORS as _V3_GENS
+    LAB_REASONING_GENERATORS.update(_V3_GENS)
+except Exception:
+    pass
+
 
 if __name__ == "__main__":
     import time

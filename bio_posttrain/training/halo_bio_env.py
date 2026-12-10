@@ -172,6 +172,7 @@ def load_biolab_registry() -> dict[str, Any]:
         ("biolab_bix_messy_v9", "BIX_MESSY_V9_GENERATORS"),
         ("biolab_bix_hard_v10", "BIX_HARD_V10_GENERATORS"),
         ("biolab_bix_r_v11", "BIX_R_V11_GENERATORS"),
+        ("biolab_bix_v12_stage6", "BIX_V12_STAGE6_GENERATORS"),
     ]
     for mod_name, attr_name in modules:
         try:
@@ -972,6 +973,13 @@ class BioChemEnvironment(NativeToolUseEnvironment):
             "    if s.lstrip().startswith('%%bash'):\n"
             "        body = '\\n'.join(s.lstrip().splitlines()[1:])\n"
             "        p = subprocess.run(['bash', '-lc', body], capture_output=True, text=True, errors='replace')\n"
+            "        out = (p.stdout or '') + (('\\nSTDERR:\\n' + p.stderr) if p.stderr else '')\n"
+            "        outputs.append({'idx': idx, 'out': out[:2200], 'err': '' if p.returncode == 0 else f'exit={p.returncode}'})\n"
+            "        continue\n"
+            "    if s.lstrip().startswith('%%R') or s.lstrip().startswith('%%r'):\n"
+            "        body = '\\n'.join(s.lstrip().splitlines()[1:])\n"
+            "        open('_nb_tmp.R', 'w', encoding='utf-8').write(body)\n"
+            "        p = subprocess.run(['Rscript', '--vanilla', '_nb_tmp.R'], capture_output=True, text=True, errors='replace')\n"
             "        out = (p.stdout or '') + (('\\nSTDERR:\\n' + p.stderr) if p.stderr else '')\n"
             "        outputs.append({'idx': idx, 'out': out[:2200], 'err': '' if p.returncode == 0 else f'exit={p.returncode}'})\n"
             "        continue\n"
