@@ -171,6 +171,7 @@ def load_biolab_registry() -> dict[str, Any]:
         ("biolab_bix_messy_v8", "BIX_MESSY_V8_GENERATORS"),
         ("biolab_bix_messy_v9", "BIX_MESSY_V9_GENERATORS"),
         ("biolab_bix_hard_v10", "BIX_HARD_V10_GENERATORS"),
+        ("biolab_bix_r_v11", "BIX_R_V11_GENERATORS"),
     ]
     for mod_name, attr_name in modules:
         try:
@@ -205,6 +206,7 @@ def load_molbio_modules() -> dict[str, Any]:
         "v4": importlib.import_module("molbio_remy_v4"),
         "v5": importlib.import_module("molbio_remy_v5"),
         "v6": importlib.import_module("molbio_remy_v6"),
+        "v7": importlib.import_module("molbio_v7_stage5"),
     }
     return _MOLBIO_MODS
 
@@ -455,6 +457,26 @@ def load_retrogen_runtime(cache_dir: str = "/data/hf_jobs_cache/retrogen_v1") ->
         pools = json.loads((d / "task_pools.json").read_text())
         h_pools = json.loads((d / "hardened_ludo_pools.json").read_text())
         pools.update(h_pools)
+        v6_path = d / "v6_retro_pools.json"
+        if v6_path.exists() and v6_path.stat().st_size > 0:
+            pools.update(json.loads(v6_path.read_text()))
+        # Deterministically build `retro_forward_bugfix_hard` from 3-step verified routes if not already present
+        if "retro_forward_bugfix_hard" not in pools and pools.get("retro_curriculum_3step_hard"):
+            bugfix_pool = []
+            for idx_b, r in enumerate(pools["retro_curriculum_3step_hard"]):
+                steps = r.get("reference_steps") or []
+                if len(steps) < 3:
+                    continue
+                broken = [dict(s) for s in steps]
+                corrupt_idx = 1 + (idx_b % (len(broken) - 1))
+                rcs = list(broken[corrupt_idx]["reactants"])
+                # Corrupt one leaf/intermediate into a realistic non-stock / wrong-halide decoy
+                rcs[-1] = "C1CCCCC1N(=O)=O" if (idx_b % 2 == 0) else (rcs[-1] + "I")
+                broken[corrupt_idx] = {"product": broken[corrupt_idx]["product"], "reactants": rcs}
+                t_bf = dict(r)
+                t_bf["broken_steps"] = broken
+                bugfix_pool.append(t_bf)
+            pools["retro_forward_bugfix_hard"] = bugfix_pool
         rt = {
             "stock": stock,
             "templates": templates,
@@ -495,10 +517,16 @@ def grade_biolab_deterministic(predicted: str, ideal: str, eval_mode: str) -> tu
     return 0, "str_miss"
 
 
+def _make_episode_workdir(prefix: str) -> Path:
+    root = Path("/var/tmp/halo_bio_workdirs")
+    root.mkdir(parents=True, exist_ok=True)
+    return Path(tempfile.mkdtemp(prefix=prefix, dir=str(root)))
+
+
 def _run_subprocess_cmd(cmd: list[str], cwd: Path, timeout_sec: int = 25) -> str:
     env = os.environ.copy()
     env["TMPDIR"] = str(cwd / ".tmp")
-    (cwd / ".tmp").mkdir(exist_ok=True)
+    (cwd / ".tmp").mkdir(parents=True, exist_ok=True)
     proc = subprocess.Popen(
         cmd,
         cwd=str(cwd),
@@ -506,15 +534,16 @@ def _run_subprocess_cmd(cmd: list[str], cwd: Path, timeout_sec: int = 25) -> str
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        errors="replace",
         start_new_session=True,
     )
     try:
         stdout, stderr = proc.communicate(timeout=timeout_sec)
         out = f"exit_code={proc.returncode}\n"
         if stdout:
-            out += f"stdout:\n{stdout[:4000]}\n"
+            out += f"stdout:\n{stdout[:2500]}\n"
         if stderr:
-            out += f"stderr:\n{stderr[:1500]}\n"
+            out += f"stderr:\n{stderr[:800]}\n"
         return out
     except subprocess.TimeoutExpired:
         try:
@@ -731,8 +760,9 @@ class BioChemEnvironment(NativeToolUseEnvironment):
             reg = load_biolab_registry()
             if family not in reg:
                 raise ValueError(f"Unknown BioLab/BixNotebook family: {family}")
-            wdir = Path(tempfile.mkdtemp(prefix=f"halo_{domain}_{family}_"))
+            wdir = _make_episode_workdir(f"halo_{domain}_{family}_")
             meta = reg[family](seed=seed, difficulty=difficulty, out_dir=wdir)
+            traj.info["_seed"] = seed
             traj.info["_workdir"] = str(wdir)
             traj.info["_ideal"] = str(meta["ideal"])
             traj.info["_eval_mode"] = str(meta.get("eval_mode", "str_verifier"))
@@ -760,19 +790,27 @@ class BioChemEnvironment(NativeToolUseEnvironment):
             elif family in mods["v6"].REMY_V6_ENVS:
                 task = mods["v6"].build_task(family, difficulty, seed)
                 eval_fn = mods["v6"].evaluate_design
+            elif family in mods["v7"].MOLBIO_V7_ENVS:
+                task = mods["v7"].build_task(family, difficulty, seed)
+                eval_fn = mods["v7"].evaluate_design
             else:
                 task = mc._build_task(family, difficulty, seed)
                 eval_fn = mc._evaluate_molbio_design
 
-            wdir = Path(tempfile.mkdtemp(prefix=f"halo_molbio_{family}_"))
+            wdir = _make_episode_workdir(f"halo_molbio_{family}_")
             inspect_payload = {k: v for k, v in task.items() if k != "prompt"}
             if family == "codon_optimization_cloning":
                 inspect_payload["ecoli_codon_weights"] = mc.ECOLI_CODON_WEIGHTS
                 inspect_payload["restriction_sites"] = {k: mc.RESTRICTION_SITES[k] for k in task["forbidden_enzymes"]}
             (wdir / "task_data.json").write_text(json.dumps(inspect_payload, indent=2), encoding="utf-8")
+            traj.info["_seed"] = seed
             traj.info["_workdir"] = str(wdir)
             traj.info["_molbio_evals_used"] = 0
-            self._ep_state[traj.info["_ep_uid"]] = {"molbio_task": task, "molbio_eval_fn": eval_fn}
+            self._ep_state[traj.info["_ep_uid"]] = {
+                "molbio_task": task,
+                "molbio_eval_fn": eval_fn,
+                "molbio_inspect_payload": inspect_payload,
+            }
         elif domain == "retrogen":
             rt = load_retrogen_runtime(self.retrogen_cache_dir)
             task_idx = int(spec.get("task_idx") or 0)
@@ -792,9 +830,20 @@ class BioChemEnvironment(NativeToolUseEnvironment):
                 "retro_task": task,
                 "retro_excluded": set(task.get("excluded_stock") or []),
             }
-            traj.info["_retro_search_cap"] = 0 if (family == "retro_partner_blind_hard" and difficulty >= 3) else 6
+            if family == "retro_partner_blind_hard" and difficulty >= 3:
+                traj.info["_retro_search_cap"] = 0
+            elif family == "retro_forward_bugfix_hard":
+                traj.info["_retro_search_cap"] = 4
+            else:
+                traj.info["_retro_search_cap"] = 6
             traj.info["_retro_searches_used"] = 0
-            traj.info["_retro_hide_stock"] = family in ("retro_partner_blind_hard", "retro_green_multi_excl_hard", "retro_curriculum_3step_hard")
+            traj.info["_retro_hide_stock"] = family in (
+                "retro_partner_blind_hard",
+                "retro_green_multi_excl_hard",
+                "retro_curriculum_3step_hard",
+                "retro_convergent_depth",
+                "retro_forward_bugfix_hard",
+            )
         else:
             raise ValueError(f"Unsupported domain: {domain}")
 
@@ -907,8 +956,12 @@ class BioChemEnvironment(NativeToolUseEnvironment):
                 index.setdefault("files", []).append(item.name)
         return index
 
-    def _run_notebook_cells(self, cells: list[str], cwd: Path) -> str:
-        """Execute notebook cells 0..k sequentially in a fresh Python process (supports %%bash cells)."""
+    def _run_notebook_cells(self, cells: list[str], cwd: Path, active_idx: int | None = None) -> str:
+        """Execute notebook cells 0..k sequentially in a fresh Python process (supports %%bash cells).
+
+        Returns a compact markdown view (active cell full code+output + 1-line summaries for prior cells)
+        so multi-turn episodes stay well inside token/VRAM budgets without O(T^2) context bloat.
+        """
         runner = (
             "import json, subprocess, sys, traceback\n"
             "cells = json.loads(open('_nb_cells.json', encoding='utf-8').read())\n"
@@ -918,9 +971,9 @@ class BioChemEnvironment(NativeToolUseEnvironment):
             "    s = str(src)\n"
             "    if s.lstrip().startswith('%%bash'):\n"
             "        body = '\\n'.join(s.lstrip().splitlines()[1:])\n"
-            "        p = subprocess.run(['bash', '-lc', body], capture_output=True, text=True)\n"
+            "        p = subprocess.run(['bash', '-lc', body], capture_output=True, text=True, errors='replace')\n"
             "        out = (p.stdout or '') + (('\\nSTDERR:\\n' + p.stderr) if p.stderr else '')\n"
-            "        outputs.append({'idx': idx, 'out': out[:3000], 'err': '' if p.returncode == 0 else f'exit={p.returncode}'})\n"
+            "        outputs.append({'idx': idx, 'out': out[:2200], 'err': '' if p.returncode == 0 else f'exit={p.returncode}'})\n"
             "        continue\n"
             "    import io, contextlib\n"
             "    buf = io.StringIO()\n"
@@ -929,8 +982,8 @@ class BioChemEnvironment(NativeToolUseEnvironment):
             "        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):\n"
             "            exec(compile(s, f'<cell_{idx}>', 'exec'), ns, ns)\n"
             "    except Exception:\n"
-            "        err = traceback.format_exc()[-2000:]\n"
-            "    outputs.append({'idx': idx, 'out': buf.getvalue()[:3000], 'err': err})\n"
+            "        err = traceback.format_exc()[-1200:]\n"
+            "    outputs.append({'idx': idx, 'out': buf.getvalue()[:2200], 'err': err})\n"
             "open('_nb_outputs.json', 'w', encoding='utf-8').write(json.dumps(outputs))\n"
         )
         (cwd / "_nb_cells.json").write_text(json.dumps(cells), encoding="utf-8")
@@ -943,28 +996,75 @@ class BioChemEnvironment(NativeToolUseEnvironment):
                 outputs = json.loads(out_path.read_text(encoding="utf-8"))
             except Exception:
                 outputs = []
+        focus = active_idx if (active_idx is not None and 0 <= active_idx < len(cells)) else (len(cells) - 1)
         md = []
-        for idx, src in enumerate(cells):
-            md.append(f"### Cell {idx}:\n```python\n{src}\n```")
-            if idx < len(outputs):
-                o = outputs[idx]
+        if len(cells) > 1:
+            prior_lines = []
+            for idx, src in enumerate(cells):
+                if idx == focus:
+                    continue
+                n_lines = max(1, len(str(src).splitlines()))
+                if idx < len(outputs):
+                    o = outputs[idx]
+                    err = (o.get("err") or "").strip()
+                    out_s = (o.get("out") or "").strip().replace("\n", " | ")
+                    if err:
+                        status = f"ERR: {err.splitlines()[-1][:100]}"
+                    elif out_s:
+                        status = f"ok -> {out_s[:120]}"
+                    else:
+                        status = "ok (no stdout)"
+                else:
+                    status = "not run"
+                prior_lines.append(f"- Cell {idx} ({n_lines}L): {status}")
+            md.append("### Prior Cells Summary:\n" + "\n".join(prior_lines[-8:]))
+        if 0 <= focus < len(cells):
+            src_txt = str(cells[focus])
+            if len(src_txt) > 1500:
+                src_txt = src_txt[:1500] + "\n# <...code truncated...>"
+            md.append(f"### Cell {focus}:\n```python\n{src_txt}\n```")
+            if focus < len(outputs):
+                o = outputs[focus]
                 combined = (o.get("out") or "") + (("\n" + o["err"]) if o.get("err") else "")
                 if combined.strip():
-                    if len(combined) > 3000:
-                        combined = combined[:1500] + "\n<...output limited...>\n" + combined[-1500:]
-                    md.append(f"### Output {idx}:\n```\n{combined}\n```")
+                    if len(combined) > 2200:
+                        combined = combined[:1100] + "\n<...output limited...>\n" + combined[-1100:]
+                    md.append(f"### Output {focus}:\n```\n{combined}\n```")
+                else:
+                    md.append(f"### Output {focus}:\n```\n(no stdout/stderr)\n```")
         if not outputs and "exit_code=0" not in res_txt:
-            md.append(f"### Notebook Execution Error:\n```\n{res_txt[:1500]}\n```")
-        return "\n".join(md)[:14000]
+            md.append(f"### Notebook Execution Error:\n```\n{res_txt[:1200]}\n```")
+        return "\n".join(md)[:4200]
+
+    def _ensure_workdir(self, traj: Trajectory) -> Path:
+        """Return episode workdir, deterministically self-healing if an external cleanup ever removed it."""
+        wdir = Path(traj.info["_workdir"])
+        if wdir.is_dir():
+            return wdir
+        wdir.mkdir(parents=True, exist_ok=True)
+        dom = traj.info.get("domain")
+        if dom in ("biolab", "bix_notebook"):
+            reg = load_biolab_registry()
+            reg[traj.info["family"]](
+                seed=int(traj.info["_seed"]),
+                difficulty=int(traj.info["difficulty"]),
+                out_dir=wdir,
+            )
+        elif dom == "molbio":
+            st = self._ep_state.get(traj.info.get("_ep_uid"), {})
+            payload = st.get("molbio_inspect_payload")
+            if payload is not None:
+                (wdir / "task_data.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        return wdir
 
     def _tool_list_workdir(self) -> str:
         traj = self._require_domain("bix_notebook")
-        wdir = Path(traj.info["_workdir"])
+        wdir = self._ensure_workdir(traj)
         return json.dumps(self._list_dir_recursive(wdir), indent=2)
 
     def _tool_edit_cell(self, contents: str, idx: int | None = None) -> str:
         traj = self._require_domain("bix_notebook")
-        wdir = Path(traj.info["_workdir"])
+        wdir = self._ensure_workdir(traj)
         st = self._ep_state[traj.info["_ep_uid"]]
         cells: list[str] = st["nb_cells"]
         c_idx = None
@@ -975,16 +1075,18 @@ class BioChemEnvironment(NativeToolUseEnvironment):
                 c_idx = None
         if c_idx is None or c_idx < 0 or c_idx >= len(cells):
             cells.append(str(contents))
-            header = f"Appended new cell (#{len(cells) - 1})."
+            active_idx = len(cells) - 1
+            header = f"Appended new cell (#{active_idx})."
         else:
             cells[c_idx] = str(contents)
+            active_idx = c_idx
             header = f"Edited cell #{c_idx}."
-        md = self._run_notebook_cells(cells, wdir)
+        md = self._run_notebook_cells(cells, wdir, active_idx=active_idx)
         return f"{header}\n\nMarkdown representation of notebook contents (/workspace/notebook.ipynb):\n\n{md}"
 
     def _tool_run_shell(self, command: str) -> str:
         traj = self._require_domain("biolab")
-        wdir = Path(traj.info["_workdir"])
+        wdir = self._ensure_workdir(traj)
         return _run_subprocess_cmd(["bash", "-lc", str(command)], cwd=wdir, timeout_sec=self.cmd_timeout)
 
     def _tool_submit_answer(self, answer: str) -> str:
@@ -1008,7 +1110,7 @@ class BioChemEnvironment(NativeToolUseEnvironment):
     # --- MolBio ---
     def _tool_run_python(self, code: str) -> str:
         traj = self._require_domain("molbio")
-        wdir = Path(traj.info["_workdir"])
+        wdir = self._ensure_workdir(traj)
         script = wdir / "_run.py"
         script.write_text(str(code), encoding="utf-8")
         return _run_subprocess_cmd([sys.executable, str(script)], cwd=wdir, timeout_sec=self.cmd_timeout)
@@ -1276,6 +1378,20 @@ class BioChemEnvironment(NativeToolUseEnvironment):
                         given = task.get("given_reactant")
                         if given and given not in prod_to_step[target]["reactants"]:
                             reason = "missing_given_reactant"
+                        else:
+                            passed, reason = True, "all_checks_passed"
+                    elif family == "retro_convergent_depth":
+                        def _dag_depth(mol_smi: str) -> int:
+                            if mol_smi not in prod_to_step:
+                                return 0
+                            return 1 + max((_dag_depth(r) for r in prod_to_step[mol_smi]["reactants"]), default=0)
+
+                        lls = _dag_depth(target)
+                        n_st = len(prod_to_step)
+                        if n_st < 3:
+                            reason = f"too_few_steps({n_st}<3)"
+                        elif lls > 2:
+                            reason = f"not_convergent(lls={lls}>2)"
                         else:
                             passed, reason = True, "all_checks_passed"
                     else:

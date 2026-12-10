@@ -44,8 +44,8 @@ import zipfile
 
 import modal
 
-CPU_CORES = 4.0
-MEM_MIB = 8192
+CPU_CORES = 1.0
+MEM_MIB = 6144
 MODAL_COST_PER_SEC = CPU_CORES * 0.0000131 + (MEM_MIB / 1024.0) * 0.00000222
 
 APP_NAME = "bixbench-official-aviary-eval"

@@ -1,0 +1,320 @@
+{
+  "hf_repo": "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3",
+  "stage4b_step5": {
+    "tag": "stage4b-step5",
+    "cumulative_rl_step": 60,
+    "labbench_effort_off": {
+      "model": "gemma-4-26b-a4b-stage4b-step5",
+      "seed": 42,
+      "total_items": 1460,
+      "overall_accuracy_pct": 40.27,
+      "macro_accuracy_pct": 40.1,
+      "elapsed_sec": 242.7,
+      "by_subset": {
+        "CloningScenarios": {
+          "n": 33,
+          "accuracy_pct": 27.27,
+          "precision_pct": 29.03,
+          "coverage_pct": 93.94,
+          "errors": 0
+        },
+        "ProtocolQA": {
+          "n": 108,
+          "accuracy_pct": 54.63,
+          "precision_pct": 60.2,
+          "coverage_pct": 90.74,
+          "errors": 0
+        },
+        "SeqQA": {
+          "n": 600,
+          "accuracy_pct": 48.5,
+          "precision_pct": 49.66,
+          "coverage_pct": 97.67,
+          "errors": 0
+        },
+        "LitQA2": {
+          "n": 199,
+          "accuracy_pct": 42.21,
+          "precision_pct": 42.42,
+          "coverage_pct": 99.5,
+          "errors": 0
+        },
+        "DbQA": {
+          "n": 520,
+          "accuracy_pct": 27.88,
+          "precision_pct": 29.29,
+          "coverage_pct": 95.19,
+          "errors": 0
+        }
+      }
+    }
+  },
+  "stage5_step25": {
+    "tag": "stage5-step25",
+    "cumulative_rl_step": 80,
+    "labbench_effort_off": {
+      "model": "gemma-4-26b-a4b-stage5-step25",
+      "seed": 42,
+      "total_items": 1460,
+      "overall_accuracy_pct": 40.48,
+      "macro_accuracy_pct": 41.15,
+      "elapsed_sec": 168.5,
+      "by_subset": {
+        "CloningScenarios": {
+          "n": 33,
+          "accuracy_pct": 33.33,
+          "precision_pct": 36.67,
+          "coverage_pct": 90.91,
+          "errors": 0
+        },
+        "ProtocolQA": {
+          "n": 108,
+          "accuracy_pct": 54.63,
+          "precision_pct": 59.6,
+          "coverage_pct": 91.67,
+          "errors": 0
+        },
+        "SeqQA": {
+          "n": 600,
+          "accuracy_pct": 47.0,
+          "precision_pct": 48.45,
+          "coverage_pct": 97.0,
+          "errors": 0
+        },
+        "LitQA2": {
+          "n": 199,
+          "accuracy_pct": 40.2,
+          "precision_pct": 41.03,
+          "coverage_pct": 97.99,
+          "errors": 0
+        },
+        "DbQA": {
+          "n": 520,
+          "accuracy_pct": 30.58,
+          "precision_pct": 31.49,
+          "coverage_pct": 97.12,
+          "errors": 0
+        }
+      }
+    },
+    "retrobench_150": {
+      "benchmark": "RetroBench (LiteFold/RetroEnv-Curated tasks-private/test.jsonl)",
+      "model": "gemma-4-26b-a4b-stage5-step25",
+      "n_tasks": 150,
+      "n_pass": 15,
+      "pass_rate_pct": 10.0,
+      "n_errors": 0,
+      "elapsed_sec": 600.9
+    }
+  },
+  "stage5_step50": {
+    "tag": "stage5-step50",
+    "cumulative_rl_step": 105,
+    "labbench_effort_off": {
+      "model": "gemma-4-26b-a4b-stage5-step50",
+      "seed": 42,
+      "total_items": 1460,
+      "overall_accuracy_pct": 39.79,
+      "macro_accuracy_pct": 40.08,
+      "elapsed_sec": 275.5,
+      "by_subset": {
+        "CloningScenarios": {
+          "n": 33,
+          "accuracy_pct": 27.27,
+          "precision_pct": 29.03,
+          "coverage_pct": 93.94,
+          "errors": 0
+        },
+        "ProtocolQA": {
+          "n": 108,
+          "accuracy_pct": 56.48,
+          "precision_pct": 62.89,
+          "coverage_pct": 89.81,
+          "errors": 0
+        },
+        "SeqQA": {
+          "n": 600,
+          "accuracy_pct": 45.83,
+          "precision_pct": 47.17,
+          "coverage_pct": 97.17,
+          "errors": 0
+        },
+        "LitQA2": {
+          "n": 199,
+          "accuracy_pct": 41.21,
+          "precision_pct": 41.41,
+          "coverage_pct": 99.5,
+          "errors": 0
+        },
+        "DbQA": {
+          "n": 520,
+          "accuracy_pct": 29.62,
+          "precision_pct": 30.92,
+          "coverage_pct": 95.77,
+          "errors": 0
+        }
+      }
+    },
+    "labbench_effort_low": {
+      "model": "gemma-4-26b-a4b-stage5-step50",
+      "seed": 42,
+      "total_items": 1460,
+      "overall_accuracy_pct": 41.99,
+      "macro_accuracy_pct": 42.26,
+      "elapsed_sec": 207.4,
+      "by_subset": {
+        "CloningScenarios": {
+          "n": 33,
+          "accuracy_pct": 36.36,
+          "precision_pct": 37.5,
+          "coverage_pct": 96.97,
+          "errors": 0
+        },
+        "ProtocolQA": {
+          "n": 108,
+          "accuracy_pct": 51.85,
+          "precision_pct": 57.14,
+          "coverage_pct": 90.74,
+          "errors": 0
+        },
+        "SeqQA": {
+          "n": 600,
+          "accuracy_pct": 52.5,
+          "precision_pct": 56.96,
+          "coverage_pct": 92.17,
+          "errors": 0
+        },
+        "LitQA2": {
+          "n": 199,
+          "accuracy_pct": 42.71,
+          "precision_pct": 44.27,
+          "coverage_pct": 96.48,
+          "errors": 0
+        },
+        "DbQA": {
+          "n": 520,
+          "accuracy_pct": 27.88,
+          "precision_pct": 29.41,
+          "coverage_pct": 94.81,
+          "errors": 0
+        }
+      }
+    },
+    "retrobench_150": {
+      "benchmark": "RetroBench (LiteFold/RetroEnv-Curated tasks-private/test.jsonl)",
+      "model": "gemma-4-26b-a4b-stage5-step50",
+      "n_tasks": 150,
+      "n_pass": 12,
+      "pass_rate_pct": 8.0,
+      "n_errors": 0,
+      "elapsed_sec": 497.5
+    },
+    "bixbench_official_v1_5": {
+      "report_file": "bio_posttrain/reports/bixbench_official_stage5_step50.json",
+      "total_questions": 205,
+      "completed_trajectories": 171,
+      "submitted_answer_count": 118,
+      "failed_tasks_count": 34,
+      "error_breakdown": {
+        "TimeoutError": 24,
+        "BadRequestError": 1,
+        "RuntimeError": 1,
+        "ConflictError": 8
+      },
+      "metrics_normalized_205": {
+        "open": {
+          "graded": 171,
+          "denominator": 205,
+          "correct": 33,
+          "accuracy": 0.161,
+          "ci95": [
+            0.117,
+            0.2174
+          ]
+        },
+        "mcq_with_refusal": {
+          "graded": 171,
+          "denominator": 205,
+          "correct": 55,
+          "accuracy": 0.2683,
+          "ci95": [
+            0.2123,
+            0.3328
+          ],
+          "refused": 70,
+          "coverage": 0.4927,
+          "precision": 0.5446
+        },
+        "mcq_without_refusal": {
+          "graded": 171,
+          "denominator": 205,
+          "correct": 74,
+          "accuracy": 0.361,
+          "ci95": [
+            0.2983,
+            0.4287
+          ]
+        }
+      },
+      "metrics_completed_only": {
+        "open": {
+          "correct": 33,
+          "graded": 171,
+          "accuracy": 0.193,
+          "ci95": [
+            0.1408,
+            0.2586
+          ]
+        },
+        "mcq_with_refusal": {
+          "correct": 55,
+          "graded": 171,
+          "accuracy": 0.3216,
+          "ci95": [
+            0.2562,
+            0.3949
+          ]
+        },
+        "mcq_without_refusal": {
+          "correct": 74,
+          "graded": 171,
+          "accuracy": 0.4327,
+          "ci95": [
+            0.3608,
+            0.5077
+          ]
+        }
+      },
+      "paired_completed_n119": {
+        "base": {
+          "n": 119,
+          "open_correct": 31,
+          "open_pct": 26.05,
+          "mcq_with_refusal_correct": 63,
+          "mcq_with_refusal_pct": 52.94,
+          "mcq_without_refusal_correct": 70,
+          "mcq_without_refusal_pct": 58.82
+        },
+        "stage3_step55": {
+          "n": 119,
+          "open_correct": 22,
+          "open_pct": 18.49,
+          "mcq_with_refusal_correct": 60,
+          "mcq_with_refusal_pct": 50.42,
+          "mcq_without_refusal_correct": 67,
+          "mcq_without_refusal_pct": 56.3
+        },
+        "stage5_step50": {
+          "n": 119,
+          "open_correct": 32,
+          "open_pct": 26.89,
+          "mcq_with_refusal_correct": 49,
+          "mcq_with_refusal_pct": 41.18,
+          "mcq_without_refusal_correct": 61,
+          "mcq_without_refusal_pct": 51.26
+        }
+      }
+    },
+    "biolab_heldout_note": "Not completed: Brad Modal workspace reached its $200 billing cap immediately after BixBench-205 completed (all 54 BioLab requests returned HTTP 404 workspace disabled)."
+  }
+}

@@ -1,10 +1,10 @@
-# Bio-PostTrain Gemma 4 26B-A4B — Comparative Evaluation Report (Base → Stage 1 SFT → Stage 2 Offline-GRPO → Stage 3 Online Env-GRPO)
+# Bio-PostTrain Gemma 4 26B-A4B — Comparative Evaluation Report (Base → Stage 1 SFT → Stage 2 Offline-GRPO → Stage 3 Online Env-GRPO → Stage 4 OPSD → Stage 5 V6 Online Env-GRPO)
 
 **Model family:** `google/gemma-4-26B-A4B-it` (`bf16`, Halo 1.3.0 `hopper-1.3.0`, vLLM `0.32.0`, `gemma4-reasoning-effort.jinja`)  
 **W&B Project:** https://wandb.ai/remy-siahaan/halo  
-**Private HF Model Repos:**
+**HF Model Repos:**
 - `hackhalogemmabio/gemma-4-26b-a4b-bio-halo` (`@main` = Stage 1 SFT `bf16`, `sha=aa3b345f`; `@stage2b-offline-grpo-kl-lora` = Stage 2b KL-GRPO LoRA adapter)
-- `hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3` (`@step-10` = Stage 3 Online Env-GRPO Full-Param `EP=4` `checkpoint-10`, `48.10 GB`, manual-gated on org)  
+- `hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3` (single consolidated **public, manual-gated** checkpoint repo: `@step-10`..`@step-55` = Stage 3; `@stage4a-opsd` = Stage 4a OPSD `checkpoint-129`; `@stage4b-step5` = Stage 4b Online Env-GRPO V5 cum step 60; `@stage5-step25` = Stage 5 V6 Wave 1 cum step 80; `@stage5-step50` = Stage 5 V6-W2 Wave 2 cum step 105)  
 **Private HF Dataset Repo:** `hackhalogemmabio/halo-ft-gemma-bio-datasets` (`curated_v3/`, `hf_jobs_cache/`, zero-contamination audited)
 
 ---
@@ -96,6 +96,62 @@ Running **Halo 1.3.0 Online Environmental GRPO** (`full-ep4`, `bf16`, `AdamWBF16
 | **Step 30** | `58.97%` (`+1.39 pp`) | **`79.49%`** (`+6.76 pp`) | `20.51%` | `0.9326` | `0.908` | `0.338` (`5.6×`, `0%` trunc) | `1.272` | `4,344` |
 
 - **Monotonic Live Training Deciles (`640` episodes each):** Reward `0.637 → 0.725 → 0.788`, Verified Pass `42.3% → 45.3% → 48.3%` (`+6.0 pp`), Submit Rate `60.2% → 64.2% → 68.8%` (`+8.6 pp`), Truncation `39.8% → 35.8% → 31.2%` (`-8.6 pp`), BioLab `0.877 → 0.933 → 1.097`, MolBio `0.075 → 0.178 → 0.204` (`2.7×`), RetroGen `1.049 → 1.104 → 1.172`, Entropy `0.2039 → 0.1902 → 0.1701` (zero collapse, `is_ratio_mean = 0.9998–1.0000`, `skip = 0`).
+
+### E. Stage 4 — Knowledge Injection via On-Policy Self-Distillation (Stage 4a OPSD) & Calibrated 5-Domain Online Env-GRPO V5 (Stage 4b)
+
+Initialized from `hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@step-55`:
+
+1. **Stage 4a OPSD (`hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage4a-opsd`, `checkpoint-129`):**
+   - Full-parameter `bf16` On-Policy Self-Distillation (`self_distill.py`, `EP=8` on Modal `8× H200`, `129/129` steps, `4,233` verified multi-teacher scientific Q&A rows, `reference_kl_coef=0.05` anchored to `@step-55`, `eval_loss 0.8088 → 0.7895`, `eval_opd_loss=0.0119`, `0` NaNs, `8.11 min`).
+   - **New All-Time Record on Official LAB-Bench Text-Only (`1,460` Qs, `0` errors; full JSON in [`stage4a_opsd_eval_summary.json`](stage4a_opsd_eval_summary.json)):**
+
+| LAB-Bench Subset (`1,460` Qs, `0` errs) | Base (`off`) | Stage 1 SFT (`off`) | Stage 3 `@step-55` (`off`) | **Stage 4a OPSD (`off`)** | **Stage 4a OPSD (`low`)** |
+|---|---:|---:|---:|---:|---:|
+| **Overall (`1,460` Qs)** | `37.95%` | `39.45%` | `38.97%` | **`40.48%` (`+2.53 pp` vs Base)** | **`42.74%`** |
+| **Macro Avg (5 subsets)** | `36.11%` | `38.45%` | `38.30%` | **`43.02%` (`+6.91 pp` vs Base)** | **`44.87%`** |
+| ↳ `CloningScenarios` (33 Qs) | `9.09%` | `18.18%` | `21.21%` | **`42.42%` (`4.67×` Base)** | **`45.45%` (`5.00×` Base)** |
+| ↳ `SeqQA` (600 Qs) | `40.67%` | `44.33%` | `43.33%` | **`48.17%` (`+7.50 pp` vs Base)** | **`51.83%`** |
+| ↳ `LitQA2` (199 Qs) | `40.20%` | `38.19%` | `38.69%` | **`40.70%` (`+0.50 pp` vs Base)** | **`41.71%`** |
+| ↳ `ProtocolQA` (108 Qs) | `59.26%` | `60.19%` | `59.26%` | `55.56%` | `55.56%` |
+| ↳ `DbQA` (520 Qs) | `31.35%` | `31.35%` | `29.04%` | `28.27%` | `29.81%` |
+| **RetroBench-150 Official Test (`max_turns=10`)** | `2.00%` | `10.67%` | `18.67%` | `7.33%` (`11/150`, zero-tool OPSD drift) | — |
+
+2. **Stage 4b Online Env-GRPO V5 (`hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage4b-step5`, `checkpoint-5`, cum RL step `60`):**
+   - Initialized from `stage4a-opsd@checkpoint-129` on our empirically `pass@8`-calibrated 5-domain V5 curriculum (`1,235` train across 52 families: `bix_notebook` `32.4%`, `lab_reasoning` `25.9%`, `retrogen` `22.3%`, `biolab` `10.1%`, `molbio` `9.3%`), `EP=4` + 2× vLLM `0.32.0` `TP=2`, `lr=5.0e-7`, compact notebook observations (`4,200` chars), `rollout_max_episode_tokens=16384`, `max_turns=10`.
+   - `0%` degenerate groups across all logged steps (`step_time ~175–195s`, `0` OOM, `0` infra errors); `lab_reasoning` reward climbed `0.497 → 0.900`, `retrogen` reached `0.844` at step 5, `bix_notebook` reached `0.544` / `0.435`. Modal workspace credit ceiling ended run at step 8/10 with clean `checkpoint-5` (`51.61 GB`, `1013` params) preserved and uploaded to HF.
+
+### F. Stage 5 — Empirically Calibrated 57-Family V6 / V6-W2 Online Env-GRPO (Wave 1 `@stage5-step25` & Wave 2 `@stage5-step50`, cum RL step `105`)
+
+Continuing from `@stage4b-step5` (cum RL step `60`), we built and `pass@8`-calibrated 7 new scientific environment families ([`stage5_v6_pass8_calibration.json`](stage5_v6_pass8_calibration.json), `304` rollouts), keeping the 5 high-signal families (`bix_v11_r_ancova_interaction`, `bix_v11_r_deseq_spearman_qc`, `molbio_prime_base_edit`, `molbio_silent_rs_mutagenesis`, `retro_forward_bugfix_hard`) and excluding the 2 `0–6%` too-hard families (`molbio_qpcr_taqman`, `retro_convergent_depth`). We then ran **45 full-parameter `bf16` Online Env-GRPO steps (`EP=4`, `0` OOM)** across two waves:
+- **Wave 1 (`@stage5-step25`, cum RL step `80`, `20/20` steps, `V6` 57-family curriculum `1,475` train rows):** `0.78%` degenerate groups; tied all-time `LAB-Bench (off)` record at **`40.48%`** and lifted `RetroBench-150` from `7.33% → 10.00%` (`15/150`).
+- **Wave 2 (`@stage5-step50`, cum RL step `105`, `25/25` steps, `V6-W2` recipe `lr=6.5e-7`, `submission_reward=0.20`, `turn_overflow_penalty=0.45`, `1,600` rollouts / `6.175M` tokens):** final steps `24–25` reached **`rew=0.712/0.711`, `verified_pass=42.2%/39.1%`, `sub=79.7%/81.3%`, `trunc=20.3%/17.2%`, `deg=0%`**.
+
+Full consolidated JSON: [`stage5_step50_eval_summary.json`](stage5_step50_eval_summary.json) and [`bixbench_official_stage5_step50.json`](bixbench_official_stage5_step50.json).
+
+#### 1. Official LAB-Bench Text-Only (`1,460` Qs, `0` errors) & RetroBench-150 (`max_turns=10`, `0` errors)
+
+| Benchmark (`0` errors) | Base | Stage 1 SFT | Stage 3 `@step-55` | Stage 4a OPSD | Stage 4b `@step-5` (cum `60`) | Stage 5 `@step-25` (cum `80`) | **Stage 5 `@step-50` (cum `105`)** |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **LAB-Bench `effort=off` Overall (`1,460` Qs)** | `37.95%` | `39.45%` | `38.97%` | **`40.48%`** | `40.27%` | **`40.48%`** | `39.79%` (`+1.84 pp` vs Base) |
+| ↳ Macro Avg (`effort=off`) | `36.11%` | `38.45%` | `38.30%` | **`43.02%`** | `40.10%` | `41.15%` | `40.08%` (`+3.97 pp` vs Base) |
+| **LAB-Bench `effort=low` Overall (`1,460` Qs)** | — | — | — | **`42.74%`** | — | — | `41.99%` (macro `42.26%`) |
+| ↳ `SeqQA` (600 Qs, `effort=low`) | `40.67%` *(off)* | `44.33%` *(off)* | `43.33%` *(off)* | `51.83%` | — | — | **`52.50%` (All-Time Record)** |
+| ↳ `LitQA2` (199 Qs, `effort=low`) | `40.20%` *(off)* | `38.19%` *(off)* | `38.69%` *(off)* | `41.71%` | — | — | **`42.71%` (All-Time Record)** |
+| ↳ `CloningScenarios` (33 Qs, `effort=low`) | `9.09%` *(off)* | `18.18%` *(off)* | `21.21%` *(off)* | **`45.45%`** | — | — | `36.36%` (`4.0×` Base) |
+| ↳ `ProtocolQA` / `DbQA` (`effort=low`) | `59.26%` / `31.35%` *(off)* | `60.19%` / `31.35%` *(off)* | `59.26%` / `29.04%` *(off)* | `55.56%` / `29.81%` | — | — | `51.85%` / `27.88%` |
+| **RetroBench-150 Official Test (`max_turns=10`)** | `2.00%` (`3`) | `10.67%` (`16`) | **`18.67%` (`28`)** *(peak `@step-50` `21.33%`)* | `7.33%` (`11`) | — | `10.00%` (`15`) | `8.00%` (`12`; `no_route_emitted` cut `65→49`) |
+
+#### 2. Official Future-House/BixBench v1.5 (`205` Qs, `aviary-notebook-env`, 20 steps, T=0.7, Judge `google/gemma-3-27b-it`)
+
+| Model | Completed | Submitted | Timeouts | Open (`/205`) | MCQ w/ Ref (`/205`) | MCQ w/o Ref (`/205`) | **Paired `n=119` Open** | Paired `n=119` MCQ w/ Ref | Paired `n=119` MCQ w/o Ref |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`Base google/gemma-4-26B-A4B-it`** | `143/205` (`69.8%`) | `72/205` (`35.1%`) | `45` | **`16.10%` (`33`)** | **`34.63%` (`71`)** | **`39.02%` (`80`)** | `26.05%` (`31/119`) | **`52.94%` (`63/119`)** | **`58.82%` (`70/119`)** |
+| **`Stage 3 @step-55`** | `163/205` (`79.5%`) | `66/205` (`32.2%`) | `36` | `12.20%` (`25`) | `33.17%` (`68`) | `37.56%` (`77`) | `18.49%` (`22/119`) | `50.42%` (`60/119`) | `56.30%` (`67/119`) |
+| **`Stage 5 @step-50` (cum `105`)** | **`171/205` (`83.4%`)** | **`118/205` (`57.6%`)** | **`24`** | **`16.10%` (`33`)** | `26.83%` (`55`) | `36.10%` (`74`) | **`26.89%` (`32/119`)** | `41.18%` (`49/119`) | `51.26%` (`61/119`) |
+
+*Notes on `Stage 5 @step-50` BixBench & Held-Out:*
+- *Stage 5 V6/V6-W2 Online Env-GRPO completely cured Stage 3's BixBench Open-Ended regression (`+3.90 pp` normalized `/205`, **`+8.40 pp` on paired `n=119`**, beating Base `26.89%` vs `26.05%`), cut timeouts nearly in half (`45 → 24`), lifted completed trajectories to an all-time high (`171/205`, even with `8` `ConflictError`s right as the Modal billing cap was reached), and boosted explicit answer submissions by `+64%` over Base (`72 → 118/205`). Because Stage 5 submits decisively rather than refusing (`refused=70`, MCQ precision `54.46%`), `mcq_with_refusal` trades refusal credit for direct open-ended answers.*
+- *BioLab local 3-seed held-out (`54` eps) did not complete on `stage5-step50` because Brad's Modal workspace hit its `$200` credit cap (`$200.87`) immediately after BixBench-205 completed (all 54 BioLab requests returned HTTP 404 workspace disabled).*
 
 ---
 

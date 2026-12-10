@@ -1,0 +1,103 @@
+{
+  "checkpoint": "/data/checkpoints/stage4a-opsd-gemma4-26b-a4b/checkpoint-129",
+  "base": "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@step-55",
+  "labbench_effort_off": {
+    "model": "gemma-4-26b-a4b-stage4a-opsd",
+    "seed": 42,
+    "total_items": 1460,
+    "overall_accuracy_pct": 40.48,
+    "macro_accuracy_pct": 43.02,
+    "elapsed_sec": 169.1,
+    "by_subset": {
+      "CloningScenarios": {
+        "n": 33,
+        "accuracy_pct": 42.42,
+        "precision_pct": 46.67,
+        "coverage_pct": 90.91,
+        "errors": 0
+      },
+      "ProtocolQA": {
+        "n": 108,
+        "accuracy_pct": 55.56,
+        "precision_pct": 60.61,
+        "coverage_pct": 91.67,
+        "errors": 0
+      },
+      "SeqQA": {
+        "n": 600,
+        "accuracy_pct": 48.17,
+        "precision_pct": 49.49,
+        "coverage_pct": 97.33,
+        "errors": 0
+      },
+      "LitQA2": {
+        "n": 199,
+        "accuracy_pct": 40.7,
+        "precision_pct": 40.91,
+        "coverage_pct": 99.5,
+        "errors": 0
+      },
+      "DbQA": {
+        "n": 520,
+        "accuracy_pct": 28.27,
+        "precision_pct": 29.7,
+        "coverage_pct": 95.19,
+        "errors": 0
+      }
+    }
+  },
+  "labbench_effort_low": {
+    "model": "gemma-4-26b-a4b-stage4a-opsd",
+    "seed": 42,
+    "total_items": 1460,
+    "overall_accuracy_pct": 42.74,
+    "macro_accuracy_pct": 44.87,
+    "elapsed_sec": 112.5,
+    "by_subset": {
+      "CloningScenarios": {
+        "n": 33,
+        "accuracy_pct": 45.45,
+        "precision_pct": 45.45,
+        "coverage_pct": 100.0,
+        "errors": 0
+      },
+      "ProtocolQA": {
+        "n": 108,
+        "accuracy_pct": 55.56,
+        "precision_pct": 60.0,
+        "coverage_pct": 92.59,
+        "errors": 0
+      },
+      "SeqQA": {
+        "n": 600,
+        "accuracy_pct": 51.83,
+        "precision_pct": 56.04,
+        "coverage_pct": 92.5,
+        "errors": 0
+      },
+      "LitQA2": {
+        "n": 199,
+        "accuracy_pct": 41.71,
+        "precision_pct": 42.78,
+        "coverage_pct": 97.49,
+        "errors": 0
+      },
+      "DbQA": {
+        "n": 520,
+        "accuracy_pct": 29.81,
+        "precision_pct": 31.57,
+        "coverage_pct": 94.42,
+        "errors": 0
+      }
+    }
+  },
+  "retrobench_150": {
+    "benchmark": "RetroBench (LiteFold/RetroEnv-Curated tasks-private/test.jsonl)",
+    "model": "gemma-4-26b-a4b-stage4a-opsd",
+    "n_tasks": 150,
+    "n_pass": 11,
+    "pass_rate_pct": 7.33,
+    "n_errors": 0,
+    "elapsed_sec": 645.3
+  }
+}

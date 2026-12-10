@@ -204,14 +204,23 @@ def run_shell_sandbox(command: str, cwd: Path, timeout_sec: int = 45) -> str:
         "HOME": str(cwd),
         "TMPDIR": str(cwd),
         "PYTHONUNBUFFERED": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
     }
+    # Cap per-command virtual memory (default 1.8 GiB) so a runaway matrix allocation
+    # raises MemoryError inside the sandbox instead of triggering host OOM-killer.
+    mem_limit_kb = int(os.environ.get("HALO_EVAL_MEM_LIMIT_KB", "1843200"))
+    guarded_cmd = f"ulimit -v {mem_limit_kb} 2>/dev/null || true\n{command}"
     proc = subprocess.Popen(
-        ["bash", "-lc", command],
+        ["bash", "-lc", guarded_cmd],
         cwd=str(cwd),
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        errors="replace",
         start_new_session=True,
     )
     try:

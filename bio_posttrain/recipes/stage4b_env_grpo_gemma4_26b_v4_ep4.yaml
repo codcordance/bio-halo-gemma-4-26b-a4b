@@ -27,9 +27,9 @@ use_peft: false
 
 # --- 5-Domain BioChemEnvironment (bix_notebook + lab_reasoning + retrogen + biolab + molbio) ---
 environment_type: bio_chem
-max_turns: 12
+max_turns: 10
 environment_kwargs:
-  cmd_timeout: 30
+  cmd_timeout: 25
   molbio_eval_budget: 4
   retrogen_cache_dir: /data/hf_jobs_cache/retrogen_v1
   submission_reward: 0.15
@@ -46,8 +46,8 @@ rewards:
   - source: environment
     weight: 1.0
 
-rollout_actor_budget: 64
-max_concurrent_rollouts: 48
+rollout_actor_budget: 32
+max_concurrent_rollouts: 32
 
 rollout_server_configs:
   - url: "http://127.0.0.1:8000"
@@ -64,17 +64,16 @@ rollout_temperature: 1.0
 rollout_top_p: 1.0
 rollout_max_tokens: 4096
 rollout_max_answer_tokens: 2048
-rollout_max_episode_tokens: 24576
+rollout_max_episode_tokens: 16384
 rollout_reasoning_end_token: "<channel|>"
 reasoning_floor: 0.0
 reasoning_price_cap: 0.20
 enable_prefetch: true
 
-# --- Empirically pass@8-Calibrated Stage 4 V5 Dataset (1,235 train / 50 stratified eval across 52 families) ---
+# --- Empirically pass@8-Calibrated Stage 4 V5 Dataset (1,235 train across 52 families, 4% stratified eval) ---
 dataset:
   - /data/stage4_curriculum_v5/train.jsonl
-eval_dataset:
-  - /data/stage4_curriculum_v5/eval.jsonl
+test_size: 0.03
 max_prompt_length: null
 
 # --- GRPO Objective (DAPO + IS Trust-Region Bands) ---
@@ -103,23 +102,24 @@ seed: 242
 bf16: true
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
-eval_rollout_batch_size: 50
+eval_rollout_batch_size: 32
 gradient_accumulation_steps: 16
-max_steps: 40
-learning_rate: 3.5e-07
+max_steps: 12
+learning_rate: 4.5e-07
 lr_scheduler_type: cosine
-warmup_steps: 3
+warmup_steps: 2
 
 moe_balancing: none
 gradient_checkpointing_kwargs:
-  use_reentrant: false
-optim: adamw_bf16
-max_grad_norm: 1.0
+  use_reentrant: true
+fp32_grad_reduce: true
 
-eval_strategy: steps
-eval_steps: 10
-save_strategy: steps
-save_steps: 10
+eval_strategy: "no"
+eval_on_start: false
+save_steps: 4
+save_total_limit: 3
+save_only_model: true
 logging_steps: 1
-output_dir: checkpoints/stage4b-env-grpo-v4-gemma4-26b-a4b
-report_to: wandb
+logging_first_step: true
+output_dir: /data/checkpoints/stage4b-env-grpo-v5
+report_to: none

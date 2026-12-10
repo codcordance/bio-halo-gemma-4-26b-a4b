@@ -1,0 +1,121 @@
+# Stage 5 — Empirically pass@8-Calibrated 5-Domain Online Environmental GRPO (V6, Full-Param EP=4, bf16)
+# Initialized from Stage 4b @step-5 (which already transitioned Stage 4a OPSD into 5-domain tool-use
+# while setting new all-time records on SeqQA 48.50% and LitQA2 42.21%!).
+#
+# V6 Curriculum (`1,475` train across `57` families, 100% empirically pass@8 calibrated, 0 contamination):
+#   - `bix_notebook`  (33.2%, 490): 11 V5 GOLD slices + 2 NEW R/Python V11 GOLD slices + 16 hard BioLab
+#   - `retrogen`      (24.1%, 355): 101x 2-step + 97x 3-step hard + 80x NEW 3-step surgical bugfix + 77 hard
+#   - `lab_reasoning` (21.7%, 320): 9 V5 GOLD zero-tool LAB-Bench RLVR slices
+#   - `molbio`        (12.5%, 185): 115 retention + 35x NEW prime/base editing + 35x NEW silent RS mutagenesis
+#   - `biolab`        ( 8.5%, 125): Hard run_shell BioLab retention slice
+
+model_name_or_path: /data/checkpoints/stage4b-step5
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+attn_implementation: sdpa
+
+# --- Parallelism ---
+expert_parallel_size: 4
+fsdp_reshard_after_forward: false
+ep_buffer_backend: legacy
+fp32_experts: false
+use_peft: false
+
+# --- 5-Domain BioChemEnvironment (compact notebook output + r-base-core + V6 pools) ---
+environment_type: bio_chem
+max_turns: 10
+environment_kwargs:
+  cmd_timeout: 25
+  molbio_eval_budget: 4
+  retrogen_cache_dir: /data/hf_jobs_cache/retrogen_v1
+  submission_reward: 0.15
+  no_tool_use_penalty: 0.20
+  turn_overflow_penalty: 0.35
+  length_cutoff_penalty: 0.08
+  tool_error_penalty: 0.05
+  reasoning_effort: low
+  reasoning_effort_profiles:
+    low: {reasoning_budget: 10000, reasoning_price: 0.005}
+    medium: {reasoning_budget: 16000, reasoning_price: 0.003}
+
+rewards:
+  - source: environment
+    weight: 1.0
+
+rollout_actor_budget: 32
+max_concurrent_rollouts: 32
+
+rollout_server_configs:
+  - url: "http://127.0.0.1:8000"
+    group_port: 51216
+  - url: "http://127.0.0.1:8001"
+    group_port: 51217
+rollout_connection_timeout: 300.0
+request_timeout: 600.0
+max_retries: 1
+episode_timeout: 1500
+
+# --- Rollout Generation (proven zero-OOM settings on 8x H200 EP=4) ---
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_max_tokens: 4096
+rollout_max_answer_tokens: 2048
+rollout_max_episode_tokens: 16384
+rollout_reasoning_end_token: "<channel|>"
+reasoning_floor: 0.0
+reasoning_price_cap: 0.20
+enable_prefetch: true
+
+# --- Empirically pass@8-Calibrated Stage 5 V6 Dataset (1,475 train across 57 families) ---
+dataset:
+  - /data/stage5_curriculum_v6/train.jsonl
+test_size: 0.03
+max_prompt_length: null
+
+# --- GRPO Objective (DAPO + IS Trust-Region Bands) ---
+num_generations: 8
+use_chunked_grpo_logprobs: true
+loss_type: dapo
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+isr_geo_band_min: 0.95
+isr_geo_band_max: 1.05
+isr_veto_min: 1.0e-4
+isr_opsm_delta: 0.05
+skip_update_masked_frac: 0.4
+early_stop_on_skipped_updates: true
+scale_rewards_std_floor: 0.2
+num_generations_eval: 1
+scale_rewards: batch
+drop_degenerate_groups: true
+balance_token_mass: true
+top_entropy_quantile: 1.0
+mask_truncated_completions: false
+
+# --- Training ---
+seed: 342
+bf16: true
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+eval_rollout_batch_size: 32
+gradient_accumulation_steps: 16
+max_steps: 20
+learning_rate: 4.5e-07
+lr_scheduler_type: cosine
+warmup_steps: 2
+
+moe_balancing: none
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+fp32_grad_reduce: true
+
+eval_strategy: "no"
+eval_on_start: false
+save_steps: 10
+save_total_limit: 3
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+output_dir: /data/checkpoints/stage5-env-grpo-v6-wave1
+report_to: none

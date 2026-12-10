@@ -215,6 +215,138 @@ def _run_torchrun(
 
 @app.function(
     image=halo_image,
+    cpu=4,
+    memory=16384,
+    timeout=900,
+    volumes={"/root/.cache/huggingface": hf_vol, "/data": train_vol},
+    secrets=[hf_secret],
+)
+def opsd_smoke_check(
+    recipe: str = "bio_posttrain/recipes/stage4a_opsd_gemma4_26b_ep8.yaml",
+    dataset: str = "/data/stage4_opsd_v4_mega/train.jsonl",
+) -> dict:
+    """CPU-only pre-flight audit of Stage 4a OPSD recipe + ALL 4,233 rows inside Halo 1.3.0 SelfDistillTextCollator."""
+    import sys
+    import yaml
+
+    workdir = _find_halo_workdir()
+    if workdir != "/workspace":
+        subprocess.run(["cp", "-r", "/workspace/bio_posttrain", f"{workdir}/"], check=True)
+        subprocess.run(["cp", "-r", "/workspace/jinja-templates", f"{workdir}/"], check=True)
+    os.chdir(workdir)
+    sys.path.insert(0, workdir)
+
+    from transformers import AutoTokenizer
+    from trl import SFTConfig
+    from halo.configs.distillation import SelfDistillScriptArguments
+    from halo.configs.parallelism_arguments import ParallelismArguments
+    from halo.configs.script_arguments import ModelArguments
+    from halo.data.collators.self_distill import SelfDistillTextCollator, encode_self_distill_row, privileged_hint, format_field_names
+    from halo.data.pipeline.text_rows import text_render_kwargs
+    from halo.entrypoints.data_setup import load_script_datasets
+    from halo.entrypoints.script import parse_script_args
+
+    cfg = yaml.safe_load((Path(workdir) / recipe).read_text(encoding="utf-8"))
+    cfg["dataset"] = [dataset]
+    cfg["output_dir"] = "/tmp/opsd_smoke_out"
+    cfg["report_to"] = []
+    cfg["bf16"] = False
+    cfg["use_cpu"] = True
+    tmp_yaml = Path("/tmp/opsd_smoke_resolved.yaml")
+    tmp_yaml.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
+
+    # 1. Exact Halo dataclass arg parsing & validation!
+    sys.argv = ["self_distill.py", str(tmp_yaml)]
+    script_args, training_args, model_config, parallel_args = parse_script_args(
+        SelfDistillScriptArguments, SFTConfig, ModelArguments, ParallelismArguments
+    )
+    print(f"Schema OK! model={model_config.model_name_or_path}@{model_config.model_revision}, ref_kl={script_args.reference_kl_coef}, loss={script_args.sdpg_loss}", flush=True)
+
+    # 2. Load dataset via PyArrow JSON loader
+    import datasets
+    ds = datasets.load_dataset("json", data_files=dataset)
+    print(f"Dataset loaded: train={len(ds['train'])}", flush=True)
+
+    # 3. Load tokenizer from cached Stage 3 @step-55 and run SelfDistillTextCollator across ALL rows!
+    tok = AutoTokenizer.from_pretrained(model_config.model_name_or_path, revision=model_config.model_revision)
+    if script_args.chat_template:
+        tok.chat_template = Path(script_args.chat_template).read_text(encoding="utf-8")
+    if tok.pad_token is None:
+        tok.pad_token = script_args.pad_token or tok.eos_token
+
+    collator = SelfDistillTextCollator(
+        tokenizer=tok,
+        max_length=training_args.max_length,
+        hint_template=script_args.sdpg_hint_template,
+        answer_field=script_args.sdpg_answer_field,
+        solution_field=script_args.privileged_solution_field,
+        confidence_field=None,
+        confidence_power=4.0,
+        confidence_normalizer=None,
+        response_prompt_template=script_args.assistant_message_template if script_args.train_on_completions_only else None,
+        train_on_completions_only=script_args.train_on_completions_only,
+        model_config=model_config,
+        generation_config=None,
+        **text_render_kwargs(script_args),
+    )
+
+    hintless = 0
+    max_s_len = 0
+    max_t_len = 0
+    min_sup = 10**9
+    for idx, row in enumerate(ds["train"]):
+        if privileged_hint(script_args.sdpg_hint_template, answer=row[script_args.sdpg_answer_field], solution=row[script_args.privileged_solution_field]) is None:
+            hintless += 1
+        enc = encode_self_distill_row(row, collator=collator)
+        max_s_len = max(max_s_len, len(enc["input_ids"]))
+        max_t_len = max(max_t_len, len(enc["teacher_input_ids"]))
+        n_sup = sum(1 for x in enc["labels"] if x != -100)
+        min_sup = min(min_sup, n_sup)
+
+    res = {
+        "ok": True,
+        "train_rows": len(ds["train"]),
+        "eval_rows": len(ds.get("test", [])),
+        "hintless_rows": hintless,
+        "max_student_tokens": max_s_len,
+        "max_teacher_tokens": max_t_len,
+        "min_supervised_response_tokens": min_sup,
+    }
+    print("OPSD_SMOKE_RESULT=" + json.dumps(res, indent=2), flush=True)
+    return res
+
+
+@app.function(
+    image=halo_image,
+    gpu="H200:8",
+    cpu=32,
+    memory=262144,
+    timeout=10800,
+    volumes={"/root/.cache/huggingface": hf_vol, "/data": train_vol},
+    secrets=[hf_secret],
+)
+def run_opsd_8x(
+    recipe: str = "bio_posttrain/recipes/stage4a_opsd_gemma4_26b_ep8.yaml",
+    dataset: str = "/data/stage4_opsd_v4_mega/train.jsonl",
+    output_dir: str = "/data/checkpoints/stage4a-opsd-gemma4-26b-a4b",
+    max_steps: int = -1,
+    num_train_epochs: float = 1.0,
+    extra_args_json: str = "[]",
+) -> dict:
+    return _run_torchrun(
+        "scripts/training/distillation/self_distill.py",
+        recipe,
+        dataset,
+        output_dir,
+        nproc=8,
+        max_steps=max_steps,
+        num_train_epochs=num_train_epochs,
+        extra_args=json.loads(extra_args_json),
+    )
+
+
+@app.function(
+    image=halo_image,
     gpu="H200:4",
     cpu=16,
     memory=131072,
@@ -609,6 +741,20 @@ def main(
 ) -> None:
     if mode == "smoke":
         res = smoke_check.remote()
+    elif mode == "opsd_smoke":
+        res = opsd_smoke_check.remote(
+            recipe=recipe or "bio_posttrain/recipes/stage4a_opsd_gemma4_26b_ep8.yaml",
+            dataset=dataset or "/data/stage4_opsd_v4_mega/train.jsonl",
+        )
+    elif mode == "opsd_8x":
+        res = run_opsd_8x.remote(
+            recipe=recipe or "bio_posttrain/recipes/stage4a_opsd_gemma4_26b_ep8.yaml",
+            dataset=dataset or "/data/stage4_opsd_v4_mega/train.jsonl",
+            output_dir=output_dir or "/data/checkpoints/stage4a-opsd-gemma4-26b-a4b",
+            max_steps=max_steps,
+            num_train_epochs=num_train_epochs,
+            extra_args_json=extra_args_json,
+        )
     elif mode == "sft_4x":
         res = run_sft_4x.remote(
             recipe=recipe or "bio_posttrain/recipes/stage1_sft_gemma4_26b_lora_fsdp.yaml",
@@ -675,6 +821,7 @@ def main(
     elif mode == "push_hf_cpu":
         res = push_hf_cpu.remote(
             source_dir=model_path or output_dir,
+            hf_repo_id=base_model if "/" in base_model and "gemma-4-26B-A4B-it" not in base_model else "hackhalogemmabio/gemma-4-26b-a4b-bio-halo",
             hf_branch=hf_branch,
             commit_message=commit_message,
         )
