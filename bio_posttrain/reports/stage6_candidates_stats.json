@@ -1,0 +1,50 @@
+{
+  "total_candidates": 1850,
+  "n_families": 30,
+  "n_slices": 74,
+  "seed_range": [
+    60000,
+    61329
+  ],
+  "retro_test_smiles_checked": 150,
+  "zero_contamination_verified": true,
+  "by_domain": {
+    "bix_notebook": 750,
+    "retrogen": 520,
+    "lab_reasoning": 420,
+    "biolab": 80,
+    "molbio": 80
+  },
+  "by_family": {
+    "biolab:remy_v5_methyl_audit": 26,
+    "biolab:remy_v6_paired_splicing": 24,
+    "biolab:remy_v7_scrna_de_audit": 30,
+    "bix_notebook:bix_v10_cox_ph_confounded": 36,
+    "bix_notebook:bix_v10_deseq_enrichgo_chain": 39,
+    "bix_notebook:bix_v10_microbiome_clr_decontam": 36,
+    "bix_notebook:bix_v10_scrna_pseudobulk_de": 39,
+    "bix_notebook:bix_v11_r_ancova_interaction": 42,
+    "bix_notebook:bix_v11_r_deseq_spearman_qc": 42,
+    "bix_notebook:bix_v12_bacterial_amr_wgs": 58,
+    "bix_notebook:bix_v12_clinical_survival_cox": 60,
+    "bix_notebook:bix_v12_epigenomics_dmr_atac": 58,
+    "bix_notebook:bix_v12_genomic_vcf_gff_bed": 60,
+    "bix_notebook:bix_v12_phylo_msa_newick": 60,
+    "bix_notebook:bix_v12_proteomics_ms_limma": 58,
+    "bix_notebook:bix_v12_rnaseq_deseq_enrich": 66,
+    "bix_notebook:bix_v12_rnaseq_edger_foldchange": 60,
+    "bix_notebook:bix_v9_codon_selection_dnds": 36,
+    "lab_reasoning:lab_biostats_genetics": 35,
+    "lab_reasoning:lab_cloning_gel_diagnostic": 60,
+    "lab_reasoning:lab_dbqa_bio_databases": 120,
+    "lab_reasoning:lab_protocol_multistep_hard": 35,
+    "lab_reasoning:lab_protocol_troubleshooting": 110,
+    "lab_reasoning:lab_seq_splicing_exon_orf": 60,
+    "molbio:molbio_prime_base_edit": 40,
+    "molbio:molbio_silent_rs_mutagenesis": 40,
+    "retrogen:retro_curriculum_2step": 160,
+    "retrogen:retro_curriculum_3step_hard": 170,
+    "retrogen:retro_curriculum_4step_hard": 90,
+    "retrogen:retro_forward_bugfix_hard": 100
+  }
+}
