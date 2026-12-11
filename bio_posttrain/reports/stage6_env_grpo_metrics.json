@@ -1,0 +1,600 @@
+{
+  "stage": "stage6_pure_online_env_grpo_optionA",
+  "base_checkpoint": "stage3-step55",
+  "cum_rl_steps_at_step40": 95,
+  "dataset": "/data/stage6_curriculum_v7/train_stage6_optA_326.jsonl",
+  "steps_completed": 40,
+  "epochs_completed": 1.081,
+  "submission_reward": 0.0,
+  "learning_rate": 1e-06,
+  "modal_total_usd_incl_calibration": 217.99,
+  "modal_remaining_usd": 12.01,
+  "hf_repo": "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3",
+  "hf_checkpoints": [
+    "stage6-step30",
+    "stage6-step40"
+  ],
+  "train_averages": {
+    "steps_1_10_verified_pass": 0.5578,
+    "steps_11_20_verified_pass": 0.6406,
+    "steps_21_30_verified_pass": 0.675,
+    "steps_31_40_verified_pass": 0.5656,
+    "overall_deg_frac": 0.0844,
+    "overall_skipped_updates": 0,
+    "overall_precision": 0.9092
+  },
+  "heldout_evals": [
+    {
+      "step": 20,
+      "eval_reward": 0.7991,
+      "verified_pass": 0.5926,
+      "submitted": 0.6296,
+      "precision": 0.9412,
+      "truncation_rate": 0.3333,
+      "domains": {
+        "retrogen": {
+          "count": 5,
+          "reward": 1.074,
+          "truncation_rate": 0.2,
+          "tool_calls": 12.8,
+          "turns": 10.2
+        },
+        "bix_notebook": {
+          "count": 7,
+          "reward": 1.06,
+          "truncation_rate": 0.2857,
+          "tool_calls": 8.571,
+          "turns": 8.714
+        },
+        "lab_reasoning": {
+          "count": 7,
+          "reward": 0.8571,
+          "truncation_rate": 0.0,
+          "tool_calls": 0.0,
+          "turns": 1.0
+        },
+        "molbio": {
+          "count": 5,
+          "reward": -0.08,
+          "truncation_rate": 1.0,
+          "tool_calls": 6.2,
+          "turns": 7.4
+        },
+        "biolab": {
+          "count": 3,
+          "reward": 1.067,
+          "truncation_rate": 0.3333,
+          "tool_calls": 9.667,
+          "turns": 9.667
+        }
+      }
+    },
+    {
+      "step": 40,
+      "eval_reward": 0.9059,
+      "verified_pass": 0.7037,
+      "submitted": 0.7037,
+      "precision": 1.0,
+      "truncation_rate": 0.2963,
+      "domains": {
+        "retrogen": {
+          "count": 5,
+          "reward": 1.224,
+          "truncation_rate": 0.2,
+          "tool_calls": 10.2,
+          "turns": 9.4
+        },
+        "bix_notebook": {
+          "count": 7,
+          "reward": 1.4,
+          "truncation_rate": 0.0,
+          "tool_calls": 8.286,
+          "turns": 8.286
+        },
+        "lab_reasoning": {
+          "count": 7,
+          "reward": 1.0,
+          "truncation_rate": 0.0,
+          "tool_calls": 0.0,
+          "turns": 1.0
+        },
+        "molbio": {
+          "count": 5,
+          "reward": -0.102,
+          "truncation_rate": 1.0,
+          "tool_calls": 5.6,
+          "turns": 7.6
+        },
+        "biolab": {
+          "count": 3,
+          "reward": 0.6833,
+          "truncation_rate": 0.6667,
+          "tool_calls": 11.0,
+          "turns": 11.0
+        }
+      }
+    }
+  ],
+  "train_steps": [
+    {
+      "step": 1,
+      "epoch": 0.02703,
+      "reward": 0.6938,
+      "verified_pass": 0.4688,
+      "submitted": 0.5625,
+      "truncation_rate": 0.4375,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1715,
+      "step_time_sec": 477.1
+    },
+    {
+      "step": 2,
+      "epoch": 0.05405,
+      "reward": 0.653,
+      "verified_pass": 0.4062,
+      "submitted": 0.5469,
+      "truncation_rate": 0.4531,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1648,
+      "step_time_sec": 272.0
+    },
+    {
+      "step": 3,
+      "epoch": 0.08108,
+      "reward": 0.8463,
+      "verified_pass": 0.6875,
+      "submitted": 0.7812,
+      "truncation_rate": 0.2188,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1575,
+      "step_time_sec": 181.4
+    },
+    {
+      "step": 4,
+      "epoch": 0.1081,
+      "reward": 0.8944,
+      "verified_pass": 0.7656,
+      "submitted": 0.7812,
+      "truncation_rate": 0.1875,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1645,
+      "step_time_sec": 144.3
+    },
+    {
+      "step": 5,
+      "epoch": 0.1351,
+      "reward": 0.8318,
+      "verified_pass": 0.6094,
+      "submitted": 0.6406,
+      "truncation_rate": 0.3281,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1594,
+      "step_time_sec": 274.4
+    },
+    {
+      "step": 6,
+      "epoch": 0.1622,
+      "reward": 0.7223,
+      "verified_pass": 0.5312,
+      "submitted": 0.625,
+      "truncation_rate": 0.3594,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1764,
+      "step_time_sec": 239.3
+    },
+    {
+      "step": 7,
+      "epoch": 0.1892,
+      "reward": 0.7555,
+      "verified_pass": 0.5312,
+      "submitted": 0.5625,
+      "truncation_rate": 0.4375,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1824,
+      "step_time_sec": 225.5
+    },
+    {
+      "step": 8,
+      "epoch": 0.2162,
+      "reward": 0.8742,
+      "verified_pass": 0.6719,
+      "submitted": 0.6875,
+      "truncation_rate": 0.2969,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1728,
+      "step_time_sec": 179.5
+    },
+    {
+      "step": 9,
+      "epoch": 0.2432,
+      "reward": 0.7842,
+      "verified_pass": 0.5938,
+      "submitted": 0.6562,
+      "truncation_rate": 0.3438,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1646,
+      "step_time_sec": 238.8
+    },
+    {
+      "step": 10,
+      "epoch": 0.2703,
+      "reward": 0.552,
+      "verified_pass": 0.3125,
+      "submitted": 0.4375,
+      "truncation_rate": 0.5625,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1694,
+      "step_time_sec": 255.2
+    },
+    {
+      "step": 11,
+      "epoch": 0.2973,
+      "reward": 1.016,
+      "verified_pass": 0.9219,
+      "submitted": 0.9219,
+      "truncation_rate": 0.03125,
+      "deg_frac": 0.25,
+      "update_skipped": 0.0,
+      "entropy": 0.1515,
+      "step_time_sec": 131.9
+    },
+    {
+      "step": 12,
+      "epoch": 0.3243,
+      "reward": 0.7842,
+      "verified_pass": 0.6094,
+      "submitted": 0.6406,
+      "truncation_rate": 0.3594,
+      "deg_frac": 0.25,
+      "update_skipped": 0.0,
+      "entropy": 0.1404,
+      "step_time_sec": 228.8
+    },
+    {
+      "step": 13,
+      "epoch": 0.3514,
+      "reward": 0.7944,
+      "verified_pass": 0.6094,
+      "submitted": 0.6562,
+      "truncation_rate": 0.3438,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1584,
+      "step_time_sec": 190.2
+    },
+    {
+      "step": 14,
+      "epoch": 0.3784,
+      "reward": 0.7208,
+      "verified_pass": 0.5625,
+      "submitted": 0.6406,
+      "truncation_rate": 0.3594,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1763,
+      "step_time_sec": 172.3
+    },
+    {
+      "step": 15,
+      "epoch": 0.4054,
+      "reward": 0.8749,
+      "verified_pass": 0.6875,
+      "submitted": 0.7656,
+      "truncation_rate": 0.2344,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1592,
+      "step_time_sec": 174.2
+    },
+    {
+      "step": 16,
+      "epoch": 0.4324,
+      "reward": 0.7658,
+      "verified_pass": 0.5312,
+      "submitted": 0.5781,
+      "truncation_rate": 0.4062,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1657,
+      "step_time_sec": 204.4
+    },
+    {
+      "step": 17,
+      "epoch": 0.4595,
+      "reward": 0.938,
+      "verified_pass": 0.6719,
+      "submitted": 0.7188,
+      "truncation_rate": 0.2812,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1622,
+      "step_time_sec": 198.5
+    },
+    {
+      "step": 18,
+      "epoch": 0.4865,
+      "reward": 0.804,
+      "verified_pass": 0.5625,
+      "submitted": 0.6562,
+      "truncation_rate": 0.3438,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1497,
+      "step_time_sec": 216.0
+    },
+    {
+      "step": 19,
+      "epoch": 0.5135,
+      "reward": 0.9847,
+      "verified_pass": 0.6875,
+      "submitted": 0.75,
+      "truncation_rate": 0.25,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1417,
+      "step_time_sec": 201.4
+    },
+    {
+      "step": 20,
+      "epoch": 0.5405,
+      "reward": 0.853,
+      "verified_pass": 0.5625,
+      "submitted": 0.625,
+      "truncation_rate": 0.3594,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1339,
+      "step_time_sec": 196.3
+    },
+    {
+      "step": 21,
+      "epoch": 0.5676,
+      "reward": 0.8874,
+      "verified_pass": 0.7656,
+      "submitted": 0.8125,
+      "truncation_rate": 0.1719,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1404,
+      "step_time_sec": 101.8
+    },
+    {
+      "step": 22,
+      "epoch": 0.5946,
+      "reward": 0.8082,
+      "verified_pass": 0.5156,
+      "submitted": 0.5781,
+      "truncation_rate": 0.4219,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1505,
+      "step_time_sec": 262.4
+    },
+    {
+      "step": 23,
+      "epoch": 0.6216,
+      "reward": 0.7357,
+      "verified_pass": 0.5938,
+      "submitted": 0.6094,
+      "truncation_rate": 0.3906,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1539,
+      "step_time_sec": 179.5
+    },
+    {
+      "step": 24,
+      "epoch": 0.6486,
+      "reward": 0.8708,
+      "verified_pass": 0.5938,
+      "submitted": 0.7344,
+      "truncation_rate": 0.2656,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1376,
+      "step_time_sec": 213.6
+    },
+    {
+      "step": 25,
+      "epoch": 0.6757,
+      "reward": 0.9786,
+      "verified_pass": 0.8125,
+      "submitted": 0.8438,
+      "truncation_rate": 0.1094,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1325,
+      "step_time_sec": 165.0
+    },
+    {
+      "step": 26,
+      "epoch": 0.7027,
+      "reward": 0.9962,
+      "verified_pass": 0.8281,
+      "submitted": 0.8438,
+      "truncation_rate": 0.1406,
+      "deg_frac": 0.25,
+      "update_skipped": 0.0,
+      "entropy": 0.1494,
+      "step_time_sec": 154.6
+    },
+    {
+      "step": 27,
+      "epoch": 0.7297,
+      "reward": 1.0,
+      "verified_pass": 0.7812,
+      "submitted": 0.875,
+      "truncation_rate": 0.125,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1355,
+      "step_time_sec": 192.6
+    },
+    {
+      "step": 28,
+      "epoch": 0.7568,
+      "reward": 0.9345,
+      "verified_pass": 0.7656,
+      "submitted": 0.7812,
+      "truncation_rate": 0.2188,
+      "deg_frac": 0.25,
+      "update_skipped": 0.0,
+      "entropy": 0.1299,
+      "step_time_sec": 123.8
+    },
+    {
+      "step": 29,
+      "epoch": 0.7838,
+      "reward": 0.6131,
+      "verified_pass": 0.3594,
+      "submitted": 0.4062,
+      "truncation_rate": 0.5938,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1322,
+      "step_time_sec": 226.9
+    },
+    {
+      "step": 30,
+      "epoch": 0.8108,
+      "reward": 1.014,
+      "verified_pass": 0.7344,
+      "submitted": 0.7812,
+      "truncation_rate": 0.2188,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1266,
+      "step_time_sec": 167.6
+    },
+    {
+      "step": 31,
+      "epoch": 0.8378,
+      "reward": 1.043,
+      "verified_pass": 0.8281,
+      "submitted": 0.8438,
+      "truncation_rate": 0.1562,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1271,
+      "step_time_sec": 171.9
+    },
+    {
+      "step": 32,
+      "epoch": 0.8649,
+      "reward": 0.9375,
+      "verified_pass": 0.6719,
+      "submitted": 0.7344,
+      "truncation_rate": 0.2656,
+      "deg_frac": 0.25,
+      "update_skipped": 0.0,
+      "entropy": 0.1358,
+      "step_time_sec": 201.1
+    },
+    {
+      "step": 33,
+      "epoch": 0.8919,
+      "reward": 0.7212,
+      "verified_pass": 0.4844,
+      "submitted": 0.5625,
+      "truncation_rate": 0.4375,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1291,
+      "step_time_sec": 196.3
+    },
+    {
+      "step": 34,
+      "epoch": 0.9189,
+      "reward": 0.7006,
+      "verified_pass": 0.4375,
+      "submitted": 0.5,
+      "truncation_rate": 0.5,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1414,
+      "step_time_sec": 171.9
+    },
+    {
+      "step": 35,
+      "epoch": 0.9459,
+      "reward": 0.8335,
+      "verified_pass": 0.6406,
+      "submitted": 0.6719,
+      "truncation_rate": 0.3281,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1477,
+      "step_time_sec": 164.3
+    },
+    {
+      "step": 36,
+      "epoch": 0.973,
+      "reward": 0.802,
+      "verified_pass": 0.5625,
+      "submitted": 0.6562,
+      "truncation_rate": 0.3438,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1592,
+      "step_time_sec": 184.9
+    },
+    {
+      "step": 37,
+      "epoch": 1.0,
+      "reward": 0.816,
+      "verified_pass": 0.5625,
+      "submitted": 0.625,
+      "truncation_rate": 0.375,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1333,
+      "step_time_sec": 200.3
+    },
+    {
+      "step": 38,
+      "epoch": 1.027,
+      "reward": 0.6755,
+      "verified_pass": 0.4375,
+      "submitted": 0.5625,
+      "truncation_rate": 0.4375,
+      "deg_frac": 0.125,
+      "update_skipped": 0.0,
+      "entropy": 0.1357,
+      "step_time_sec": 204.0
+    },
+    {
+      "step": 39,
+      "epoch": 1.054,
+      "reward": 0.9186,
+      "verified_pass": 0.5781,
+      "submitted": 0.6406,
+      "truncation_rate": 0.3594,
+      "deg_frac": 0.0,
+      "update_skipped": 0.0,
+      "entropy": 0.1318,
+      "step_time_sec": 220.3
+    },
+    {
+      "step": 40,
+      "epoch": 1.081,
+      "reward": 0.651,
+      "verified_pass": 0.4531,
+      "submitted": 0.5312,
+      "truncation_rate": 0.4688,
+      "deg_frac": 0.25,
+      "update_skipped": 0.0,
+      "entropy": 0.1431,
+      "step_time_sec": 188.4
+    }
+  ]
+}
