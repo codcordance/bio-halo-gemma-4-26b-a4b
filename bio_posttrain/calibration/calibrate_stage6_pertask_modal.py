@@ -79,14 +79,13 @@ RETRO_TOOLS = [
 ]
 
 
-def _chat(base_url: str, api_key: str, model: str, messages: list[dict], tools: list[dict] | None, temperature: float = 0.9) -> dict:
+def _chat(base_url: str, api_key: str, model: str, messages: list[dict], tools: list[dict] | None, temperature: float = 0.9, max_tokens: int = 3072) -> dict:
     payload: dict = {
         "model": model,
         "messages": messages,
         "temperature": temperature,
-        "max_tokens": 3072,
+        "max_tokens": max_tokens,
         "chat_template_kwargs": {"reasoning_effort": "low", "enable_thinking": True},
-        "extra_body": {"thinking_token_budget": 2048},
     }
     if tools:
         payload["tools"] = tools
@@ -222,7 +221,7 @@ def _get_retro_runtime() -> dict:
     image=calib_image,
     cpu=1.0,
     memory=3072,
-    timeout=600,
+    timeout=720,
     volumes={"/data": train_vol},
 )
 def run_one_rollout(
@@ -261,9 +260,13 @@ def run_one_rollout(
                 {"role": "user", "content": prompt},
             ]
             turns_used = 1
-            resp = _chat(base_url, api_key, model, messages, tools=None, temperature=0.9)
-            txt = resp["choices"][0]["message"].get("content") or ""
-            submitted = bool(txt.strip())
+            resp = _chat(base_url, api_key, model, messages, tools=None, temperature=0.9, max_tokens=4096)
+            msg_lr = resp["choices"][0]["message"]
+            txt = (msg_lr.get("content") or "").strip()
+            if not txt:
+                # Fallback if model put final <answer>X</answer> inside reasoning_content
+                txt = (msg_lr.get("reasoning_content") or msg_lr.get("reasoning") or "").strip()
+            submitted = bool(txt)
             passed, detail = lr.grade_lab_reasoning(txt, meta["ideal"], meta.get("eval_mode", "mcq_letter"))
 
         elif domain in ("bix_notebook", "biolab"):
@@ -425,28 +428,35 @@ def run_one_rollout(
             rt = _get_retro_runtime()
             stock = rt["stock"]
             tpls = rt["tpls"]
+            def canon(s: str) -> str | None:
+                m = Chem.MolFromSmiles(s.strip()) if s else None
+                return Chem.MolToSmiles(m, canonical=True) if m else None
+
             idx_r = int(spec["task_idx"])
             if family == "retro_curriculum_2step":
                 pool = rt["tp"]["retro_curriculum_2step"]
-                task = pool[idx_r % len(pool)]
                 search_cap = 6
             elif family == "retro_curriculum_4step_hard":
                 pool = rt["v6p"]["retro_curriculum_4step_hard"]
-                task = pool[idx_r % len(pool)]
                 search_cap = 8
             else:
                 pool = rt["hp"]["retro_curriculum_3step_hard"]
-                task = pool[idx_r % len(pool)]
                 search_cap = 8 if family == "retro_curriculum_3step_hard" else 4
+
+            wanted_smi = canon(spec.get("target_smiles") or "") if spec.get("target_smiles") else None
+            task = None
+            if wanted_smi:
+                for cand in pool:
+                    if canon(cand.get("target_smiles") or "") == wanted_smi:
+                        task = cand
+                        break
+            if task is None:
+                task = pool[idx_r % len(pool)]
 
             target = task["target_smiles"]
             ref_steps = task["reference_steps"]
             cut_cache: dict[str, list[dict]] = {}
             searches = 0
-
-            def canon(s: str) -> str | None:
-                m = Chem.MolFromSmiles(s.strip()) if s else None
-                return Chem.MolToSmiles(m, canonical=True) if m else None
 
             def search_cuts(psmi: str, max_r: int = 5) -> dict:
                 cs = canon(psmi)
@@ -603,16 +613,35 @@ def run_one_rollout(
     }
 
 
+def _get_modal_month_usd(profile: str = "") -> float:
+    """Return current monthly Modal spend in USD for the active profile (0.0 on transient CLI error)."""
+    env = dict(os.environ)
+    if profile:
+        env["MODAL_PROFILE"] = profile
+    try:
+        out = subprocess.check_output(
+            ["modal", "billing", "report", "--for", "this month", "--json"],
+            env=env,
+            stderr=subprocess.DEVNULL,
+            timeout=20,
+            text=True,
+        )
+        rows = json.loads(out)
+        return round(sum(float(r.get("cost", 0.0)) for r in rows), 2)
+    except Exception:
+        return 0.0
+
+
 def curate_stage6_pools(
     candidates_by_id: dict[str, dict],
     task_stats: dict[str, dict],
     output_dir: Path,
     seed: int = 202606,
 ) -> dict:
-    """Curate Stage-3-grade pools from per-task pass@8 results (`3..5/8` core + `2..6/8` balanced)."""
+    """Curate strict `2..5/8` (ZERO 6/8!) and `3..5/8` core pools from per-task pass@8 results."""
     rng = random.Random(seed)
     core_3_5: list[dict] = []
-    band_2_6_by_dom: dict[str, list[tuple[int, dict]]] = defaultdict(list)
+    pure_2_5_by_dom: dict[str, list[tuple[int, dict]]] = defaultdict(list)
 
     for tid, st in task_stats.items():
         if tid not in candidates_by_id:
@@ -621,46 +650,48 @@ def curate_stage6_pools(
         nr = int(st["n_rollouts"])
         if nr < 6:
             continue
+        np8 = round(np * 8 / nr)
         row = candidates_by_id[tid]
         dom = st["domain"]
-        if 3 <= np <= 5:
+        if 3 <= np8 <= 5:
             core_3_5.append(row)
-            band_2_6_by_dom[dom].append((0, row))  # priority 0 = strict 3-5 core
-        elif np in (2, 6):
-            band_2_6_by_dom[dom].append((1, row))  # priority 1 = outer 2/6 band
+            pure_2_5_by_dom[dom].append((0, row))  # priority 0 = strict 3-5/8 core
+        elif np8 == 2:
+            pure_2_5_by_dom[dom].append((1, row))  # priority 1 = 2/8 hard frontier (NO 6/8!)
 
-    # Build balanced Stage 6 pool matching Stage 3 volume (~680-760 tasks: 40% bix / 30% retro / 20% lab / 10% replay)
-    # Always prioritize 3-5/8 core first so >=70% of final pool is strict 3-5/8 core!
+    # Strict 2..5/8 balanced pool (RetroGen #1 priority, zero 6/8!)
     target_caps = {
-        "bix_notebook": 300,
-        "retrogen": 225,
-        "lab_reasoning": 150,
-        "biolab": 40,
-        "molbio": 40,
+        "retrogen": 180,
+        "bix_notebook": 140,
+        "lab_reasoning": 115,
+        "molbio": 45,
+        "biolab": 35,
     }
     balanced_all: list[dict] = []
     chosen_stats: Counter[str] = Counter()
     chosen_npass: Counter[int] = Counter()
     for dom, cap in target_caps.items():
-        items = band_2_6_by_dom.get(dom, [])
+        items = pure_2_5_by_dom.get(dom, [])
         core_items = [r for prio, r in items if prio == 0]
-        outer_items = [r for prio, r in items if prio == 1]
+        hard2_items = [r for prio, r in items if prio == 1]
         rng.shuffle(core_items)
-        rng.shuffle(outer_items)
+        rng.shuffle(hard2_items)
         picked = core_items[:cap]
         if len(picked) < cap:
-            picked.extend(outer_items[: cap - len(picked)])
+            picked.extend(hard2_items[: cap - len(picked)])
         for r in picked:
             tid = json.loads(r["answer"])["task_id"]
+            st = task_stats[tid]
+            np8 = round(int(st["n_pass"]) * 8 / max(1, int(st["n_rollouts"])))
             chosen_stats[dom] += 1
-            chosen_npass[int(task_stats[tid]["n_pass"])] += 1
+            chosen_npass[np8] += 1
             balanced_all.append(r)
 
     rng.shuffle(balanced_all)
-    # Split off 40 stratified eval tasks (8 per major block / proportional) for in-training eval!
+    # Split off ~36 stratified 2..5/8 eval tasks for in-training eval every 15 steps!
     eval_rows: list[dict] = []
     train_rows: list[dict] = []
-    eval_quota = {"bix_notebook": 16, "retrogen": 12, "lab_reasoning": 8, "biolab": 2, "molbio": 2}
+    eval_quota = {"retrogen": 12, "bix_notebook": 10, "lab_reasoning": 8, "molbio": 3, "biolab": 3}
     eval_taken: Counter[str] = Counter()
     for r in balanced_all:
         dom = json.loads(r["answer"])["domain"]
@@ -672,20 +703,21 @@ def curate_stage6_pools(
 
     rng.shuffle(core_3_5)
     (output_dir / "train_core_3_5.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in core_3_5) + "\n", encoding="utf-8")
+    (output_dir / "train_pure_2_5_stage6.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in train_rows) + "\n", encoding="utf-8")
     (output_dir / "train_balanced_stage6.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in train_rows) + "\n", encoding="utf-8")
     (output_dir / "eval_stratified_stage6.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in eval_rows) + "\n", encoding="utf-8")
 
     n_core_in_bal = sum(chosen_npass[k] for k in (3, 4, 5))
     total_bal = max(1, len(balanced_all))
     summary = {
-        "total_calibrated_tasks": len(task_stats),
+        "total_calibrated_tasks_ge6": sum(1 for st in task_stats.values() if int(st["n_rollouts"]) >= 6),
         "strict_core_3_5_total": len(core_3_5),
-        "balanced_total": len(balanced_all),
-        "train_balanced_count": len(train_rows),
+        "pure_2_5_total": len(balanced_all),
+        "train_pure_2_5_count": len(train_rows),
         "eval_stratified_count": len(eval_rows),
-        "in_core_3_5_pct_of_balanced": round(100.0 * n_core_in_bal / total_bal, 1),
-        "balanced_by_domain": dict(chosen_stats),
-        "balanced_n_pass_dist": {str(k): v for k, v in sorted(chosen_npass.items())},
+        "in_core_3_5_pct_of_pure_2_5": round(100.0 * n_core_in_bal / total_bal, 1),
+        "pure_2_5_by_domain": dict(chosen_stats),
+        "pure_2_5_n_pass_dist": {str(k): v for k, v in sorted(chosen_npass.items())},
     }
     (output_dir / "curation_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return summary
@@ -699,9 +731,11 @@ def main(
     phase: str = "scout",
     n_rollouts: int = 8,
     scout_per_slice: int = 3,
-    concurrency: int = 72,
+    concurrency: int = 64,
     output_dir: str = "/tmp/stage6_calibration",
     gold_slices_json: str = "",
+    max_total_usd: float = 78.0,
+    target_pure_2_5: int = 450,
 ) -> None:
     api_key = os.environ.get("MODAL_VLLM_API_KEY", "")
     assert base_url, "Pass --base-url https://<profile>--gemma4-vllm-server-serve.us-east.modal.run/v1"
@@ -710,6 +744,14 @@ def main(
 
     all_rows = [json.loads(l) for l in Path(candidates_path).read_text(encoding="utf-8").splitlines() if l.strip()]
     by_id = {json.loads(r["answer"])["task_id"]: r for r in all_rows}
+    # Also load original scout candidates if present so scout 2-5/8 tasks are always preserved!
+    orig_cand = Path("/tmp/stage6_candidates/candidates.jsonl")
+    if orig_cand.exists() and orig_cand != Path(candidates_path):
+        for l in orig_cand.read_text(encoding="utf-8").splitlines():
+            if l.strip():
+                r = json.loads(l)
+                tid = json.loads(r["answer"])["task_id"]
+                by_id.setdefault(tid, r)
 
     # Load incremental already-completed rollouts
     rollouts_file = out_dir / "rollouts.jsonl"
@@ -720,63 +762,157 @@ def main(
             if not line.strip():
                 continue
             r = json.loads(line)
-            done_pairs.add((r["task_id"], int(r["rollout_idx"])))
-            rollouts_by_tid[r["task_id"]].append(r)
+            key = (r["task_id"], int(r["rollout_idx"]))
+            if key not in done_pairs:
+                done_pairs.add(key)
+                rollouts_by_tid[r["task_id"]].append(r)
 
-    if phase == "scout":
-        # Pick up to `scout_per_slice` tasks per (domain, family, difficulty)
-        slice_counts: Counter[str] = Counter()
-        selected_rows = []
-        for row in all_rows:
-            a = json.loads(row["answer"])
-            sk = f"{a['domain']}:{a['family']}:d{a['difficulty']}"
-            if slice_counts[sk] < scout_per_slice:
-                selected_rows.append(row)
-                slice_counts[sk] += 1
-    else:
-        allowed_slices: set[str] | None = None
-        if gold_slices_json and Path(gold_slices_json).exists():
-            allowed_slices = set(json.loads(Path(gold_slices_json).read_text())["gold_slices"])
-        selected_rows = []
-        for row in all_rows:
-            a = json.loads(row["answer"])
-            sk = f"{a['domain']}:{a['family']}:d{a['difficulty']}"
-            if allowed_slices is None or sk in allowed_slices:
-                selected_rows.append(row)
+    def _run_jobs(jobs: list[tuple[dict, int]], conc: int, label: str) -> None:
+        if not jobs:
+            return
+        t0 = time.monotonic()
+        completed = 0
+        print(f"  [{label}] launching {len(jobs)} rollouts (conc={conc})...", flush=True)
+        with rollouts_file.open("a", encoding="utf-8") as fout:
+            with ThreadPoolExecutor(max_workers=conc) as pool:
+                futs = [
+                    pool.submit(run_one_rollout.remote, row, base_url, api_key, model, ridx)
+                    for row, ridx in jobs
+                ]
+                for fut in as_completed(futs):
+                    try:
+                        res = fut.result(timeout=760)
+                    except Exception as exc:
+                        print(f"  [warn] rollout future error: {exc}", flush=True)
+                        continue
+                    key = (res["task_id"], int(res["rollout_idx"]))
+                    if key not in done_pairs:
+                        done_pairs.add(key)
+                        fout.write(json.dumps(res) + "\n")
+                        fout.flush()
+                        rollouts_by_tid[res["task_id"]].append(res)
+                    completed += 1
+                    if completed % 80 == 0 or completed == len(jobs):
+                        print(f"    [{label}] {completed}/{len(jobs)} ({time.monotonic() - t0:.0f}s)", flush=True)
 
-    jobs = []
-    for row in selected_rows:
-        tid = json.loads(row["answer"])["task_id"]
-        for ridx in range(n_rollouts):
-            if (tid, ridx) not in done_pairs:
-                jobs.append((row, ridx))
+    def _count_pure_2_5() -> tuple[int, dict]:
+        dom_c: Counter[str] = Counter()
+        for tid, rl in rollouts_by_tid.items():
+            if len(rl) < 6 or tid not in by_id:
+                continue
+            np8 = round(sum(1 for x in rl if x["passed"]) * 8 / len(rl))
+            if 2 <= np8 <= 5:
+                dom_c[rl[0]["domain"]] += 1
+        return sum(dom_c.values()), dict(dom_c)
 
-    print(
-        f"[Stage 6 {phase.upper()}] model={model} selected_tasks={len(selected_rows)} "
-        f"pending_rollouts={len(jobs)} already_done={len(done_pairs)} conc={concurrency}",
-        flush=True,
-    )
-
-    t0 = time.monotonic()
-    completed = 0
-    with rollouts_file.open("a", encoding="utf-8") as fout:
-        with ThreadPoolExecutor(max_workers=concurrency) as pool:
-            futs = [
-                pool.submit(run_one_rollout.remote, row, base_url, api_key, model, ridx)
-                for row, ridx in jobs
-            ]
-            for fut in as_completed(futs):
-                try:
-                    res = fut.result(timeout=660)
-                except Exception as exc:
-                    print(f"  [warn] rollout future error: {exc}", flush=True)
+    if phase == "full_4to8":
+        # 1. Fast 1-turn lab_reasoning FIRST (< $2 for all 440 tasks!)
+        rng_shuf = random.Random(202606)
+        by_dom_rows: dict[str, list[dict]] = defaultdict(list)
+        for r in all_rows:
+            a = json.loads(r["answer"])
+            tid = a["task_id"]
+            # Skip tasks already fully screened (either >=6 rollouts or early-stopped 0/4 or 4/4)
+            rl = rollouts_by_tid.get(tid, [])
+            if len(rl) >= 6:
+                continue
+            if len(rl) >= 4:
+                np4 = sum(1 for x in rl if x["passed"])
+                if np4 == 0 or np4 == 4:
                     continue
-                fout.write(json.dumps(res) + "\n")
-                fout.flush()
-                rollouts_by_tid[res["task_id"]].append(res)
-                completed += 1
-                if completed % 100 == 0 or completed == len(jobs):
-                    print(f"  progress {completed}/{len(jobs)} rollouts ({time.monotonic() - t0:.0f}s)", flush=True)
+            by_dom_rows[a["domain"]].append(r)
+        for d in by_dom_rows:
+            rng_shuf.shuffle(by_dom_rows[d])
+
+        # Stage A: All lab_reasoning (1-turn, super fast at conc=96!)
+        lab_rows = by_dom_rows.pop("lab_reasoning", [])
+        if lab_rows:
+            jobs_a = [(r, ridx) for r in lab_rows for ridx in range(4) if (json.loads(r["answer"])["task_id"], ridx) not in done_pairs]
+            _run_jobs(jobs_a, conc=96, label="LAB Pass-A (4-rollout screen)")
+            survivors_lab = [
+                r for r in lab_rows
+                if 1 <= sum(1 for x in rollouts_by_tid.get(json.loads(r["answer"])["task_id"], []) if x["passed"]) <= 3
+                and len(rollouts_by_tid.get(json.loads(r["answer"])["task_id"], [])) >= 3
+            ]
+            jobs_b = [(r, ridx) for r in survivors_lab for ridx in range(4, 8) if (json.loads(r["answer"])["task_id"], ridx) not in done_pairs]
+            _run_jobs(jobs_b, conc=96, label=f"LAB Pass-B (confirm {len(survivors_lab)} survivors)")
+            n25, d25 = _count_pure_2_5()
+            usd = _get_modal_month_usd()
+            print(f"=== After LAB: pure_2_5={n25} {d25} | modal_usd=${usd:.2f} / ${max_total_usd:.2f} ===", flush=True)
+
+        # Stage B: Interleaved multi-turn chunks (RetroGen #1 priority + BixBench + MolBio + BioLab)
+        chunk_mix = [("retrogen", 22), ("bix_notebook", 16), ("molbio", 6), ("biolab", 4)]
+        chunk_idx = 0
+        while any(by_dom_rows.values()):
+            usd = _get_modal_month_usd()
+            n25, d25 = _count_pure_2_5()
+            if usd >= max_total_usd:
+                print(f"[BUDGET GUARD] Reached ${usd:.2f} >= ${max_total_usd:.2f} cap! Stopping cleanly with {n25} pure 2-5/8 tasks.", flush=True)
+                break
+            if n25 >= target_pure_2_5:
+                print(f"[TARGET REACHED] Hit {n25} >= {target_pure_2_5} pure 2-5/8 tasks (${usd:.2f})! Stopping cleanly.", flush=True)
+                break
+            chunk: list[dict] = []
+            for dom, take in chunk_mix:
+                lst = by_dom_rows.get(dom, [])
+                chunk.extend(lst[:take])
+                by_dom_rows[dom] = lst[take:]
+            if not chunk:
+                # Drain any remaining multi-turn domain
+                for dom in list(by_dom_rows.keys()):
+                    lst = by_dom_rows[dom]
+                    chunk.extend(lst[:48])
+                    by_dom_rows[dom] = lst[48:]
+                    if chunk:
+                        break
+            if not chunk:
+                break
+            chunk_idx += 1
+            jobs_a = [(r, ridx) for r in chunk for ridx in range(4) if (json.loads(r["answer"])["task_id"], ridx) not in done_pairs]
+            _run_jobs(jobs_a, conc=concurrency, label=f"Chunk-{chunk_idx} Pass-A ({len(chunk)} tasks x4)")
+            survivors = []
+            for r in chunk:
+                tid = json.loads(r["answer"])["task_id"]
+                rl = rollouts_by_tid.get(tid, [])
+                if len(rl) >= 3:
+                    np4 = sum(1 for x in rl if x["passed"])
+                    if 1 <= np4 <= 3:
+                        survivors.append(r)
+            usd_mid = _get_modal_month_usd()
+            if usd_mid < max_total_usd + 1.5 and survivors:
+                jobs_b = [(r, ridx) for r in survivors for ridx in range(4, 8) if (json.loads(r["answer"])["task_id"], ridx) not in done_pairs]
+                _run_jobs(jobs_b, conc=concurrency, label=f"Chunk-{chunk_idx} Pass-B ({len(survivors)}/{len(chunk)} survived -> x8)")
+            n25, d25 = _count_pure_2_5()
+            usd_end = _get_modal_month_usd()
+            print(f"=== After Chunk-{chunk_idx}: pure_2_5={n25} {d25} | modal_usd=${usd_end:.2f} / ${max_total_usd:.2f} ===", flush=True)
+    else:
+        if phase == "scout":
+            slice_counts: Counter[str] = Counter()
+            selected_rows = []
+            for row in all_rows:
+                a = json.loads(row["answer"])
+                sk = f"{a['domain']}:{a['family']}:d{a['difficulty']}"
+                if slice_counts[sk] < scout_per_slice:
+                    selected_rows.append(row)
+                    slice_counts[sk] += 1
+        else:
+            allowed_slices: set[str] | None = None
+            if gold_slices_json and Path(gold_slices_json).exists():
+                allowed_slices = set(json.loads(Path(gold_slices_json).read_text())["gold_slices"])
+            selected_rows = []
+            for row in all_rows:
+                a = json.loads(row["answer"])
+                sk = f"{a['domain']}:{a['family']}:d{a['difficulty']}"
+                if allowed_slices is None or sk in allowed_slices:
+                    selected_rows.append(row)
+
+        jobs = [
+            (row, ridx)
+            for row in selected_rows
+            for ridx in range(n_rollouts)
+            if (json.loads(row["answer"])["task_id"], ridx) not in done_pairs
+        ]
+        _run_jobs(jobs, conc=concurrency, label=f"Stage6 {phase.upper()}")
 
     # Aggregate per-task & per-slice metrics
     task_stats: dict[str, dict] = {}

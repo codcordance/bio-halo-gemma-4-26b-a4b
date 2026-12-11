@@ -4,14 +4,16 @@
 # + over-diluted 57 families + submission_reward=0.20 precision collapse):
 #   1. Initialized cleanly from Stage 3 @step-55 (`66.7%` Held-Out, `18.7%` RetroBench, `38.97%` LAB-Bench,
 #      `33.2%` BixBench MCQ) — ZERO text-only OPSD wipeout!
-#   2. Dense 19-family per-task pass@8 calibrated pool (`100%` in 2-6/8 band, `>=70%` in strict 3-5/8 core):
-#      40% BixBench R/Bioconductor + Phylo + Variants (`%%R`/`%%bash`/Python notebooks),
-#      30% Pure Multi-Step RetroBench (2-step + 3-step + surgical bugfix, 0 overlap test-150),
-#      20% LAB-Bench Targeted Reasoning (`DbQA` + `ProtocolQA` + `SeqQA` + `Cloning`),
-#      10% BioLab/MolBio anti-forgetting replay.
+#   2. Ultra-pure 19-family per-task pass@8 calibrated pool (`350` tasks: `100%` in strict 2-5/8 band,
+#      `88.6%` in strict 3-5/8 core, ZERO 6/8, ZERO 0/8, ZERO 8/8):
+#      - 77 RetroGen (22.0%: 35 3-step + 31 2-step + 11 4-step, 0 overlap with RetroBench-150),
+#      - 86 BixBench notebooks (24.6%: RNA-seq DESeq2/edgeR + EnrichGO + Phylo MSA/Newick, 98% in 3-5/8),
+#      - 115 LAB-Bench reasoning (32.9%: DbQA V3 + ProtocolQA V3 + Protocol hard + Biostats + Cloning),
+#      - 45 MolBio (12.9%: silent RS mutagenesis + prime/base editing),
+#      - 27 BioLab (7.7%: scRNA DE audit + methylation audit).
 #   3. Pure accuracy-only reward (`submission_reward: 0.0`!) — zero free points for wrong answers,
 #      preserving Base's ~45% BixBench precision while cutting timeouts and raising exact accuracy!
-#   4. Stage 3's proven learning rate (`1.0e-6` cosine) & DAPO IS trust-region bands over 60 steps.
+#   4. Stage 3's proven learning rate (`1.0e-6` cosine) & DAPO IS trust-region bands over 50 steps.
 
 model_name_or_path: /data/checkpoints/stage3-step55
 chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
@@ -70,9 +72,9 @@ reasoning_floor: 0.0
 reasoning_price_cap: 0.20
 enable_prefetch: true
 
-# --- Per-Task Calibrated Stage 6 Dataset (100% in 2-6/8 band, >=70% in 3-5/8 core) ---
+# --- Per-Task Calibrated Stage 6 Dataset (350 tasks: 100% in strict 2-5/8, 88.6% in 3-5/8 core) ---
 dataset:
-  - /data/stage6_curriculum_v7/train_balanced_stage6.jsonl
+  - /data/stage6_curriculum_v7/train_pure_2_5_full.jsonl
 test_size: 0.08
 max_prompt_length: null
 
@@ -97,14 +99,14 @@ balance_token_mass: true
 top_entropy_quantile: 1.0
 mask_truncated_completions: false
 
-# --- Training (60 steps from Stage 3 @step-55 -> cum RL step 115!) ---
+# --- Training (50 steps from Stage 3 @step-55 -> cum RL step 105! Extendable to 80 steps if needed) ---
 seed: 601
 bf16: true
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
 eval_rollout_batch_size: 40
 gradient_accumulation_steps: 16
-max_steps: 60
+max_steps: 50
 learning_rate: 1.0e-06
 lr_scheduler_type: cosine
 warmup_steps: 4

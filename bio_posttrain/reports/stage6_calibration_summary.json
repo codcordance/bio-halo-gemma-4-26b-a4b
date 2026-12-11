@@ -1,0 +1,92 @@
+{
+  "stage": "stage6_phase2_calibration",
+  "base_checkpoint": "stage3-step55",
+  "modal_profile": "robert-justin-pro",
+  "modal_spend_total_usd": 80.26,
+  "modal_remaining_usd": 149.74,
+  "rollouts_total": 8115,
+  "curation_summary": {
+    "total_calibrated_tasks_ge6": 745,
+    "strict_core_3_5_total": 317,
+    "pure_2_5_total": 350,
+    "train_pure_2_5_count": 314,
+    "eval_stratified_count": 36,
+    "in_core_3_5_pct_of_pure_2_5": 88.6,
+    "pure_2_5_by_domain": {
+      "retrogen": 77,
+      "bix_notebook": 86,
+      "lab_reasoning": 115,
+      "molbio": 45,
+      "biolab": 27
+    },
+    "pure_2_5_n_pass_dist": {
+      "2": 40,
+      "3": 76,
+      "4": 109,
+      "5": 125
+    }
+  },
+  "unified_dataset_file": "/data/stage6_curriculum_v7/train_pure_2_5_full.jsonl",
+  "unified_count": 350,
+  "domain_counts": {
+    "bix_notebook": 86,
+    "retrogen": 77,
+    "molbio": 45,
+    "lab_reasoning": 115,
+    "biolab": 27
+  },
+  "family_counts": {
+    "bix_notebook:bix_v10_deseq_enrichgo_chain": 39,
+    "lab_reasoning:lab_biostats_genetics": 38,
+    "retrogen:retro_curriculum_3step_hard": 35,
+    "retrogen:retro_curriculum_2step": 31,
+    "lab_reasoning:lab_protocol_multistep_hard": 26,
+    "biolab:remy_v7_scrna_de_audit": 26,
+    "molbio:molbio_silent_rs_mutagenesis": 24,
+    "lab_reasoning:lab_dbqa_bio_databases": 22,
+    "molbio:molbio_prime_base_edit": 21,
+    "lab_reasoning:lab_protocol_troubleshooting": 21,
+    "bix_notebook:bix_v12_rnaseq_deseq_enrich": 17,
+    "bix_notebook:bix_v12_rnaseq_edger_foldchange": 14,
+    "bix_notebook:bix_v12_phylo_msa_newick": 13,
+    "retrogen:retro_curriculum_4step_hard": 11,
+    "lab_reasoning:lab_cloning_gel_diagnostic": 8,
+    "biolab:remy_v5_methyl_audit": 1,
+    "bix_notebook:bix_v10_scrna_pseudobulk_de": 1,
+    "bix_notebook:bix_v10_microbiome_clr_decontam": 1,
+    "bix_notebook:bix_v12_genomic_vcf_gff_bed": 1
+  },
+  "n_pass_by_domain": {
+    "bix_notebook": {
+      "2": 2,
+      "3": 4,
+      "4": 32,
+      "5": 48
+    },
+    "retrogen": {
+      "2": 21,
+      "3": 17,
+      "4": 21,
+      "5": 18
+    },
+    "molbio": {
+      "3": 14,
+      "4": 15,
+      "5": 16
+    },
+    "lab_reasoning": {
+      "2": 15,
+      "3": 37,
+      "4": 36,
+      "5": 27
+    },
+    "biolab": {
+      "2": 2,
+      "3": 4,
+      "4": 5,
+      "5": 16
+    }
+  },
+  "retrogen_max_task_idx": 165,
+  "zero_overlap_retrobench_150": true
+}

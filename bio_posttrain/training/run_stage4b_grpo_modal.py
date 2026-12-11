@@ -136,29 +136,26 @@ def test_env_cpu() -> dict:
         assert pool_sizes.get(req, 0) >= 180, f"Pool too small: {req}={pool_sizes.get(req)}"
 
     env = BioChemEnvironment(retrogen_cache_dir="/data/hf_jobs_cache/retrogen_v1")
-    ds_path = Path("/data/stage5_curriculum_v6/train.jsonl")
+    ds_path = Path("/data/stage6_curriculum_v7/train_pure_2_5_full.jsonl")
+    if not ds_path.exists():
+        ds_path = Path("/data/stage5_curriculum_v6/train.jsonl")
     if not ds_path.exists():
         ds_path = Path("/data/stage4_curriculum_v5/train.jsonl")
+    print(f"Testing dataset: {ds_path}", flush=True)
     rows = [json.loads(l) for l in ds_path.read_text().splitlines() if l.strip()]
-    # Verify Rscript available for bix_v11_r_* families
+    # Verify Rscript + R packages available for bix_v12 / bix_v11 families
     r_chk = subprocess.run(["Rscript", "--version"], capture_output=True, text=True)
     assert r_chk.returncode == 0, f"Rscript missing: {r_chk.stderr}"
-    # Test reset + tool call + cleanup on 3 rows per domain PLUS every new V6 family!
-    must_test = {
-        "bix_v11_r_ancova_interaction",
-        "bix_v11_r_deseq_spearman_qc",
-        "molbio_prime_base_edit",
-        "molbio_silent_rs_mutagenesis",
-        "retro_forward_bugfix_hard",
-    }
+    # Test reset + tool call + cleanup on EVERY unique family + at least 3 rows per domain!
     seen_dom = {}
     seen_fam = set()
     tested = 0
+    tested_r_magic = False
     for r in rows:
         spec = json.loads(r["answer"])
         dom = spec["domain"]
         fam = spec["family"]
-        want_fam = fam in must_test and fam not in seen_fam
+        want_fam = fam not in seen_fam
         if not want_fam and seen_dom.get(dom, 0) >= 3:
             continue
         seen_dom[dom] = seen_dom.get(dom, 0) + 1
@@ -176,7 +173,11 @@ def test_env_cpu() -> dict:
             with env._episode_binding(traj):
                 ls_out = env._tool_list_workdir()
                 nb_out = env._tool_edit_cell("import os; print('OK', len(os.listdir('.')))")
-            assert "OK" in nb_out, nb_out
+                assert "OK" in nb_out, nb_out
+                if not tested_r_magic:
+                    r_out = env._tool_edit_cell("%%R\ncat('R_MAGIC_OK', 2+2, '\\n')")
+                    assert "R_MAGIC_OK 4" in r_out, r_out
+                    tested_r_magic = True
         elif dom == "molbio":
             with env._episode_binding(traj):
                 py_out = env._tool_run_python("import json; d=json.load(open('task_data.json')); print('OK', len(d))")
@@ -187,8 +188,8 @@ def test_env_cpu() -> dict:
             assert "heavy_atoms" in ins or "smiles" in ins, ins
         env.cleanup([eid])
         tested += 1
-    print(f"ALL {tested} 5-DOMAIN ENV RESET+TOOL+CLEANUP CHECKS PASSED!", flush=True)
-    return {"ok": True, "tested": tested, "pools": pool_sizes}
+    print(f"ALL {tested} 5-DOMAIN ({len(seen_fam)} FAMILIES, R_MAGIC={tested_r_magic}) CHECKS PASSED!", flush=True)
+    return {"ok": True, "tested": tested, "families": len(seen_fam), "r_magic": tested_r_magic, "pools": pool_sizes}
 
 
 @app.function(
@@ -409,12 +410,23 @@ def pull_hf_checkpoint(
     t0 = time.monotonic()
     Path(dest_dir).mkdir(parents=True, exist_ok=True)
     print(f"Downloading {repo_id}@{revision} -> {dest_dir} ...", flush=True)
-    snapshot_download(
-        repo_id=repo_id,
-        revision=revision,
-        local_dir=dest_dir,
-        token=os.environ["HF_TOKEN"],
-    )
+    for attempt in range(1, 5):
+        try:
+            snapshot_download(
+                repo_id=repo_id,
+                revision=revision,
+                local_dir=dest_dir,
+                token=os.environ["HF_TOKEN"],
+                max_workers=2,
+            )
+            break
+        except Exception as exc:
+            print(f"[pull_hf] attempt {attempt}/4 hit {type(exc).__name__}: {str(exc)[:180]}", flush=True)
+            train_vol.commit()
+            if attempt == 4:
+                raise
+            os.environ["HF_HUB_DISABLE_XET"] = "1"
+            time.sleep(10 * attempt)
     train_vol.commit()
     files = list(Path(dest_dir).glob("*.safetensors"))
     sz_gb = sum(f.stat().st_size for f in files) / 1e9

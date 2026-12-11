@@ -843,6 +843,7 @@ class BioChemEnvironment(NativeToolUseEnvironment):
             traj.info["_retro_hide_stock"] = family in (
                 "retro_partner_blind_hard",
                 "retro_green_multi_excl_hard",
+                "retro_curriculum_2step",
                 "retro_curriculum_3step_hard",
                 "retro_curriculum_4step_hard",
                 "retro_convergent_depth",
