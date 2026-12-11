@@ -1,0 +1,64 @@
+{
+  "checkpoint": "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage6-step40",
+  "cumulative_rl_step": 95,
+  "modal_justin_final_usd": 229.94,
+  "labbench_effort_off": {
+    "model": "gemma-4-26b-a4b-stage6-step40",
+    "seed": 42,
+    "total_items": 1460,
+    "overall_accuracy_pct": 40.21,
+    "macro_accuracy_pct": 39.85,
+    "elapsed_sec": 486.0,
+    "by_subset": {
+      "CloningScenarios": {
+        "n": 33,
+        "accuracy_pct": 18.18,
+        "precision_pct": 18.18,
+        "coverage_pct": 100.0,
+        "errors": 0
+      },
+      "ProtocolQA": {
+        "n": 108,
+        "accuracy_pct": 63.89,
+        "precision_pct": 74.19,
+        "coverage_pct": 86.11,
+        "errors": 0
+      },
+      "SeqQA": {
+        "n": 600,
+        "accuracy_pct": 43.83,
+        "precision_pct": 44.65,
+        "coverage_pct": 98.17,
+        "errors": 0
+      },
+      "LitQA2": {
+        "n": 199,
+        "accuracy_pct": 41.21,
+        "precision_pct": 41.84,
+        "coverage_pct": 98.49,
+        "errors": 0
+      },
+      "DbQA": {
+        "n": 520,
+        "accuracy_pct": 32.12,
+        "precision_pct": 33.27,
+        "coverage_pct": 96.54,
+        "errors": 0
+      }
+    }
+  },
+  "retrobench_150_max_turns_10": {
+    "benchmark": "RetroBench (LiteFold/RetroEnv-Curated tasks-private/test.jsonl)",
+    "model": "gemma-4-26b-a4b-stage6-step40",
+    "n_tasks": 150,
+    "n_pass": 17,
+    "pass_rate_pct": 11.33,
+    "n_errors": 0,
+    "elapsed_sec": 883.2,
+    "emitted_count": 41,
+    "no_route_emitted_count": 109,
+    "emitted_precision_pct": 41.46
+  },
+  "labbench_effort_low_note": "Truncated at max_tokens=4096 (1239/1460 pred=None; 119/221 = 53.8% on non-truncated items). To be re-run unthrottled on HF Jobs ($150).",
+  "retrobench_150_max_turns_16_note": "Interrupted right as Justin Modal reached $229.94/$230.00 credit cap. To be run apples-to-apples on HF Jobs ($150)."
+}
