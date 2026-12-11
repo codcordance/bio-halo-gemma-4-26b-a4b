@@ -194,6 +194,7 @@ if [ "${BIX_SUITE}" != "none" ]; then
     --base-url http://127.0.0.1:8000/v1 \
     --model "${SERVED_NAME}" \
     --output-dir "${OUT_DIR}/bixbench" \
-    --suites "${BIX_SUITE}"
+    --suites "${BIX_SUITE}" \
+    --max-tokens "${TURN_MAX_TOKENS}"
   upload_results "final_with_${BIX_SUITE}"
 fi

@@ -598,7 +598,7 @@ def _grade_bix(nebius_key: str, question: str, target: str, predicted: str, eval
     return (1 if v == "correct" else 0), f"llm:{v}"
 
 
-def eval_bixbench_local(base_url: str, model: str, out_dir: Path, one_per_capsule: bool = True, max_questions: int = 59, concurrency: int = 16, episode_timeout: int = 900) -> dict:
+def eval_bixbench_local(base_url: str, model: str, out_dir: Path, one_per_capsule: bool = True, max_questions: int = 59, concurrency: int = 16, episode_timeout: int = 900, max_tokens: int = 8192, temperature: float = 0.6) -> dict:
     nebius_key = os.environ.get("NEBIUS_API_KEY", "")
     assert nebius_key, "NEBIUS_API_KEY required for BixBench grading"
     bix_path = Path("/tmp/bixbench.jsonl")
@@ -655,7 +655,7 @@ def eval_bixbench_local(base_url: str, model: str, out_dir: Path, one_per_capsul
                         msgs.append({"role": "user", "content": "You have 2 turns left. Wrap up and call `submit_answer`."})
                     elif turn == 25:
                         msgs.append({"role": "user", "content": "FINAL TURN: Call `submit_answer` right now with your concise final answer."})
-                    body = _chat(base_url, "", model, _trim_msgs(msgs), BIX_TOOLS, 0.0, 4096, "medium")
+                    body = _chat(base_url, "", model, _trim_msgs(msgs, 120000), BIX_TOOLS, temperature, max_tokens, "medium")
                     m = body["choices"][0]["message"]
                     am = {"role": "assistant", "content": m.get("content") or ""}
                     if m.get("reasoning_content"):
@@ -767,9 +767,9 @@ def main() -> None:
     if "retrobench150" in wanted:
         combined["retrobench150"] = eval_retrobench_150(args.base_url, args.model, args.output_dir, max_turns=args.retro_max_turns, max_tokens=args.max_tokens)
     if "bixbench59" in wanted:
-        combined["bixbench59"] = eval_bixbench_local(args.base_url, args.model, args.output_dir, one_per_capsule=True, max_questions=59)
+        combined["bixbench59"] = eval_bixbench_local(args.base_url, args.model, args.output_dir, one_per_capsule=True, max_questions=59, max_tokens=args.max_tokens)
     if "bixbench205" in wanted:
-        combined["bixbench205"] = eval_bixbench_local(args.base_url, args.model, args.output_dir, one_per_capsule=False, max_questions=205)
+        combined["bixbench205"] = eval_bixbench_local(args.base_url, args.model, args.output_dir, one_per_capsule=False, max_questions=205, max_tokens=args.max_tokens)
     (args.output_dir / "all_local_evals.json").write_text(json.dumps(combined, indent=2))
 
 
