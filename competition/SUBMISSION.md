@@ -42,3 +42,4 @@ We built four verifiable multi-turn tool-use RL environment suites under `bio_po
 
 - Rules read and accepted by: @codcordance, 2026-12-04
 - Rules read and accepted by: @ludocomito, 2026-12-05
+- Rules read and accepted by: @Just1777, 2026-12-11
