@@ -31,16 +31,38 @@ OUT_DIR="/tmp/eval_out/${RUN_TAG}"
 CODE_SRC="${CODE_SRC:-/data/hf_jobs_code/bio_posttrain}"
 VLLM_TARBALL="${VLLM_TARBALL:-/data/hf_jobs_cache/vllm_0320_halo_venv.tar.gz}"
 
-mkdir -p "${OUT_DIR}" /tmp/vllm_eval_logs
+mkdir -p "${OUT_DIR}" /tmp/vllm_eval_logs /workspace/jinja-templates/gemma4
 
-echo "=== [1/7] Syncing bio_posttrain code, extracting /opt/vllm-venv & downloading ${MODEL_REPO}@${MODEL_REV} ==="
+echo "=== [1/7] Bootstrapping tools, syncing bio_posttrain code, extracting /opt/vllm-venv & downloading ${MODEL_REPO}@${MODEL_REV} ==="
+export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
+if ! command -v python3.12 >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1 || ! command -v gcc >/dev/null 2>&1; then
+  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+    python3.12 python3.12-venv python3.12-dev curl ca-certificates gcc g++ >/dev/null
+fi
+if ! command -v uv >/dev/null 2>&1; then
+  curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null
+  export PATH="$HOME/.local/bin:$PATH"
+fi
 rm -rf /workspace/bio_posttrain
 cp -r "${CODE_SRC}" /workspace/bio_posttrain
+if [ ! -f /workspace/jinja-templates/gemma4/gemma4-reasoning-effort.jinja ] && [ -f /data/hf_jobs_code/jinja-templates/gemma4/gemma4-reasoning-effort.jinja ]; then
+  cp /data/hf_jobs_code/jinja-templates/gemma4/gemma4-reasoning-effort.jinja /workspace/jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+fi
 export PYTHONPATH="/workspace:${PYTHONPATH:-}"
 if [ ! -x /opt/vllm-venv/bin/vllm ]; then
   tar -xzf "${VLLM_TARBALL}" -C /
 fi
-uv pip install --system --quiet biopython rdkit datasets statsmodels scipy scikit-learn
+# Ensure /opt/vllm-venv Python symlink resolves even on non-Halo base images (e.g., nvidia/cuda:12.8.1-devel-ubuntu24.04)
+if ! /opt/vllm-venv/bin/python -c "import sys" >/dev/null 2>&1; then
+  SYS_PY312="$(command -v python3.12)"
+  ln -sf "${SYS_PY312}" /opt/vllm-venv/bin/python
+  ln -sf "${SYS_PY312}" /opt/vllm-venv/bin/python3
+  ln -sf "${SYS_PY312}" /opt/vllm-venv/bin/python3.12
+  if [ -f /opt/vllm-venv/pyvenv.cfg ]; then
+    sed -i "s|^home = .*|home = $(dirname "${SYS_PY312}")|" /opt/vllm-venv/pyvenv.cfg
+  fi
+fi
+uv pip install --system --break-system-packages --quiet huggingface_hub hf_transfer biopython rdkit datasets statsmodels scipy scikit-learn
 python3 - <<PY
 import os, time
 from huggingface_hub import snapshot_download
@@ -189,7 +211,7 @@ if [ "${BIX_SUITE}" != "none" ]; then
   echo "=== [7/7] Installing BixBench tools & running ${BIX_SUITE} ==="
   apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
     samtools bedtools bcftools seqtk gawk jq unzip r-base >/dev/null 2>&1 || true
-  uv pip install --system --quiet openpyxl pydeseq2 lifelines scanpy anndata >/dev/null 2>&1 || true
+  uv pip install --system --break-system-packages --quiet openpyxl pydeseq2 lifelines scanpy anndata >/dev/null 2>&1 || true
   python3 /workspace/bio_posttrain/training/hf_jobs/run_all_evals_local.py \
     --base-url http://127.0.0.1:8000/v1 \
     --model "${SERVED_NAME}" \

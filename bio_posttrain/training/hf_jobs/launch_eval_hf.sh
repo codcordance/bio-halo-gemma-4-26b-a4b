@@ -21,6 +21,7 @@ HELD_MAX_TURNS="20"
 RETRO_MAX_TURNS="25"
 TURN_MAX_TOKENS="8192"
 TIMEOUT="180m"
+IMAGE="${IMAGE:-nvidia/cuda:12.8.1-devel-ubuntu24.04}"
 DETACH=0
 
 while [[ $# -gt 0 ]]; do
@@ -35,6 +36,7 @@ while [[ $# -gt 0 ]]; do
     --retro-max-turns) RETRO_MAX_TURNS="$2"; shift 2 ;;
     --turn-max-tokens) TURN_MAX_TOKENS="$2"; shift 2 ;;
     --timeout) TIMEOUT="$2"; shift 2 ;;
+    --image) IMAGE="$2"; shift 2 ;;
     --detach|-d) DETACH=1; shift ;;
     *) echo "Unknown arg: $1"; exit 1 ;;
   esac
@@ -82,5 +84,5 @@ exec uvx --from huggingface_hub hf jobs run \
   --env "RETRO_MAX_TURNS=${RETRO_MAX_TURNS}" \
   --env "TURN_MAX_TOKENS=${TURN_MAX_TOKENS}" \
   -v "hf://datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets:/data:ro" \
-  public.ecr.aws/whitecircle/halo:hopper-1.3.0 \
+  "${IMAGE}" \
   -- bash /data/hf_jobs_code/bio_posttrain/training/hf_jobs/run_eval_in_container.sh
