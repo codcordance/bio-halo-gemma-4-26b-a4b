@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import ast
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from functools import partial
 import json
 import os
@@ -416,46 +416,79 @@ def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, pro
     return {"family": family, "passed": int(passed), "submitted": int(submitted), "turns": turns_used}
 
 
-def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 24, max_turns: int = 20, max_tokens: int = 8192) -> dict:
-    rt = load_retrogen_runtime("/data/hf_jobs_cache/retrogen_v1")
-    manifest = [t for t in build_heldout_manifest() if t.suite == "retrogen"]
-    jobs = [(spec, s) for s in seeds for spec in manifest]
+_WORKER_RT: dict | None = None
 
-    def _one(spec, eval_seed: int) -> dict:
-        pool = rt["pools"][spec.family]
-        task = pool[spec.index % len(pool)]
-        t = task["target_smiles"]
-        excl = set(task.get("excluded_stock") or [])
-        hide = spec.family in ("retro_partner_blind_hard", "retro_green_multi_excl_hard", "retro_curriculum_3step_hard")
-        cap = 0 if (spec.family == "retro_partner_blind_hard" and spec.difficulty >= 3) else max(10, max_turns)
-        prompt = f"Task: {spec.family} (Difficulty {spec.difficulty}/3)\nTarget SMILES: `{t}`\n"
-        if excl:
-            prompt += f"Excluded stock SMILES (MUST NOT USE): {sorted(excl)}\n"
-        if task.get("min_atom_economy"):
-            prompt += f"Minimum average atom economy: {task['min_atom_economy']}%\n"
-        if task.get("given_reactant"):
-            prompt += f"Required coupling partner in final step: `{task['given_reactant']}`\n"
-        if task.get("broken_steps"):
-            prompt += f"Broken route to diagnose and repair: {json.dumps(task['broken_steps'])}\n"
-        prompt += "Plan a complete stock-grounded retrosynthetic route and submit via `emit_route`."
-        return _run_retro_episode(rt, base_url, model, t, prompt, excl, task.get("reference_steps") or [], spec.family, task, 0.7, eval_seed, hide_stock=hide, search_cap=cap, max_turns=max_turns, max_tokens=max_tokens)
+
+def _init_retro_worker(data_dir: str) -> None:
+    global _WORKER_RT
+    _WORKER_RT = load_retrogen_runtime(data_dir)
+
+
+def _worker_retrogen_one(args: tuple) -> dict:
+    base_url, model, fam, diff, t_idx, eval_seed, max_turns, max_tokens = args
+    assert _WORKER_RT is not None
+    rt = _WORKER_RT
+    pool = rt["pools"][fam]
+    task = pool[t_idx % len(pool)]
+    t = task["target_smiles"]
+    excl = set(task.get("excluded_stock") or [])
+    hide = fam in ("retro_partner_blind_hard", "retro_green_multi_excl_hard", "retro_curriculum_3step_hard")
+    cap = 0 if (fam == "retro_partner_blind_hard" and diff >= 3) else max(10, max_turns)
+    prompt = f"Task: {fam} (Difficulty {diff}/3)\nTarget SMILES: `{t}`\n"
+    if excl:
+        prompt += f"Excluded stock SMILES (MUST NOT USE): {sorted(excl)}\n"
+    if task.get("min_atom_economy"):
+        prompt += f"Minimum average atom economy: {task['min_atom_economy']}%\n"
+    if task.get("given_reactant"):
+        prompt += f"Required coupling partner in final step: `{task['given_reactant']}`\n"
+    if task.get("broken_steps"):
+        prompt += f"Broken route to diagnose and repair: {json.dumps(task['broken_steps'])}\n"
+    prompt += "Plan a complete stock-grounded retrosynthetic route and submit via `emit_route`."
+    return _run_retro_episode(rt, base_url, model, t, prompt, excl, task.get("reference_steps") or [], fam, task, 0.7, eval_seed, hide_stock=hide, search_cap=cap, max_turns=max_turns, max_tokens=max_tokens)
+
+
+def _worker_retrobench_one(args: tuple) -> dict:
+    base_url, model, idx, raw_smiles, max_turns, max_tokens = args
+    assert _WORKER_RT is not None
+    rt = _WORKER_RT
+    t = _canon(raw_smiles)
+    prompt = f"Task: Official RetroBench Test Synthesis\nTarget SMILES: `{t}`\nPlan a complete stock-grounded retrosynthetic route from purchasable leaves to `{t}` using the tools and call `emit_route`."
+    res = _run_retro_episode(rt, base_url, model, t, prompt, set(), [], "retrobench_test", {}, 0.2, 42 + idx, hide_stock=False, search_cap=max(16, max_turns), max_turns=max_turns, max_tokens=max_tokens)
+    res["task_idx"] = idx
+    res["target_smiles"] = t
+    return res
+
+
+def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 16, max_turns: int = 20, max_tokens: int = 8192) -> dict:
+    data_dir = "/data/hf_jobs_cache/retrogen_v1"
+    manifest = [t for t in build_heldout_manifest() if t.suite == "retrogen"]
+    jobs = [(base_url, model, spec.family, spec.difficulty, spec.index, s, max_turns, max_tokens) for s in seeds for spec in manifest]
 
     rows = []
-    with ThreadPoolExecutor(max_workers=concurrency) as pool:
-        futs = [pool.submit(_one, sp, s) for sp, s in jobs]
-        for f in as_completed(futs):
-            rows.append(f.result())
+    t0 = time.time()
+    n_workers = min(concurrency, max(1, (os.cpu_count() or 16) - 2))
+    res_path = out_dir / "retrogen_rows.jsonl"
+    with ProcessPoolExecutor(max_workers=n_workers, initializer=_init_retro_worker, initargs=(data_dir,)) as pool:
+        futs = [pool.submit(_worker_retrogen_one, j) for j in jobs]
+        for i, f in enumerate(as_completed(futs), 1):
+            r = f.result()
+            rows.append(r)
+            with res_path.open("a", encoding="utf-8") as fp:
+                fp.write(json.dumps(r) + "\n")
+            if i % 18 == 0 or i == len(jobs):
+                ok = sum(x["passed"] for x in rows)
+                print(f"  RetroGen {i}/{len(jobs)}: {ok}/{i} ({100*ok/i:.1f}%) [{time.time()-t0:.0f}s]", flush=True)
     n_pass = sum(r["passed"] for r in rows)
     by_fam = {f: round(100.0 * sum(r["passed"] for r in rows if r["family"] == f) / sum(1 for r in rows if r["family"] == f), 2) for f in sorted({r["family"] for r in rows})}
-    summary = {"suite": "retrogen_heldout", "max_turns": max_turns, "max_tokens": max_tokens, "pass": n_pass, "total": len(rows), "pct": round(100.0 * n_pass / len(rows), 2), "submit_rate_pct": round(100.0 * sum(r["submitted"] for r in rows) / len(rows), 2), "by_family": by_fam}
+    summary = {"suite": "retrogen_heldout", "max_turns": max_turns, "max_tokens": max_tokens, "pass": n_pass, "total": len(rows), "pct": round(100.0 * n_pass / len(rows), 2), "submit_rate_pct": round(100.0 * sum(r["submitted"] for r in rows) / len(rows), 2), "by_family": by_fam, "elapsed_sec": round(time.time() - t0, 1)}
     (out_dir / "retrogen_summary.json").write_text(json.dumps(summary, indent=2))
     print("RETROGEN:", json.dumps(summary), flush=True)
     return summary
 
 
-def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: int = 36, max_turns: int = 25, max_tokens: int = 8192) -> dict:
-    rt = load_retrogen_runtime("/data/hf_jobs_cache/retrogen_v1")
-    local_rb = Path("/data/hf_jobs_cache/retrogen_v1/retrobench_official_test_150.jsonl")
+def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: int = 18, max_turns: int = 25, max_tokens: int = 8192) -> dict:
+    data_dir = "/data/hf_jobs_cache/retrogen_v1"
+    local_rb = Path(f"{data_dir}/retrobench_official_test_150.jsonl")
     if local_rb.exists():
         test_rows = [json.loads(l) for l in local_rb.read_text(encoding="utf-8").splitlines() if l.strip()][:150]
     else:
@@ -464,19 +497,23 @@ def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: i
         with urllib.request.urlopen(req, timeout=120) as r:
             test_rows = [json.loads(l) for l in r.read().decode("utf-8").splitlines() if l.strip()][:150]
 
-    def _one(idx: int, row: dict) -> dict:
-        t = _canon(row["target_smiles"])
-        prompt = f"Task: Official RetroBench Test Synthesis\nTarget SMILES: `{t}`\nPlan a complete stock-grounded retrosynthetic route from purchasable leaves to `{t}` using the tools and call `emit_route`."
-        res = _run_retro_episode(rt, base_url, model, t, prompt, set(), [], "retrobench_test", {}, 0.2, 42 + idx, hide_stock=False, search_cap=max(16, max_turns), max_turns=max_turns, max_tokens=max_tokens)
-        res["task_idx"] = idx
-        res["target_smiles"] = t
-        return res
-
+    jobs = [(base_url, model, i, row["target_smiles"], max_turns, max_tokens) for i, row in enumerate(test_rows)]
     rows = []
-    with ThreadPoolExecutor(max_workers=concurrency) as pool:
-        futs = [pool.submit(_one, i, row) for i, row in enumerate(test_rows)]
-        for f in as_completed(futs):
-            rows.append(f.result())
+    t0 = time.time()
+    n_workers = min(concurrency, max(1, (os.cpu_count() or 18) - 2))
+    res_path = out_dir / "retrobench_150_rows.jsonl"
+    print(f"  RetroBench-150 starting: {len(jobs)} targets, {n_workers} RDKit processes, max_turns={max_turns}, max_tokens={max_tokens}", flush=True)
+    with ProcessPoolExecutor(max_workers=n_workers, initializer=_init_retro_worker, initargs=(data_dir,)) as pool:
+        futs = [pool.submit(_worker_retrobench_one, j) for j in jobs]
+        for i, f in enumerate(as_completed(futs), 1):
+            r = f.result()
+            rows.append(r)
+            with res_path.open("a", encoding="utf-8") as fp:
+                fp.write(json.dumps(r) + "\n")
+            if i % 15 == 0 or i == len(jobs):
+                ok = sum(x["passed"] for x in rows)
+                sub = sum(x["submitted"] for x in rows)
+                print(f"  RetroBench-150 {i}/{len(jobs)}: pass={ok}/{i} ({100*ok/i:.1f}%) sub={sub}/{i} ({100*sub/i:.1f}%) [{time.time()-t0:.0f}s]", flush=True)
     n_pass = sum(r["passed"] for r in rows)
     n_sub = sum(r["submitted"] for r in rows)
     cum_by_turn = {
@@ -494,8 +531,8 @@ def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: i
         "submit_rate_pct": round(100.0 * n_sub / len(rows), 2),
         "emitted_precision_pct": round(100.0 * n_pass / max(1, n_sub), 2),
         "cumulative_pass_pct_by_turn": cum_by_turn,
+        "elapsed_sec": round(time.time() - t0, 1),
     }
-    (out_dir / "retrobench_150_rows.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     (out_dir / "retrobench_150_summary.json").write_text(json.dumps(summary, indent=2))
     print("RETROBENCH-150:", json.dumps(summary), flush=True)
     return summary
