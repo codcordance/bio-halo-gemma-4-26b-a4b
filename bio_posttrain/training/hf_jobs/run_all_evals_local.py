@@ -133,7 +133,7 @@ MOLBIO_SYS = (
 )
 
 
-def eval_molbio(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 24) -> dict:
+def eval_molbio(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 24, max_turns: int = 20, max_tokens: int = 8192) -> dict:
     manifest = [t for t in build_heldout_manifest() if t.suite == "molbio"]
     mods = load_molbio_modules()
     mc = mods["core"]
@@ -166,11 +166,11 @@ def eval_molbio(base_url: str, model: str, out_dir: Path, seeds: list[int], conc
             evals_used = 0
             passed = False
             submitted = False
-            for turn in range(1, 11):
-                if turn == 10 and msgs[-1].get("role") != "user":
+            for turn in range(1, max_turns + 1):
+                if turn == max_turns and msgs[-1].get("role") != "user":
                     msgs.append({"role": "user", "content": "FINAL TURN: Call `submit_design` now with your best design_json."})
                 try:
-                    body = _chat(base_url, "", model, _trim_msgs(msgs, 56000), MOLBIO_TOOLS, 0.7, 4096, "low", seed=eval_seed * 100 + turn)
+                    body = _chat(base_url, "", model, _trim_msgs(msgs, 120000), MOLBIO_TOOLS, 0.7, max_tokens, "low", seed=eval_seed * 100 + turn)
                 except Exception:
                     break
                 m = body["choices"][0]["message"]
@@ -260,7 +260,7 @@ RETRO_SYS = (
 )
 
 
-def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, prompt: str, excluded: set[str], ref_steps: list[dict], family: str, task_meta: dict, temperature: float, seed: int, hide_stock: bool = False, search_cap: int = 6) -> dict:
+def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, prompt: str, excluded: set[str], ref_steps: list[dict], family: str, task_meta: dict, temperature: float, seed: int, hide_stock: bool = False, search_cap: int = 6, max_turns: int = 25, max_tokens: int = 8192) -> dict:
     from rdkit import Chem
     from rdkit.Chem import Descriptors, rdMolDescriptors
 
@@ -326,10 +326,15 @@ def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, pro
     searches = 0
     passed = False
     submitted = False
-    for turn in range(1, 11):
-        if turn == 10 and msgs[-1].get("role") != "user":
+    turns_used = 0
+    for turn in range(1, max_turns + 1):
+        turns_used = turn
+        if turn == max_turns and msgs[-1].get("role") != "user":
             msgs.append({"role": "user", "content": "FINAL TURN: Call `emit_route` now with your complete route_json."})
-        body = _chat(base_url, "", model, msgs, RETRO_TOOLS, temperature, 4096, "low", seed=seed * 100 + turn)
+        try:
+            body = _chat(base_url, "", model, _trim_msgs(msgs, 120000), RETRO_TOOLS, temperature, max_tokens, "low", seed=seed * 100 + turn)
+        except Exception:
+            break
         m = body["choices"][0]["message"]
         am = {"role": "assistant", "content": m.get("content") or ""}
         if m.get("reasoning_content"):
@@ -408,10 +413,10 @@ def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, pro
                 break
         if submitted:
             break
-    return {"family": family, "passed": int(passed), "submitted": int(submitted)}
+    return {"family": family, "passed": int(passed), "submitted": int(submitted), "turns": turns_used}
 
 
-def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 24) -> dict:
+def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 24, max_turns: int = 20, max_tokens: int = 8192) -> dict:
     rt = load_retrogen_runtime("/data/hf_jobs_cache/retrogen_v1")
     manifest = [t for t in build_heldout_manifest() if t.suite == "retrogen"]
     jobs = [(spec, s) for s in seeds for spec in manifest]
@@ -422,7 +427,7 @@ def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[
         t = task["target_smiles"]
         excl = set(task.get("excluded_stock") or [])
         hide = spec.family in ("retro_partner_blind_hard", "retro_green_multi_excl_hard", "retro_curriculum_3step_hard")
-        cap = 0 if (spec.family == "retro_partner_blind_hard" and spec.difficulty >= 3) else 6
+        cap = 0 if (spec.family == "retro_partner_blind_hard" and spec.difficulty >= 3) else max(10, max_turns)
         prompt = f"Task: {spec.family} (Difficulty {spec.difficulty}/3)\nTarget SMILES: `{t}`\n"
         if excl:
             prompt += f"Excluded stock SMILES (MUST NOT USE): {sorted(excl)}\n"
@@ -433,7 +438,7 @@ def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[
         if task.get("broken_steps"):
             prompt += f"Broken route to diagnose and repair: {json.dumps(task['broken_steps'])}\n"
         prompt += "Plan a complete stock-grounded retrosynthetic route and submit via `emit_route`."
-        return _run_retro_episode(rt, base_url, model, t, prompt, excl, task.get("reference_steps") or [], spec.family, task, 0.7, eval_seed, hide_stock=hide, search_cap=cap)
+        return _run_retro_episode(rt, base_url, model, t, prompt, excl, task.get("reference_steps") or [], spec.family, task, 0.7, eval_seed, hide_stock=hide, search_cap=cap, max_turns=max_turns, max_tokens=max_tokens)
 
     rows = []
     with ThreadPoolExecutor(max_workers=concurrency) as pool:
@@ -442,13 +447,13 @@ def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[
             rows.append(f.result())
     n_pass = sum(r["passed"] for r in rows)
     by_fam = {f: round(100.0 * sum(r["passed"] for r in rows if r["family"] == f) / sum(1 for r in rows if r["family"] == f), 2) for f in sorted({r["family"] for r in rows})}
-    summary = {"suite": "retrogen_heldout", "pass": n_pass, "total": len(rows), "pct": round(100.0 * n_pass / len(rows), 2), "submit_rate_pct": round(100.0 * sum(r["submitted"] for r in rows) / len(rows), 2), "by_family": by_fam}
+    summary = {"suite": "retrogen_heldout", "max_turns": max_turns, "max_tokens": max_tokens, "pass": n_pass, "total": len(rows), "pct": round(100.0 * n_pass / len(rows), 2), "submit_rate_pct": round(100.0 * sum(r["submitted"] for r in rows) / len(rows), 2), "by_family": by_fam}
     (out_dir / "retrogen_summary.json").write_text(json.dumps(summary, indent=2))
     print("RETROGEN:", json.dumps(summary), flush=True)
     return summary
 
 
-def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: int = 36) -> dict:
+def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: int = 36, max_turns: int = 25, max_tokens: int = 8192) -> dict:
     rt = load_retrogen_runtime("/data/hf_jobs_cache/retrogen_v1")
     local_rb = Path("/data/hf_jobs_cache/retrogen_v1/retrobench_official_test_150.jsonl")
     if local_rb.exists():
@@ -462,7 +467,10 @@ def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: i
     def _one(idx: int, row: dict) -> dict:
         t = _canon(row["target_smiles"])
         prompt = f"Task: Official RetroBench Test Synthesis\nTarget SMILES: `{t}`\nPlan a complete stock-grounded retrosynthetic route from purchasable leaves to `{t}` using the tools and call `emit_route`."
-        return _run_retro_episode(rt, base_url, model, t, prompt, set(), [], "retrobench_test", {}, 0.2, 42 + idx, hide_stock=False, search_cap=8)
+        res = _run_retro_episode(rt, base_url, model, t, prompt, set(), [], "retrobench_test", {}, 0.2, 42 + idx, hide_stock=False, search_cap=max(16, max_turns), max_turns=max_turns, max_tokens=max_tokens)
+        res["task_idx"] = idx
+        res["target_smiles"] = t
+        return res
 
     rows = []
     with ThreadPoolExecutor(max_workers=concurrency) as pool:
@@ -470,7 +478,24 @@ def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: i
         for f in as_completed(futs):
             rows.append(f.result())
     n_pass = sum(r["passed"] for r in rows)
-    summary = {"suite": "retrobench_150", "pass": n_pass, "total": len(rows), "pct": round(100.0 * n_pass / len(rows), 2), "submit_rate_pct": round(100.0 * sum(r["submitted"] for r in rows) / len(rows), 2)}
+    n_sub = sum(r["submitted"] for r in rows)
+    cum_by_turn = {
+        f"le_{k}": round(100.0 * sum(r["passed"] for r in rows if r["turns"] <= k) / max(1, len(rows)), 2)
+        for k in (10, 12, 16, 20, max_turns)
+    }
+    summary = {
+        "suite": "retrobench_150",
+        "max_turns": max_turns,
+        "max_tokens": max_tokens,
+        "pass": n_pass,
+        "total": len(rows),
+        "pct": round(100.0 * n_pass / len(rows), 2),
+        "submitted": n_sub,
+        "submit_rate_pct": round(100.0 * n_sub / len(rows), 2),
+        "emitted_precision_pct": round(100.0 * n_pass / max(1, n_sub), 2),
+        "cumulative_pass_pct_by_turn": cum_by_turn,
+    }
+    (out_dir / "retrobench_150_rows.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     (out_dir / "retrobench_150_summary.json").write_text(json.dumps(summary, indent=2))
     print("RETROBENCH-150:", json.dumps(summary), flush=True)
     return summary
@@ -689,6 +714,9 @@ def main() -> None:
     ap.add_argument("--output-dir", type=Path, required=True)
     ap.add_argument("--suites", default="molbio,retrogen,retrobench150,bixbench59")
     ap.add_argument("--seeds", default="42,43,44")
+    ap.add_argument("--molbio-max-turns", type=int, default=20)
+    ap.add_argument("--retro-max-turns", type=int, default=25)
+    ap.add_argument("--max-tokens", type=int, default=8192)
     args = ap.parse_args()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -696,11 +724,11 @@ def main() -> None:
     wanted = {x.strip().lower() for x in args.suites.split(",") if x.strip()}
     combined = {}
     if "molbio" in wanted:
-        combined["molbio"] = eval_molbio(args.base_url, args.model, args.output_dir, seeds)
+        combined["molbio"] = eval_molbio(args.base_url, args.model, args.output_dir, seeds, max_turns=args.molbio_max_turns, max_tokens=args.max_tokens)
     if "retrogen" in wanted:
-        combined["retrogen"] = eval_retrogen_heldout(args.base_url, args.model, args.output_dir, seeds)
+        combined["retrogen"] = eval_retrogen_heldout(args.base_url, args.model, args.output_dir, seeds, max_turns=args.molbio_max_turns, max_tokens=args.max_tokens)
     if "retrobench150" in wanted:
-        combined["retrobench150"] = eval_retrobench_150(args.base_url, args.model, args.output_dir)
+        combined["retrobench150"] = eval_retrobench_150(args.base_url, args.model, args.output_dir, max_turns=args.retro_max_turns, max_tokens=args.max_tokens)
     if "bixbench59" in wanted:
         combined["bixbench59"] = eval_bixbench_local(args.base_url, args.model, args.output_dir, one_per_capsule=True, max_questions=59)
     if "bixbench205" in wanted:

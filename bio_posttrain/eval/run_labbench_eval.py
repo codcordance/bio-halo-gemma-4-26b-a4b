@@ -130,7 +130,7 @@ def eval_one(
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=180) as resp:
+            with urllib.request.urlopen(req, timeout=480) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
             msg = body["choices"][0]["message"]
             content = (msg.get("content") or "").strip()

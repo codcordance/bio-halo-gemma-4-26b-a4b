@@ -20,7 +20,12 @@ MODEL_REV="${MODEL_REV:-main}"
 MODEL_DIR="${MODEL_DIR:-/tmp/eval_model_local}"
 SERVED_NAME="${SERVED_NAME:-gemma4-bio-stage3-env-grpo}"
 RUN_TAG="${RUN_TAG:-stage3_env_grpo}"
-BIX_SUITE="${BIX_SUITE:-bixbench59}"
+BIX_SUITE="${BIX_SUITE:-none}"
+SUITES_TO_RUN="${SUITES_TO_RUN:-biolab,labbench_low,molbio,retrogen,retrobench150}"
+LAB_MAX_TOKENS="${LAB_MAX_TOKENS:-24576}"
+HELD_MAX_TURNS="${HELD_MAX_TURNS:-20}"
+RETRO_MAX_TURNS="${RETRO_MAX_TURNS:-25}"
+TURN_MAX_TOKENS="${TURN_MAX_TOKENS:-8192}"
 OUT_DIR="/tmp/eval_out/${RUN_TAG}"
 CODE_SRC="${CODE_SRC:-/data/hf_jobs_code/bio_posttrain}"
 VLLM_TARBALL="${VLLM_TARBALL:-/data/hf_jobs_cache/vllm_0320_halo_venv.tar.gz}"
@@ -40,17 +45,27 @@ import os, time
 from huggingface_hub import snapshot_download
 t0 = time.time()
 dl_token = os.environ.get("MODEL_HF_TOKEN") or os.environ["HF_TOKEN"]
-snapshot_download(
-    repo_id="${MODEL_REPO}",
-    revision="${MODEL_REV}",
-    local_dir="${MODEL_DIR}",
-    token=dl_token,
-    max_workers=16,
-)
+for attempt in range(1, 5):
+    try:
+        if attempt > 1:
+            os.environ["HF_HUB_DISABLE_XET"] = "1"
+        snapshot_download(
+            repo_id="${MODEL_REPO}",
+            revision="${MODEL_REV}",
+            local_dir="${MODEL_DIR}",
+            token=dl_token,
+            max_workers=2,
+        )
+        break
+    except Exception as exc:
+        print(f"Download attempt {attempt}/4 failed: {exc}", flush=True)
+        if attempt == 4:
+            raise
+        time.sleep(15 * attempt)
 print(f"Downloaded ${MODEL_REPO}@${MODEL_REV} to ${MODEL_DIR} in {time.time() - t0:.1f}s", flush=True)
 PY
 
-echo "=== [2/7] Launching local vLLM 0.32.0 server (bf16) on 1x H200 ==="
+echo "=== [2/7] Launching local vLLM 0.32.0 server (bf16, 65536 ctx) on 1x H200 ==="
 cleanup() { kill "${VLLM_PID:-}" 2>/dev/null || true; }
 trap cleanup EXIT
 
@@ -63,7 +78,7 @@ PYTHONPATH="/opt/vllm_patches:/opt/nccl_compat" \
   --host 127.0.0.1 \
   --port 8000 \
   --dtype bfloat16 \
-  --max-model-len 32768 \
+  --max-model-len 65536 \
   --max-num-seqs 256 \
   --gpu-memory-utilization 0.90 \
   --moe-backend triton \
@@ -86,31 +101,62 @@ for i in $(seq 1 180); do
   sleep 5
 done
 
-echo "=== [3/7] Running BioLab Held-Out (Primary, 3 seeds = 54 eps, conc=18) ==="
-python3 /workspace/bio_posttrain/eval/run_heldout_eval.py \
-  --model "${SERVED_NAME}" \
-  --base-url http://127.0.0.1:8000/v1 \
-  --backend local \
-  --seeds 42,43,44 \
-  --concurrency 18 \
-  --output-dir "${OUT_DIR}/biolab_local"
+has_suite() { [[ ",${SUITES_TO_RUN}," == *",$1,"* ]]; }
 
-echo "=== [4/7] Running LAB-Bench OOD (1,460 Qs, reasoning_effort=off, conc=128) ==="
-python3 /workspace/bio_posttrain/eval/run_labbench_eval.py \
-  --model "${SERVED_NAME}" \
-  --base-url http://127.0.0.1:8000/v1 \
-  --api-key-env "" \
-  --reasoning-effort off \
-  --concurrency 128 \
-  --output-dir "${OUT_DIR}/labbench"
+if has_suite "biolab"; then
+  echo "=== [3/7] Running BioLab Held-Out (Primary, 3 seeds = 54 eps, max_turns=${HELD_MAX_TURNS}, max_tokens=${TURN_MAX_TOKENS}, conc=18) ==="
+  python3 /workspace/bio_posttrain/eval/run_heldout_eval.py \
+    --model "${SERVED_NAME}" \
+    --base-url http://127.0.0.1:8000/v1 \
+    --backend local \
+    --seeds 42,43,44 \
+    --max-turns "${HELD_MAX_TURNS}" \
+    --max-tokens "${TURN_MAX_TOKENS}" \
+    --concurrency 18 \
+    --output-dir "${OUT_DIR}/biolab_local"
+fi
 
-echo "=== [5/7] Running MolBio (54 eps), RetroGen (54 eps) & RetroBench-150 (150 targets) ==="
-python3 /workspace/bio_posttrain/training/hf_jobs/run_all_evals_local.py \
-  --base-url http://127.0.0.1:8000/v1 \
-  --model "${SERVED_NAME}" \
-  --output-dir "${OUT_DIR}/other_suites" \
-  --suites "molbio,retrogen,retrobench150" \
-  --seeds 42,43,44
+if has_suite "labbench_off"; then
+  echo "=== [4a/7] Running LAB-Bench OOD (1,460 Qs, effort=off, max_tokens=4096, conc=128) ==="
+  python3 /workspace/bio_posttrain/eval/run_labbench_eval.py \
+    --model "${SERVED_NAME}" \
+    --base-url http://127.0.0.1:8000/v1 \
+    --api-key-env "" \
+    --reasoning-effort off \
+    --max-tokens 4096 \
+    --concurrency 128 \
+    --output-dir "${OUT_DIR}/labbench_off"
+fi
+
+if has_suite "labbench_low"; then
+  echo "=== [4b/7] Running LAB-Bench OOD (1,460 Qs, effort=low, max_tokens=${LAB_MAX_TOKENS}, conc=96) ==="
+  python3 /workspace/bio_posttrain/eval/run_labbench_eval.py \
+    --model "${SERVED_NAME}" \
+    --base-url http://127.0.0.1:8000/v1 \
+    --api-key-env "" \
+    --reasoning-effort low \
+    --max-tokens "${LAB_MAX_TOKENS}" \
+    --concurrency 96 \
+    --output-dir "${OUT_DIR}/labbench_low"
+fi
+
+OTHER_LIST=()
+for s in molbio retrogen retrobench150; do
+  if has_suite "$s"; then OTHER_LIST+=("$s"); fi
+done
+if [ "${#OTHER_LIST[@]}" -gt 0 ]; then
+  OTHER_CSV=$(IFS=,; echo "${OTHER_LIST[*]}")
+  echo "=== [5/7] Running ${OTHER_CSV} (molbio/retrogen max_turns=${HELD_MAX_TURNS}, retrobench150 max_turns=${RETRO_MAX_TURNS}, max_tokens=${TURN_MAX_TOKENS}) ==="
+  python3 /workspace/bio_posttrain/training/hf_jobs/run_all_evals_local.py \
+    --base-url http://127.0.0.1:8000/v1 \
+    --model "${SERVED_NAME}" \
+    --output-dir "${OUT_DIR}/other_suites" \
+    --suites "${OTHER_CSV}" \
+    --seeds 42,43,44 \
+    --molbio-max-turns "${HELD_MAX_TURNS}" \
+    --retro-max-turns "${RETRO_MAX_TURNS}" \
+    --max-tokens "${TURN_MAX_TOKENS}"
+fi
 
 upload_results() {
   local phase="$1"

@@ -14,8 +14,13 @@ set -euo pipefail
 MODEL_REPO=""
 MODEL_REV="main"
 RUN_TAG="stage3_env_grpo"
-BIX_SUITE="bixbench59"
-TIMEOUT="150m"
+BIX_SUITE="none"
+SUITES_TO_RUN="biolab,labbench_low,molbio,retrogen,retrobench150"
+LAB_MAX_TOKENS="24576"
+HELD_MAX_TURNS="20"
+RETRO_MAX_TURNS="25"
+TURN_MAX_TOKENS="8192"
+TIMEOUT="180m"
 DETACH=0
 
 while [[ $# -gt 0 ]]; do
@@ -24,6 +29,11 @@ while [[ $# -gt 0 ]]; do
     --model-rev) MODEL_REV="$2"; shift 2 ;;
     --run-tag) RUN_TAG="$2"; shift 2 ;;
     --bix-suite) BIX_SUITE="$2"; shift 2 ;;
+    --suites) SUITES_TO_RUN="$2"; shift 2 ;;
+    --lab-max-tokens) LAB_MAX_TOKENS="$2"; shift 2 ;;
+    --held-max-turns) HELD_MAX_TURNS="$2"; shift 2 ;;
+    --retro-max-turns) RETRO_MAX_TURNS="$2"; shift 2 ;;
+    --turn-max-tokens) TURN_MAX_TOKENS="$2"; shift 2 ;;
     --timeout) TIMEOUT="$2"; shift 2 ;;
     --detach|-d) DETACH=1; shift ;;
     *) echo "Unknown arg: $1"; exit 1 ;;
@@ -66,6 +76,11 @@ exec uvx --from huggingface_hub hf jobs run \
   --env "SERVED_NAME=${RUN_TAG}" \
   --env "RUN_TAG=${RUN_TAG}" \
   --env "BIX_SUITE=${BIX_SUITE}" \
+  --env "SUITES_TO_RUN=${SUITES_TO_RUN}" \
+  --env "LAB_MAX_TOKENS=${LAB_MAX_TOKENS}" \
+  --env "HELD_MAX_TURNS=${HELD_MAX_TURNS}" \
+  --env "RETRO_MAX_TURNS=${RETRO_MAX_TURNS}" \
+  --env "TURN_MAX_TOKENS=${TURN_MAX_TOKENS}" \
   -v "hf://datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets:/data:ro" \
   public.ecr.aws/whitecircle/halo:hopper-1.3.0 \
   -- bash /data/hf_jobs_code/bio_posttrain/training/hf_jobs/run_eval_in_container.sh
