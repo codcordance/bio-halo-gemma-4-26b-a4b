@@ -191,8 +191,16 @@ def main() -> None:
             )
             for it in items
         ]
-        for fut in as_completed(futs):
+        for idx_done, fut in enumerate(as_completed(futs), 1):
             results.append(fut.result())
+            if idx_done % 200 == 0 or idx_done == len(items):
+                n_ok = sum(r["correct"] for r in results)
+                n_none = sum(1 for r in results if r["pred"] is None)
+                print(
+                    f"  [LAB-Bench {args.reasoning_effort} T={args.temperature}] {idx_done}/{len(items)} "
+                    f"({time.monotonic()-t0:.0f}s) | acc={100.0*n_ok/idx_done:.1f}% | none={n_none}",
+                    flush=True,
+                )
 
     by_sub: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for r in results:
