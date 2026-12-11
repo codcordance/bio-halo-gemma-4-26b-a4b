@@ -136,7 +136,9 @@ def test_env_cpu() -> dict:
         assert pool_sizes.get(req, 0) >= 180, f"Pool too small: {req}={pool_sizes.get(req)}"
 
     env = BioChemEnvironment(retrogen_cache_dir="/data/hf_jobs_cache/retrogen_v1")
-    ds_path = Path("/data/stage6_curriculum_v7/train_pure_2_5_full.jsonl")
+    ds_path = Path("/data/stage6_curriculum_v7/train_stage6_optA_326.jsonl")
+    if not ds_path.exists():
+        ds_path = Path("/data/stage6_curriculum_v7/train_pure_2_5_full.jsonl")
     if not ds_path.exists():
         ds_path = Path("/data/stage5_curriculum_v6/train.jsonl")
     if not ds_path.exists():
@@ -197,7 +199,7 @@ def test_env_cpu() -> dict:
     gpu="H200:8",
     cpu=32,
     memory=262144,
-    timeout=14400,
+    timeout=21600,
     volumes={"/root/.cache/huggingface": hf_vol, "/data": train_vol},
     secrets=[hf_secret],
 )
@@ -325,7 +327,7 @@ def run_stage4b_8x(
         cfg["max_steps"] = int(max_steps)
         cfg["save_steps"] = int(save_steps)
         cfg["save_only_model"] = True
-        cfg["save_total_limit"] = 3
+        cfg["save_total_limit"] = 4
         if int(eval_steps) > 0:
             cfg["eval_strategy"] = "steps"
             cfg["eval_steps"] = int(eval_steps)
@@ -355,8 +357,32 @@ def run_stage4b_8x(
             str(resolved),
         ]
         t_tr = time.monotonic()
+        import threading
+
+        stop_watcher = threading.Event()
+        committed_ckpts: set[str] = set()
+
+        def _ckpt_committer() -> None:
+            while not stop_watcher.wait(20.0):
+                try:
+                    for ck in sorted(Path(output_dir).glob("checkpoint-*")):
+                        if ck.name in committed_ckpts:
+                            continue
+                        ts = ck / "trainer_state.json"
+                        idx = ck / "model.safetensors.index.json"
+                        if ts.exists() and idx.exists() and (time.time() - ts.stat().st_mtime) >= 8.0:
+                            train_vol.commit()
+                            committed_ckpts.add(ck.name)
+                            print(f"[auto-commit] Persisted {ck.name} to halo-bio-train volume!", flush=True)
+                except Exception as exc:
+                    print(f"[auto-commit] Warning: {exc}", flush=True)
+
+        watcher = threading.Thread(target=_ckpt_committer, daemon=True)
+        watcher.start()
         proc = subprocess.Popen(cmd, cwd="/workspace", env=train_env)
         rc = proc.wait()
+        stop_watcher.set()
+        watcher.join(timeout=5.0)
         tr_sec = time.monotonic() - t_tr
         print(f"Halo Env-GRPO trainer exited with rc={rc} after {tr_sec:.1f}s ({tr_sec/60:.2f} min)", flush=True)
         train_vol.commit()

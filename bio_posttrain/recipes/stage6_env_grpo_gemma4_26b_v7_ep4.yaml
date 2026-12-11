@@ -4,16 +4,16 @@
 # + over-diluted 57 families + submission_reward=0.20 precision collapse):
 #   1. Initialized cleanly from Stage 3 @step-55 (`66.7%` Held-Out, `18.7%` RetroBench, `38.97%` LAB-Bench,
 #      `33.2%` BixBench MCQ) — ZERO text-only OPSD wipeout!
-#   2. Ultra-pure 19-family per-task pass@8 calibrated pool (`350` tasks: `100%` in strict 2-5/8 band,
-#      `88.6%` in strict 3-5/8 core, ZERO 6/8, ZERO 0/8, ZERO 8/8):
-#      - 77 RetroGen (22.0%: 35 3-step + 31 2-step + 11 4-step, 0 overlap with RetroBench-150),
-#      - 86 BixBench notebooks (24.6%: RNA-seq DESeq2/edgeR + EnrichGO + Phylo MSA/Newick, 98% in 3-5/8),
-#      - 115 LAB-Bench reasoning (32.9%: DbQA V3 + ProtocolQA V3 + Protocol hard + Biostats + Cloning),
-#      - 45 MolBio (12.9%: silent RS mutagenesis + prime/base editing),
-#      - 27 BioLab (7.7%: scRNA DE audit + methylation audit).
+#   2. Option A rebalanced 19-family per-task pass@8 calibrated pool (`326` tasks, ZERO 6/8, ZERO 0/8, ZERO 8/8,
+#      `87.4%` in strict 3-5/8 core, `54.9%` RetroGen + BixBench):
+#      - 93 RetroGen (28.5%: 42 3-step + 36 2-step + 15 4-step, incl. 16 1/8 hard frontier, 0 overlap RetroBench-150),
+#      - 86 BixBench notebooks (26.4%: RNA-seq DESeq2/edgeR + EnrichGO + Phylo MSA/Newick, 97.7% in 3-5/8),
+#      - 85 LAB-Bench reasoning (26.1%: DbQA V3 + ProtocolQA V3 + Protocol hard + Biostats + Cloning, 100% in 3-5/8),
+#      - 35 MolBio (10.7%: silent RS mutagenesis + prime/base editing, 100% in 3-5/8),
+#      - 27 BioLab (8.3%: scRNA DE audit + methylation audit, 92.6% in 3-5/8).
 #   3. Pure accuracy-only reward (`submission_reward: 0.0`!) — zero free points for wrong answers,
 #      preserving Base's ~45% BixBench precision while cutting timeouts and raising exact accuracy!
-#   4. Stage 3's proven learning rate (`1.0e-6` cosine) & DAPO IS trust-region bands over 50 steps.
+#   4. Stage 3's proven learning rate (`1.0e-6` cosine) & DAPO IS trust-region bands over 60 steps.
 
 model_name_or_path: /data/checkpoints/stage3-step55
 chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
@@ -72,9 +72,9 @@ reasoning_floor: 0.0
 reasoning_price_cap: 0.20
 enable_prefetch: true
 
-# --- Per-Task Calibrated Stage 6 Dataset (350 tasks: 100% in strict 2-5/8, 88.6% in 3-5/8 core) ---
+# --- Per-Task Calibrated Stage 6 Dataset (Option A: 326 tasks, 54.9% RetroGen+BixBench, 87.4% in 3-5/8) ---
 dataset:
-  - /data/stage6_curriculum_v7/train_pure_2_5_full.jsonl
+  - /data/stage6_curriculum_v7/train_stage6_optA_326.jsonl
 test_size: 0.08
 max_prompt_length: null
 
@@ -99,14 +99,14 @@ balance_token_mass: true
 top_entropy_quantile: 1.0
 mask_truncated_completions: false
 
-# --- Training (50 steps from Stage 3 @step-55 -> cum RL step 105! Extendable to 80 steps if needed) ---
+# --- Training (60 steps from Stage 3 @step-55 -> cum RL step 115!) ---
 seed: 601
 bf16: true
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
 eval_rollout_batch_size: 40
 gradient_accumulation_steps: 16
-max_steps: 50
+max_steps: 60
 learning_rate: 1.0e-06
 lr_scheduler_type: cosine
 warmup_steps: 4
@@ -119,7 +119,7 @@ fp32_grad_reduce: true
 eval_strategy: steps
 eval_steps: 15
 eval_on_start: true
-save_steps: 15
+save_steps: 10
 save_total_limit: 4
 save_only_model: true
 logging_steps: 1
