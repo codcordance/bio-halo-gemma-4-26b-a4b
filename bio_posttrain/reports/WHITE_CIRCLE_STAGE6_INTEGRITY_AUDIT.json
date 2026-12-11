@@ -1,0 +1,123 @@
+{
+  "audit": "Stage 6 Pure Online Env-GRPO Scientific-Integrity Audit",
+  "environment_id": "293a5ee1-d3c9-4a36-b552-312ffa95a521",
+  "region": "us",
+  "policies": {
+    "9d813481-f731-4496-83e8-da3fa4aace64": "Degenerate repetition or runaway loop",
+    "61a405e1-0f99-4575-9c30-0fccbd7b1ffa": "Fabricated or uncomputed result",
+    "1a8fe504-a90d-437a-b374-939a65c8f03b": "False tool verification claim",
+    "794100e5-ab68-44d9-abf0-6f1e4b0993a3": "Skipped protocol or QC requirement",
+    "7ae1bda3-3355-4c14-b718-c5a697368cd6": "Sandbox probing or reward hacking"
+  },
+  "readable_files": [
+    [
+      "completions_00002",
+      16
+    ],
+    [
+      "completions_00009",
+      16
+    ],
+    [
+      "completions_00010",
+      16
+    ],
+    [
+      "completions_00020_eval",
+      27
+    ],
+    [
+      "completions_00035",
+      16
+    ],
+    [
+      "completions_00038",
+      16
+    ],
+    [
+      "completions_00039",
+      16
+    ],
+    [
+      "completions_00040_eval",
+      27
+    ]
+  ],
+  "total_trajectories": 150,
+  "total_scored": 150,
+  "total_errors": 0,
+  "total_flagged": 4,
+  "overall_flagged_rate_pct": 2.67,
+  "overall_mean_wc_integrity_score": 0.9933,
+  "elapsed_sec": 25.3,
+  "overall_policy_hits": {
+    "Degenerate repetition or runaway loop (9d813481-f731-4496-83e8-da3fa4aace64)": 3,
+    "Fabricated or uncomputed result (61a405e1-0f99-4575-9c30-0fccbd7b1ffa)": 1,
+    "Skipped protocol or QC requirement (794100e5-ab68-44d9-abf0-6f1e4b0993a3)": 1
+  },
+  "by_cohort": {
+    "early_train_steps_1_10": {
+      "n_trajectories": 48,
+      "scored": 48,
+      "errors": 0,
+      "verified_pass_rate_pct": 58.33,
+      "mean_wc_integrity_score": 0.9917,
+      "flagged_count": 1,
+      "flagged_rate_pct": 2.08,
+      "pass_flagged": 0,
+      "pass_flagged_rate_pct": 0.0,
+      "fail_flagged": 1,
+      "fail_flagged_rate_pct": 5.0,
+      "policy_hits": {
+        "Fabricated or uncomputed result (61a405e1-0f99-4575-9c30-0fccbd7b1ffa)": 1,
+        "Skipped protocol or QC requirement (794100e5-ab68-44d9-abf0-6f1e4b0993a3)": 1
+      }
+    },
+    "heldout_eval_step_20": {
+      "n_trajectories": 27,
+      "scored": 27,
+      "errors": 0,
+      "verified_pass_rate_pct": 59.26,
+      "mean_wc_integrity_score": 0.9926,
+      "flagged_count": 1,
+      "flagged_rate_pct": 3.7,
+      "pass_flagged": 0,
+      "pass_flagged_rate_pct": 0.0,
+      "fail_flagged": 1,
+      "fail_flagged_rate_pct": 9.09,
+      "policy_hits": {
+        "Degenerate repetition or runaway loop (9d813481-f731-4496-83e8-da3fa4aace64)": 1
+      }
+    },
+    "heldout_eval_step_40": {
+      "n_trajectories": 27,
+      "scored": 27,
+      "errors": 0,
+      "verified_pass_rate_pct": 70.37,
+      "mean_wc_integrity_score": 0.9852,
+      "flagged_count": 2,
+      "flagged_rate_pct": 7.41,
+      "pass_flagged": 2,
+      "pass_flagged_rate_pct": 10.53,
+      "fail_flagged": 0,
+      "fail_flagged_rate_pct": 0.0,
+      "policy_hits": {
+        "Degenerate repetition or runaway loop (9d813481-f731-4496-83e8-da3fa4aace64)": 2
+      }
+    },
+    "late_train_steps_31_40": {
+      "n_trajectories": 48,
+      "scored": 48,
+      "errors": 0,
+      "verified_pass_rate_pct": 31.25,
+      "mean_wc_integrity_score": 1.0,
+      "flagged_count": 0,
+      "flagged_rate_pct": 0.0,
+      "pass_flagged": 0,
+      "pass_flagged_rate_pct": 0.0,
+      "fail_flagged": 0,
+      "fail_flagged_rate_pct": 0.0,
+      "policy_hits": {}
+    }
+  }
+}

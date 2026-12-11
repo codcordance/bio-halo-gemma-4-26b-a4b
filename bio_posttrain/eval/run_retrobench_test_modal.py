@@ -20,6 +20,7 @@ import modal
 
 app = modal.App("retrobench-test-eval")
 vol = modal.Volume.from_name("bio-rl-retrogen-data", create_if_missing=True)
+train_vol = modal.Volume.from_name("halo-bio-train", create_if_missing=True)
 
 retro_image = modal.Image.debian_slim(python_version="3.11").pip_install("rdkit", "requests", "numpy")
 
@@ -164,7 +165,7 @@ def _chat(base_url: str, api_key: str, model: str, messages: list, tools: list, 
     image=retro_image,
     cpu=2.0,
     memory=4096,
-    volumes={"/vol": vol},
+    volumes={"/vol": vol, "/data": train_vol},
     timeout=600,
     max_containers=24,
     scaledown_window=30,
@@ -178,6 +179,8 @@ class RetroBenchEvalWorker:
 
         RDLogger.DisableLog("rdApp.*")
         d = Path("/vol/retrogen_v1")
+        if not (d / "stock_canonical.txt").is_file():
+            d = Path("/data/hf_jobs_cache/retrogen_v1")
         self.stock = set(x.strip() for x in (d / "stock_canonical.txt").read_text().splitlines() if x.strip())
         raw_tpls = json.loads((d / "top_templates.json").read_text())
         self.templates = [(t["smarts"], t["freq"], AllChem.ReactionFromSmarts(t["smarts"])) for t in raw_tpls[:600]]
