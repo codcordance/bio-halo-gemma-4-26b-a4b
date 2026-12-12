@@ -72,10 +72,12 @@ reasoning_floor: 0.0
 reasoning_price_cap: 0.20
 enable_prefetch: true
 
-# --- Multi-Effort Calibrated Stage 7 Dataset (~700 tasks -> ~658 train + ~42 stratified eval via test_size) ---
+# --- Multi-Effort Calibrated Stage 7 Dataset (491 tasks: 458 train + 33 stratified eval via test_size) ---
 dataset:
   - /data/stage7_curriculum_v8/stage7_v8_all.jsonl
-test_size: 0.06
+context_fields:
+  - reasoning_effort
+test_size: 0.067
 max_prompt_length: null
 
 # --- GRPO Objective (Stage 3 / Stage 6 Proven DAPO + IS Trust-Region Bands) ---
