@@ -293,8 +293,8 @@ def _init_rdkit_worker(retrogen_cache_dir: str, curated_tpl_path: str) -> None:
                 except Exception:
                     pass
 
-    ct_path = Path(curated_tpl_path)
-    if ct_path.exists():
+    ct_path = Path(curated_tpl_path) if curated_tpl_path else None
+    if ct_path is not None and ct_path.is_file():
         raw = json.loads(ct_path.read_text(encoding="utf-8"))
         if isinstance(raw, dict):
             items = sorted(raw.items(), key=lambda kv: -int(kv[1]))[:1200]
@@ -1068,7 +1068,7 @@ def main() -> None:
     print("  [BOOT] Starting spawn RDKit worker pool...", flush=True)
     cut_svc = _FastCutService(args.retrogen_cache_dir, curated_tpl, max_workers=args.rdkit_workers)
     probe_rg = cut_svc.get_cuts("retrogen", "CC(=O)Oc1ccccc1C(=O)O")
-    probe_rc = cut_svc.get_cuts("retro_curated", "CC(=O)Oc1ccccc1C(=O)O")
+    probe_rc = cut_svc.get_cuts("retro_curated", "CC(=O)Oc1ccccc1C(=O)O") if curated_tpl else []
     print(f"  [BOOT] RDKit worker pool READY! (probe cuts: retrogen={len(probe_rg)}, retro_curated={len(probe_rc)})", flush=True)
     t_start = time.time()
 
