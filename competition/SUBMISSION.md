@@ -6,8 +6,8 @@
 
 - Track: `ft-gemma`
 - Model: `google/gemma-4-26B-A4B-it`
-- Best-use tracks: `modal`, `nebius`, `openrouter`
-- Team lead: `@codcordance` (with `@thecolorblue`, `@ludocomito`)
+- Best-use tracks: `modal`, `nebius`, `openrouter`, `white-circle`
+- Team lead: `@codcordance` (with `@thecolorblue`, `@ludocomito`, `@Just1777`)
 - Branch of the public fork that holds the final code: `work`
 
 ## What changed and why
@@ -42,4 +42,5 @@ We built four verifiable multi-turn tool-use RL environment suites under `bio_po
 
 - Rules read and accepted by: @codcordance, 2026-12-04
 - Rules read and accepted by: @ludocomito, 2026-12-05
+- Rules read and accepted by: @thecolorblue, 2026-12-07
 - Rules read and accepted by: @Just1777, 2026-12-11
