@@ -222,8 +222,34 @@
       "fail_reasons": {"pass": 11, "invalid_cut": 26, "non_stock_leaf": 12, "empty_steps": 1}
     }
   },
+  "bixbench_205_open_answer_tb6144": {
+    "job_id": "Justin-rbr/6b1ca0b9cc12545d6563bf91",
+    "conditions": "HF Jobs 1xH200 local vLLM bf16, T=0.6, max_turns=25, max_tokens=8192, thinking_token_budget=6144, Nebius gemma-3-27b-it judge",
+    "n_questions": 205,
+    "n_correct": 56,
+    "accuracy_pct_all_205": 27.32,
+    "n_runnable_excl_utf8_harness_err": 176,
+    "accuracy_pct_runnable_176": 31.82,
+    "submit_count": 112,
+    "submit_rate_pct_all": 54.63,
+    "submit_rate_pct_runnable": 63.64,
+    "submit_precision_pct": 50.0,
+    "finish_reasons": {
+      "submit_answer": 112,
+      "max_turns_extracted": 50,
+      "episode_timeout_extracted": 14,
+      "error_utf8_harness_bug": 29
+    },
+    "by_topic_runnable": {
+      "Other / BioStats": {"pass": 13, "runnable": 15, "pct": 86.7},
+      "Clinical / Survival / Regression": {"pass": 7, "runnable": 19, "pct": 36.8},
+      "RNA-seq / DE / Pathway": {"pass": 21, "runnable": 74, "pct": 28.4, "max_turns": 30},
+      "Genomics / Variants / VCF / BED": {"pass": 15, "runnable": 59, "pct": 25.4, "max_turns": 14},
+      "Phylogenetics / Evolution / MSA": {"pass": 0, "runnable": 8, "pct": 0.0, "max_turns": 3, "timeout": 5},
+      "Epigenetics / Methyl / ATAC / HiC": {"pass": 0, "runnable": 1, "pct": 0.0}
+    }
+  },
   "pending_unthrottled_ood_evals": {
-    "bixbench_205": "Running on Justin-rbr/6b1ca0b9cc12545d6563bf91 (at 195/205 = 27.69%, finishing final 10 capsules).",
     "diagnostic_sweep_remaining": "Running on Justin-rbr/6b1cb37083f78225c49f9cfa (RetroBench-50 high -> Official LiteFold/RetroEnv-Curated 60 low/med)."
   }
 }

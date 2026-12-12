@@ -102,7 +102,7 @@ def _run_cmd(cmd: list[str], cwd: Path, timeout_sec: int = 45) -> str:
     env = os.environ.copy()
     env["TMPDIR"] = str(cwd / ".tmp")
     (cwd / ".tmp").mkdir(exist_ok=True)
-    proc = subprocess.Popen(cmd, cwd=str(cwd), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    proc = subprocess.Popen(cmd, cwd=str(cwd), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", start_new_session=True)
     try:
         out, err = proc.communicate(timeout=timeout_sec)
         res = f"exit_code={proc.returncode}\n"
