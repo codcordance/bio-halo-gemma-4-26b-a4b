@@ -99,6 +99,7 @@ def eval_one(
     max_tokens: int,
     reasoning_effort: str,
     seed: int,
+    thinking_token_budget: int = 0,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "model": model,
@@ -115,6 +116,8 @@ def eval_one(
     elif reasoning_effort:
         payload["reasoning_effort"] = reasoning_effort
         payload["chat_template_kwargs"] = {"enable_thinking": True, "reasoning_effort": reasoning_effort}
+        if thinking_token_budget > 0:
+            payload["thinking_token_budget"] = thinking_token_budget
 
     headers = {"Content-Type": "application/json"}
     if api_key:
@@ -163,6 +166,7 @@ def main() -> None:
     parser.add_argument("--max-per-subset", type=int, default=0, help="0 = all questions.")
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--max-tokens", type=int, default=2048)
+    parser.add_argument("--thinking-token-budget", type=int, default=0, help="vLLM thinking_token_budget (0=disabled).")
     parser.add_argument("--reasoning-effort", default="low")
     parser.add_argument("--concurrency", type=int, default=64)
     parser.add_argument("--seed", type=int, default=42)
@@ -188,16 +192,17 @@ def main() -> None:
                 args.max_tokens,
                 args.reasoning_effort,
                 args.seed,
+                args.thinking_token_budget,
             )
             for it in items
         ]
         for idx_done, fut in enumerate(as_completed(futs), 1):
             results.append(fut.result())
-            if idx_done % 200 == 0 or idx_done == len(items):
+            if idx_done % 100 == 0 or idx_done == len(items):
                 n_ok = sum(r["correct"] for r in results)
                 n_none = sum(1 for r in results if r["pred"] is None)
                 print(
-                    f"  [LAB-Bench {args.reasoning_effort} T={args.temperature}] {idx_done}/{len(items)} "
+                    f"  [LAB-Bench {args.reasoning_effort} T={args.temperature} tb={args.thinking_token_budget}] {idx_done}/{len(items)} "
                     f"({time.monotonic()-t0:.0f}s) | acc={100.0*n_ok/idx_done:.1f}% | none={n_none}",
                     flush=True,
                 )

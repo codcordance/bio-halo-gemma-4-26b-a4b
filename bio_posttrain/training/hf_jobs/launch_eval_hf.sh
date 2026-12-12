@@ -16,10 +16,11 @@ MODEL_REV="main"
 RUN_TAG="stage3_env_grpo"
 BIX_SUITE="none"
 SUITES_TO_RUN="biolab,labbench_low,molbio,retrogen,retrobench150"
-LAB_MAX_TOKENS="24576"
+LAB_MAX_TOKENS="8192"
 HELD_MAX_TURNS="20"
 RETRO_MAX_TURNS="25"
 TURN_MAX_TOKENS="8192"
+THINKING_TOKEN_BUDGET="6144"
 TIMEOUT="180m"
 IMAGE="${IMAGE:-nvidia/cuda:13.0.3-cudnn-devel-ubuntu24.04}"
 DETACH=0
@@ -35,6 +36,7 @@ while [[ $# -gt 0 ]]; do
     --held-max-turns) HELD_MAX_TURNS="$2"; shift 2 ;;
     --retro-max-turns) RETRO_MAX_TURNS="$2"; shift 2 ;;
     --turn-max-tokens) TURN_MAX_TOKENS="$2"; shift 2 ;;
+    --thinking-token-budget) THINKING_TOKEN_BUDGET="$2"; shift 2 ;;
     --timeout) TIMEOUT="$2"; shift 2 ;;
     --image) IMAGE="$2"; shift 2 ;;
     --detach|-d) DETACH=1; shift ;;
@@ -83,6 +85,7 @@ exec uvx --from huggingface_hub hf jobs run \
   --env "HELD_MAX_TURNS=${HELD_MAX_TURNS}" \
   --env "RETRO_MAX_TURNS=${RETRO_MAX_TURNS}" \
   --env "TURN_MAX_TOKENS=${TURN_MAX_TOKENS}" \
+  --env "THINKING_TOKEN_BUDGET=${THINKING_TOKEN_BUDGET}" \
   -v "hf://datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets:/data:ro" \
   "${IMAGE}" \
   -- bash /data/hf_jobs_code/bio_posttrain/training/hf_jobs/run_eval_in_container.sh

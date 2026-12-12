@@ -50,6 +50,7 @@ def _chat(
     max_tokens: int,
     reasoning_effort: str,
     seed: int | None = None,
+    thinking_token_budget: int = 0,
 ) -> dict:
     headers = {"Content-Type": "application/json"}
     if api_key:
@@ -67,6 +68,8 @@ def _chat(
     if reasoning_effort:
         payload["reasoning_effort"] = reasoning_effort
         payload["chat_template_kwargs"] = {"enable_thinking": True, "reasoning_effort": reasoning_effort}
+        if thinking_token_budget > 0:
+            payload["thinking_token_budget"] = thinking_token_budget
     elif "nebius.com" not in base_url:
         payload["chat_template_kwargs"] = {"enable_thinking": False}
 
@@ -133,7 +136,7 @@ MOLBIO_SYS = (
 )
 
 
-def eval_molbio(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 24, max_turns: int = 20, max_tokens: int = 8192) -> dict:
+def eval_molbio(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 24, max_turns: int = 20, max_tokens: int = 8192, thinking_token_budget: int = 6144) -> dict:
     manifest = [t for t in build_heldout_manifest() if t.suite == "molbio"]
     mods = load_molbio_modules()
     mc = mods["core"]
@@ -170,7 +173,7 @@ def eval_molbio(base_url: str, model: str, out_dir: Path, seeds: list[int], conc
                 if turn == max_turns and msgs[-1].get("role") != "user":
                     msgs.append({"role": "user", "content": "FINAL TURN: Call `submit_design` now with your best design_json."})
                 try:
-                    body = _chat(base_url, "", model, _trim_msgs(msgs, 120000), MOLBIO_TOOLS, 0.7, max_tokens, "low", seed=eval_seed * 100 + turn)
+                    body = _chat(base_url, "", model, _trim_msgs(msgs, 120000), MOLBIO_TOOLS, 0.7, max_tokens, "low", seed=eval_seed * 100 + turn, thinking_token_budget=thinking_token_budget)
                 except Exception:
                     break
                 m = body["choices"][0]["message"]
@@ -260,7 +263,7 @@ RETRO_SYS = (
 )
 
 
-def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, prompt: str, excluded: set[str], ref_steps: list[dict], family: str, task_meta: dict, temperature: float, seed: int, hide_stock: bool = False, search_cap: int = 6, max_turns: int = 25, max_tokens: int = 8192, cut_fn=None) -> dict:
+def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, prompt: str, excluded: set[str], ref_steps: list[dict], family: str, task_meta: dict, temperature: float, seed: int, hide_stock: bool = False, search_cap: int = 6, max_turns: int = 25, max_tokens: int = 8192, cut_fn=None, thinking_token_budget: int = 6144) -> dict:
     from rdkit import Chem
     from rdkit.Chem import Descriptors, rdMolDescriptors
 
@@ -338,7 +341,7 @@ def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, pro
         if turn == max_turns and msgs[-1].get("role") != "user":
             msgs.append({"role": "user", "content": "FINAL TURN: Call `emit_route` now with your complete route_json."})
         try:
-            body = _chat(base_url, "", model, _trim_msgs(msgs, 120000), RETRO_TOOLS, temperature, max_tokens, "low", seed=seed * 100 + turn)
+            body = _chat(base_url, "", model, _trim_msgs(msgs, 120000), RETRO_TOOLS, temperature, max_tokens, "low", seed=seed * 100 + turn, thinking_token_budget=thinking_token_budget)
         except Exception:
             break
         m = body["choices"][0]["message"]
@@ -505,7 +508,7 @@ class _SharedCutService:
         self._pool.shutdown(wait=False, cancel_futures=True)
 
 
-def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 48, max_turns: int = 20, max_tokens: int = 8192) -> dict:
+def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 48, max_turns: int = 20, max_tokens: int = 8192, thinking_token_budget: int = 6144) -> dict:
     data_dir = "/data/hf_jobs_cache/retrogen_v1"
     rt = load_retrogen_runtime(data_dir)
     manifest = [t for t in build_heldout_manifest() if t.suite == "retrogen"]
@@ -530,7 +533,7 @@ def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[
         if task.get("broken_steps"):
             prompt += f"Broken route to diagnose and repair: {json.dumps(task['broken_steps'])}\n"
         prompt += "Plan a complete stock-grounded retrosynthetic route and submit via `emit_route`."
-        return _run_retro_episode(rt, base_url, model, t, prompt, excl, task.get("reference_steps") or [], spec.family, task, 0.7, eval_seed, hide_stock=hide, search_cap=cap, max_turns=max_turns, max_tokens=max_tokens, cut_fn=cut_svc.get_cuts)
+        return _run_retro_episode(rt, base_url, model, t, prompt, excl, task.get("reference_steps") or [], spec.family, task, 0.7, eval_seed, hide_stock=hide, search_cap=cap, max_turns=max_turns, max_tokens=max_tokens, cut_fn=cut_svc.get_cuts, thinking_token_budget=thinking_token_budget)
 
     rows = []
     t0 = time.time()
@@ -556,7 +559,7 @@ def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[
     return summary
 
 
-def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: int = 64, max_turns: int = 25, max_tokens: int = 8192, temperature: float = 0.6) -> dict:
+def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: int = 64, max_turns: int = 25, max_tokens: int = 8192, temperature: float = 0.6, thinking_token_budget: int = 6144) -> dict:
     data_dir = "/data/hf_jobs_cache/retrogen_v1"
     rt = load_retrogen_runtime(data_dir)
     local_rb = Path(f"{data_dir}/retrobench_official_test_150.jsonl")
@@ -580,7 +583,7 @@ def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: i
                 if pc and rcs and all(x is not None for x in rcs):
                     ref_steps.append({"product": pc, "reactants": rcs})
         prompt = f"Task: Official RetroBench Test Synthesis\nTarget SMILES: `{t}`\nPlan a complete stock-grounded retrosynthetic route from purchasable leaves to `{t}` using the tools and call `emit_route`."
-        res = _run_retro_episode(rt, base_url, model, t, prompt, set(), ref_steps, "retrobench_test", {}, temperature, 42 + idx, hide_stock=False, search_cap=max(16, max_turns), max_turns=max_turns, max_tokens=max_tokens, cut_fn=cut_svc.get_cuts)
+        res = _run_retro_episode(rt, base_url, model, t, prompt, set(), ref_steps, "retrobench_test", {}, temperature, 42 + idx, hide_stock=False, search_cap=max(16, max_turns), max_turns=max_turns, max_tokens=max_tokens, cut_fn=cut_svc.get_cuts, thinking_token_budget=thinking_token_budget)
         res["task_idx"] = idx
         res["target_smiles"] = t
         return res
@@ -689,7 +692,7 @@ def _grade_bix(nebius_key: str, question: str, target: str, predicted: str, eval
     return (1 if v == "correct" else 0), f"llm:{v}"
 
 
-def eval_bixbench_local(base_url: str, model: str, out_dir: Path, one_per_capsule: bool = True, max_questions: int = 59, concurrency: int = 16, episode_timeout: int = 900, max_tokens: int = 8192, temperature: float = 0.6) -> dict:
+def eval_bixbench_local(base_url: str, model: str, out_dir: Path, one_per_capsule: bool = True, max_questions: int = 59, concurrency: int = 16, episode_timeout: int = 900, max_tokens: int = 8192, temperature: float = 0.6, thinking_token_budget: int = 6144) -> dict:
     nebius_key = os.environ.get("NEBIUS_API_KEY", "")
     assert nebius_key, "NEBIUS_API_KEY required for BixBench grading"
     bix_path = Path("/tmp/bixbench.jsonl")
@@ -746,7 +749,7 @@ def eval_bixbench_local(base_url: str, model: str, out_dir: Path, one_per_capsul
                         msgs.append({"role": "user", "content": "You have 2 turns left. Wrap up and call `submit_answer`."})
                     elif turn == 25:
                         msgs.append({"role": "user", "content": "FINAL TURN: Call `submit_answer` right now with your concise final answer."})
-                    body = _chat(base_url, "", model, _trim_msgs(msgs, 120000), BIX_TOOLS, temperature, max_tokens, "medium")
+                    body = _chat(base_url, "", model, _trim_msgs(msgs, 120000), BIX_TOOLS, temperature, max_tokens, "medium", thinking_token_budget=thinking_token_budget)
                     m = body["choices"][0]["message"]
                     am = {"role": "assistant", "content": m.get("content") or ""}
                     if m.get("reasoning_content"):
@@ -845,6 +848,7 @@ def main() -> None:
     ap.add_argument("--molbio-max-turns", type=int, default=20)
     ap.add_argument("--retro-max-turns", type=int, default=25)
     ap.add_argument("--max-tokens", type=int, default=8192)
+    ap.add_argument("--thinking-token-budget", type=int, default=6144)
     args = ap.parse_args()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -852,15 +856,15 @@ def main() -> None:
     wanted = {x.strip().lower() for x in args.suites.split(",") if x.strip()}
     combined = {}
     if "molbio" in wanted:
-        combined["molbio"] = eval_molbio(args.base_url, args.model, args.output_dir, seeds, max_turns=args.molbio_max_turns, max_tokens=args.max_tokens)
+        combined["molbio"] = eval_molbio(args.base_url, args.model, args.output_dir, seeds, max_turns=args.molbio_max_turns, max_tokens=args.max_tokens, thinking_token_budget=args.thinking_token_budget)
     if "retrogen" in wanted:
-        combined["retrogen"] = eval_retrogen_heldout(args.base_url, args.model, args.output_dir, seeds, max_turns=args.molbio_max_turns, max_tokens=args.max_tokens)
+        combined["retrogen"] = eval_retrogen_heldout(args.base_url, args.model, args.output_dir, seeds, max_turns=args.molbio_max_turns, max_tokens=args.max_tokens, thinking_token_budget=args.thinking_token_budget)
     if "retrobench150" in wanted:
-        combined["retrobench150"] = eval_retrobench_150(args.base_url, args.model, args.output_dir, max_turns=args.retro_max_turns, max_tokens=args.max_tokens)
+        combined["retrobench150"] = eval_retrobench_150(args.base_url, args.model, args.output_dir, max_turns=args.retro_max_turns, max_tokens=args.max_tokens, thinking_token_budget=args.thinking_token_budget)
     if "bixbench59" in wanted:
-        combined["bixbench59"] = eval_bixbench_local(args.base_url, args.model, args.output_dir, one_per_capsule=True, max_questions=59, max_tokens=args.max_tokens)
+        combined["bixbench59"] = eval_bixbench_local(args.base_url, args.model, args.output_dir, one_per_capsule=True, max_questions=59, max_tokens=args.max_tokens, thinking_token_budget=args.thinking_token_budget)
     if "bixbench205" in wanted:
-        combined["bixbench205"] = eval_bixbench_local(args.base_url, args.model, args.output_dir, one_per_capsule=False, max_questions=205, max_tokens=args.max_tokens)
+        combined["bixbench205"] = eval_bixbench_local(args.base_url, args.model, args.output_dir, one_per_capsule=False, max_questions=205, max_tokens=args.max_tokens, thinking_token_budget=args.thinking_token_budget)
     (args.output_dir / "all_local_evals.json").write_text(json.dumps(combined, indent=2))
 
 

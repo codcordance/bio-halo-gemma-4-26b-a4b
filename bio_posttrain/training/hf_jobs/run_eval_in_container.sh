@@ -22,11 +22,12 @@ SERVED_NAME="${SERVED_NAME:-gemma4-bio-stage3-env-grpo}"
 RUN_TAG="${RUN_TAG:-stage3_env_grpo}"
 BIX_SUITE="${BIX_SUITE:-none}"
 SUITES_TO_RUN="${SUITES_TO_RUN:-molbio,retrogen,retrobench150,labbench_low}"
-LAB_MAX_TOKENS="${LAB_MAX_TOKENS:-12288}"
+LAB_MAX_TOKENS="${LAB_MAX_TOKENS:-8192}"
 LAB_TEMP="${LAB_TEMP:-0.6}"
 HELD_MAX_TURNS="${HELD_MAX_TURNS:-20}"
 RETRO_MAX_TURNS="${RETRO_MAX_TURNS:-25}"
 TURN_MAX_TOKENS="${TURN_MAX_TOKENS:-8192}"
+THINKING_TOKEN_BUDGET="${THINKING_TOKEN_BUDGET:-6144}"
 OUT_DIR="/tmp/eval_out/${RUN_TAG}"
 CODE_SRC="${CODE_SRC:-/data/hf_jobs_code/bio_posttrain}"
 VLLM_TARBALL="${VLLM_TARBALL:-/data/hf_jobs_cache/vllm_0320_halo_venv.tar.gz}"
@@ -162,15 +163,16 @@ if has_suite "labbench_off"; then
 fi
 
 if has_suite "labbench_low"; then
-  echo "=== [3b/7] Running LAB-Bench OOD (1,460 Qs, effort=low, T=${LAB_TEMP}, max_tokens=${LAB_MAX_TOKENS}, conc=96) ==="
+  echo "=== [3b/7] Running LAB-Bench OOD (1,460 Qs, effort=low, T=${LAB_TEMP}, max_tokens=${LAB_MAX_TOKENS}, thinking_budget=${THINKING_TOKEN_BUDGET}, conc=64) ==="
   python3 /workspace/bio_posttrain/eval/run_labbench_eval.py \
     --model "${SERVED_NAME}" \
     --base-url http://127.0.0.1:8000/v1 \
     --api-key-env "" \
     --reasoning-effort low \
     --max-tokens "${LAB_MAX_TOKENS}" \
+    --thinking-token-budget "${THINKING_TOKEN_BUDGET}" \
     --temperature "${LAB_TEMP}" \
-    --concurrency 96 \
+    --concurrency 64 \
     --output-dir "${OUT_DIR}/labbench_low"
   upload_results "labbench_low"
 fi
@@ -181,7 +183,7 @@ for s in retrobench150 molbio retrogen; do
 done
 if [ "${#OTHER_LIST[@]}" -gt 0 ]; then
   OTHER_CSV=$(IFS=,; echo "${OTHER_LIST[*]}")
-  echo "=== [4/7] Running ${OTHER_CSV} (molbio/retrogen max_turns=${HELD_MAX_TURNS}, retrobench150 max_turns=${RETRO_MAX_TURNS}, max_tokens=${TURN_MAX_TOKENS}) ==="
+  echo "=== [4/7] Running ${OTHER_CSV} (molbio/retrogen max_turns=${HELD_MAX_TURNS}, retrobench150 max_turns=${RETRO_MAX_TURNS}, max_tokens=${TURN_MAX_TOKENS}, thinking_budget=${THINKING_TOKEN_BUDGET}) ==="
   python3 /workspace/bio_posttrain/training/hf_jobs/run_all_evals_local.py \
     --base-url http://127.0.0.1:8000/v1 \
     --model "${SERVED_NAME}" \
@@ -190,7 +192,8 @@ if [ "${#OTHER_LIST[@]}" -gt 0 ]; then
     --seeds 42,43,44 \
     --molbio-max-turns "${HELD_MAX_TURNS}" \
     --retro-max-turns "${RETRO_MAX_TURNS}" \
-    --max-tokens "${TURN_MAX_TOKENS}"
+    --max-tokens "${TURN_MAX_TOKENS}" \
+    --thinking-token-budget "${THINKING_TOKEN_BUDGET}"
   upload_results "retro_molbio"
 fi
 
@@ -220,6 +223,7 @@ if [ "${BIX_SUITE}" != "none" ]; then
     --model "${SERVED_NAME}" \
     --output-dir "${OUT_DIR}/bixbench" \
     --suites "${BIX_SUITE}" \
-    --max-tokens "${TURN_MAX_TOKENS}"
+    --max-tokens "${TURN_MAX_TOKENS}" \
+    --thinking-token-budget "${THINKING_TOKEN_BUDGET}"
   upload_results "final_with_${BIX_SUITE}"
 fi
