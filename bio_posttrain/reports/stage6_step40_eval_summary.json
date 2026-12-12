@@ -138,6 +138,18 @@
         "LitQA2": {"n": 199, "accuracy_pct": 41.71},
         "DbQA": {"n": 520, "accuracy_pct": 28.85}
       }
+    },
+    "base_gemma4_26b_apples_to_apples": {
+      "job_id": "Justin-rbr/6b1cb09483f78225c49f974f",
+      "overall_accuracy_pct": 42.33,
+      "macro_accuracy_pct": 41.32,
+      "by_subset": {
+        "CloningScenarios": {"n": 33, "accuracy_pct": 12.12},
+        "ProtocolQA": {"n": 108, "accuracy_pct": 70.37},
+        "SeqQA": {"n": 600, "accuracy_pct": 45.33},
+        "LitQA2": {"n": 199, "accuracy_pct": 44.72},
+        "DbQA": {"n": 520, "accuracy_pct": 34.04}
+      }
     }
   },
   "retrobench_150_max_turns_25_tb6144": {
@@ -163,11 +175,55 @@
       "avg_turns": 13.1,
       "cumulative_pass_pct_by_turn": {"le_10": 22.0, "le_12": 22.67, "le_16": 24.67, "le_20": 24.67, "le_25": 26.0},
       "elapsed_sec": 1728.3
+    },
+    "base_gemma4_26b_apples_to_apples": {
+      "job_id": "Justin-rbr/6b1cb09483f78225c49f974f",
+      "pass": 16,
+      "total": 150,
+      "pct": 10.67,
+      "submitted": 149,
+      "submit_rate_pct": 99.33,
+      "avg_turns": 11.6,
+      "cumulative_pass_pct_by_turn": {"le_10": 9.33, "le_12": 10.0, "le_16": 10.0, "le_20": 10.67, "le_25": 10.67},
+      "elapsed_sec": 1788.7
+    }
+  },
+  "diagnostic_sweep_stage6_step40": {
+    "job_id": "Justin-rbr/6b1cb37083f78225c49f9cfa",
+    "labbench_250_medium": {
+      "thinking_token_budget": 8192,
+      "max_tokens": 10240,
+      "overall_acc_pct": 36.4,
+      "macro_acc_pct": 34.89,
+      "none_count": 53,
+      "none_zero_content": 6,
+      "by_subset": {"CloningScenarios": 12.12, "SeqQA": 36.67, "ProtocolQA": 64.0, "LitQA2": 40.0, "DbQA": 26.32}
+    },
+    "labbench_250_high": {
+      "thinking_token_budget": 12288,
+      "max_tokens": 14336,
+      "overall_acc_pct": 40.8,
+      "macro_acc_pct": 39.46,
+      "none_count": 55,
+      "none_zero_content": 7,
+      "acc_parsed_pct": 52.31,
+      "by_subset": {"CloningScenarios": 15.15, "SeqQA": 38.33, "ProtocolQA": 70.0, "LitQA2": 44.0, "DbQA": 29.82},
+      "seqqa_parsed_acc_pct": 74.19
+    },
+    "retrobench_50_medium": {
+      "thinking_token_budget": 8192,
+      "max_tokens": 10240,
+      "pass": 11,
+      "total": 50,
+      "pct": 22.0,
+      "submit_rate_pct": 100.0,
+      "avg_turns": 11.28,
+      "by_tier": {"easy": 29.41, "medium": 17.65, "hard": 18.75},
+      "fail_reasons": {"pass": 11, "invalid_cut": 26, "non_stock_leaf": 12, "empty_steps": 1}
     }
   },
   "pending_unthrottled_ood_evals": {
-    "bixbench_205": "Running on Justin-rbr/6b1ca0b9cc12545d6563bf91 (max_turns=25, max_tokens=8192, tb=6144, T=0.6, Nebius gemma-3-27b-it judge).",
-    "base_apples_to_apples": "Running on Justin-rbr/6b1cb09483f78225c49f974f (LAB-Bench low tb=6144 + RetroBench-150 25t tb=6144).",
-    "diagnostic_effort_and_retroenv_curated": "Launching stratified LAB-250 med/high + Retro50 med/high + Official LiteFold/RetroEnv-Curated 60 low/med on Justin-rbr."
+    "bixbench_205": "Running on Justin-rbr/6b1ca0b9cc12545d6563bf91 (at 195/205 = 27.69%, finishing final 10 capsules).",
+    "diagnostic_sweep_remaining": "Running on Justin-rbr/6b1cb37083f78225c49f9cfa (RetroBench-50 high -> Official LiteFold/RetroEnv-Curated 60 low/med)."
   }
 }

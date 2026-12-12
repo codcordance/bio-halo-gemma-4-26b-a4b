@@ -1,0 +1,250 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# One-command Stage 7 (`V8`) Online Env-GRPO runner for NVIDIA Brev `excesssupply_H200x8` (`8x H200`, `$41.76/h`).
+# Designed for clean 3-account handoff ($200 Acc1 -> $100 Acc2 -> $100 Acc3) via HF branches:
+#   - Account 1: INIT_REV=stage6-step40  STEP_OFFSET=0   MAX_STEPS=45  (pushes stage7-step10..40)
+#   - Account 2: INIT_REV=stage7-step40  STEP_OFFSET=40  MAX_STEPS=22  (pushes stage7-step50..60)
+#   - Account 3: INIT_REV=stage7-step60  STEP_OFFSET=60  MAX_STEPS=22  (pushes stage7-step70..80)
+#
+# Runs ON THE BREV HOST VM (which has Docker + NVIDIA Container Toolkit + 8x H200 + fast NVMe).
+# Pulls `public.ecr.aws/whitecircle/halo:hopper-1.3.0`, mounts workspace + /data, runs 2x TP=2 vLLM servers
+# on GPUs 4-7 + Halo EP=4 trainer on GPUs 0-3, and auto-pushes every `checkpoint-*` to our consolidated
+# manual-gated HF repo `hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3` under branch `stage7-step{N}`.
+
+: "${HF_TOKEN:?HF_TOKEN must be exported before running run_stage7_brev.sh}"
+
+HALO_IMAGE="${HALO_IMAGE:-public.ecr.aws/whitecircle/halo:hopper-1.3.0}"
+REPO_DIR="${REPO_DIR:-/opt/halo-private}"
+DATA_DIR="${DATA_DIR:-/mnt/stage7_data}"
+HF_MODEL_REPO="${HF_MODEL_REPO:-hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3}"
+HF_DATA_REPO="${HF_DATA_REPO:-hackhalogemmabio/halo-ft-gemma-bio-datasets}"
+INIT_REV="${INIT_REV:-stage6-step40}"
+STEP_OFFSET="${STEP_OFFSET:-0}"
+MAX_STEPS="${MAX_STEPS:-45}"
+LEARNING_RATE="${LEARNING_RATE:-8.0e-07}"
+SEED="${SEED:-701}"
+EXTRA_HALO_ARGS="${EXTRA_HALO_ARGS:-}"
+
+mkdir -p "${DATA_DIR}/checkpoints" "${DATA_DIR}/hf_jobs_cache" "${DATA_DIR}/stage7_curriculum_v8" "${DATA_DIR}/retro_curated"
+
+echo "=== [Brev 1/4] Pulling Halo 1.3.0 Docker image (${HALO_IMAGE}) ==="
+docker pull "${HALO_IMAGE}"
+
+echo "=== [Brev 2/4] Downloading model (${HF_MODEL_REPO}@${INIT_REV}), Stage 7 V8 dataset, RetroGen & RetroEnv-Curated caches ==="
+docker run --rm \
+  -e HF_TOKEN="${HF_TOKEN}" \
+  -e HF_HUB_ENABLE_HF_TRANSFER=1 \
+  -v "${DATA_DIR}:/data" \
+  "${HALO_IMAGE}" \
+  python3 - <<PY
+import os, time
+from pathlib import Path
+from huggingface_hub import snapshot_download, hf_hub_download
+
+tok = os.environ["HF_TOKEN"]
+t0 = time.time()
+
+model_local = "/data/checkpoints/${INIT_REV}"
+if not (Path(model_local) / "config.json").exists():
+    print(f"Downloading ${HF_MODEL_REPO}@${INIT_REV} -> {model_local}...", flush=True)
+    snapshot_download(repo_id="${HF_MODEL_REPO}", revision="${INIT_REV}", local_dir=model_local, token=tok, max_workers=8)
+else:
+    print(f"Model already cached at {model_local}", flush=True)
+
+print("Downloading stage7_curriculum_v8 + retrogen_v1 caches...", flush=True)
+snapshot_download(
+    repo_id="${HF_DATA_REPO}",
+    repo_type="dataset",
+    allow_patterns=["stage7_curriculum_v8/*", "hf_jobs_cache/retrogen_v1/*"],
+    local_dir="/data",
+    token=tok,
+    max_workers=8,
+)
+
+print("Pre-caching LiteFold/RetroEnv-Curated train + library assets...", flush=True)
+for fn in [
+    "tasks-public/train.jsonl",
+    "stocks/paroutes-archive-leaves.smi",
+    "library/templates-visible.json",
+    "library/reactions.jsonl.gz",
+]:
+    hf_hub_download(repo_id="LiteFold/RetroEnv-Curated", repo_type="dataset", filename=fn, local_dir="/data/retro_curated", token=tok)
+
+print(f"All Brev assets ready in {time.time() - t0:.1f}s!", flush=True)
+PY
+
+echo "=== [Brev 3/4] Writing container training & auto-push launcher ==="
+cat > "${DATA_DIR}/_in_container_stage7.sh" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+
+export HF_HUB_ENABLE_HF_TRANSFER=1
+export TOKENIZERS_PARALLELISM=false
+export PYTHONPATH="/workspace:${PYTHONPATH:-}"
+export RETRO_CURATED_CACHE_DIR="/data/retro_curated"
+
+# Install R + lifelines + biopython + rdkit if missing inside Halo image
+if ! command -v Rscript >/dev/null 2>&1; then
+  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq r-base-core >/dev/null
+fi
+python3 -c "import rdkit, Bio, statsmodels, lifelines" 2>/dev/null || \
+  uv pip install --system --break-system-packages --quiet biopython rdkit statsmodels scipy scikit-learn lifelines
+
+MODEL_DIR="/data/checkpoints/${INIT_REV}"
+OUT_DIR="/data/checkpoints/stage7-env-grpo-v8-off${STEP_OFFSET}"
+mkdir -p "${OUT_DIR}" /tmp/vllm_logs
+
+# Auto-detect NCCL library for vLLM weight-transfer parity
+VLLM_NCCL_SO="$(python3 -c 'import torch, glob, os; p=glob.glob(os.path.join(os.path.dirname(torch.__file__), "..", "nvidia", "nccl", "lib", "libnccl.so.2")); print(p[0] if p else "")')"
+
+cleanup() {
+  kill "${WATCHER_PID:-}" "${VLLM0_PID:-}" "${VLLM1_PID:-}" 2>/dev/null || true
+}
+trap cleanup EXIT
+
+launch_vllm() {
+  local gpus="$1" port="$2" logf="$3"
+  CUDA_VISIBLE_DEVICES="${gpus}" \
+  VLLM_USE_V2_MODEL_RUNNER=1 \
+  VLLM_SERVER_DEV_MODE=1 \
+  VLLM_ENFORCE_STRICT_TOOL_CALLING=0 \
+  VLLM_NCCL_SO_PATH="${VLLM_NCCL_SO}" \
+  VLLM_WORKER_MULTIPROC_METHOD=spawn \
+  PYTHONPATH="/opt/vllm_patches:/opt/nccl_compat" \
+  /opt/vllm-venv/bin/vllm serve "${MODEL_DIR}" \
+    --host 127.0.0.1 \
+    --port "${port}" \
+    --tensor-parallel-size 2 \
+    --dtype bfloat16 \
+    --max-model-len 32768 \
+    --gpu-memory-utilization 0.88 \
+    --moe-backend triton \
+    --enable-auto-tool-choice \
+    --tool-call-parser gemma4 \
+    --reasoning-parser gemma4 \
+    --return-tokens-as-token-ids \
+    --logprobs-mode processed_logprobs \
+    --chat-template /workspace/jinja-templates/gemma4/gemma4-reasoning-effort.jinja \
+    --weight-transfer-config '{"backend":"nccl"}' \
+    > "${logf}" 2>&1 &
+}
+
+echo "Launching 2x TP=2 vLLM rollout servers on GPUs 4-7..."
+launch_vllm "4,5" 8000 /tmp/vllm_logs/server0.log
+VLLM0_PID=$!
+launch_vllm "6,7" 8001 /tmp/vllm_logs/server1.log
+VLLM1_PID=$!
+
+for i in $(seq 1 180); do
+  if ! kill -0 "${VLLM0_PID}" 2>/dev/null; then tail -n 80 /tmp/vllm_logs/server0.log; exit 1; fi
+  if ! kill -0 "${VLLM1_PID}" 2>/dev/null; then tail -n 80 /tmp/vllm_logs/server1.log; exit 1; fi
+  c0=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/health || echo 000)
+  c1=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/health || echo 000)
+  if [ "${c0}" = "200" ] && [ "${c1}" = "200" ]; then
+    echo "Both vLLM rollout servers READY after $((i * 5))s!"
+    break
+  fi
+  sleep 5
+done
+
+# Background checkpoint auto-pusher (uploads each saved checkpoint to branch `stage7-step{global}` with minimal README)
+python3 -u - <<PY &
+import os, shutil, time
+from pathlib import Path
+from huggingface_hub import HfApi
+
+out_dir = Path("${OUT_DIR}")
+model_dir = Path("${MODEL_DIR}")
+repo_id = "${HF_MODEL_REPO}"
+step_offset = int("${STEP_OFFSET}")
+api = HfApi(token=os.environ["HF_TOKEN"])
+uploaded = set()
+skip_prefixes = ("optimizer", "scheduler", "rng_state", "scaler", "README")
+minimal_readme = "# Gemma-4 26B A4B Bio Checkpoint\n\nGated research checkpoint.\n"
+
+def push_ckpt(c: Path) -> None:
+    local_step = int(c.name.split("-")[-1])
+    gstep = local_step + step_offset
+    branch = f"stage7-step{gstep}"
+    stage = Path(f"/tmp/hf_stage_{branch}")
+    if stage.exists():
+        shutil.rmtree(stage)
+    stage.mkdir(parents=True)
+    for item in c.iterdir():
+        if item.is_dir() or any(item.name.startswith(p) for p in skip_prefixes) or item.name.endswith(".pt"):
+            continue
+        os.symlink(item.resolve(), stage / item.name)
+    for fn in ("tokenizer.json", "tokenizer_config.json", "processor_config.json", "generation_config.json", "chat_template.jinja"):
+        if not (stage / fn).exists() and (model_dir / fn).exists():
+            os.symlink((model_dir / fn).resolve(), stage / fn)
+    (stage / "README.md").write_text(minimal_readme, encoding="utf-8")
+    try:
+        api.create_branch(repo_id=repo_id, repo_type="model", branch=branch, exist_ok=True)
+    except Exception:
+        pass
+    print(f"[WATCHER {time.strftime('%H:%M:%S')}] Uploading {c.name} -> {repo_id}@{branch}...", flush=True)
+    api.upload_folder(
+        folder_path=str(stage),
+        repo_id=repo_id,
+        repo_type="model",
+        revision=branch,
+        commit_message=f"Stage 7 V8 Online Env-GRPO {branch}",
+    )
+    uploaded.add(c.name)
+    print(f"[WATCHER {time.strftime('%H:%M:%S')}] UPLOADED {repo_id}@{branch} OK!", flush=True)
+    shutil.rmtree(stage, ignore_errors=True)
+
+while True:
+    time.sleep(20)
+    if not out_dir.exists():
+        continue
+    for c in sorted(out_dir.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[-1])):
+        if c.name in uploaded or not (c / "trainer_state.json").exists():
+            continue
+        time.sleep(10)
+        try:
+            push_ckpt(c)
+        except Exception as exc:
+            print(f"[WATCHER ERR] {c.name}: {exc}", flush=True)
+PY
+WATCHER_PID=$!
+
+echo "Launching Halo 1.3.0 EP=4 Online Env-GRPO on GPUs 0-3 (max_steps=${MAX_STEPS}, lr=${LEARNING_RATE}, seed=${SEED})..."
+cd /workspace
+set +e
+CUDA_VISIBLE_DEVICES=0,1,2,3 \
+DIST_NCCL_TIMEOUT_MINUTES=60 \
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+HALO_WEIGHT_SYNC_CHUNK_MB=256 \
+torchrun --nproc_per_node=4 \
+  /workspace/bio_posttrain/training/run_env_grpo_bio.py \
+  /workspace/bio_posttrain/recipes/stage7_env_grpo_gemma4_26b_v8_ep4.yaml \
+  --model_name_or_path="${MODEL_DIR}" \
+  --output_dir="${OUT_DIR}" \
+  --max_steps="${MAX_STEPS}" \
+  --learning_rate="${LEARNING_RATE}" \
+  --seed="${SEED}" \
+  ${EXTRA_HALO_ARGS}
+RC=$?
+set -e
+echo "Trainer exited with code=${RC}; giving checkpoint watcher 45s to flush final checkpoint..."
+sleep 45
+exit "${RC}"
+EOF
+chmod +x "${DATA_DIR}/_in_container_stage7.sh"
+
+echo "=== [Brev 4/4] Running Stage 7 container on 8x H200 ==="
+docker run --rm --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
+  -e HF_TOKEN="${HF_TOKEN}" \
+  -e HF_MODEL_REPO="${HF_MODEL_REPO}" \
+  -e INIT_REV="${INIT_REV}" \
+  -e STEP_OFFSET="${STEP_OFFSET}" \
+  -e MAX_STEPS="${MAX_STEPS}" \
+  -e LEARNING_RATE="${LEARNING_RATE}" \
+  -e SEED="${SEED}" \
+  -e EXTRA_HALO_ARGS="${EXTRA_HALO_ARGS}" \
+  -v "${REPO_DIR}:/workspace" \
+  -v "${DATA_DIR}:/data" \
+  "${HALO_IMAGE}" \
+  bash /data/_in_container_stage7.sh

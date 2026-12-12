@@ -1,0 +1,128 @@
+# Stage 7 — Multi-Effort Full-Param Online Env-GRPO V8 (EP=4, bf16) from stage6-step40 (cum RL step 95)
+#
+# Designed for NVIDIA Brev 8x H200 (`$400` across 3 accounts: ~40 steps Acc 1 -> ~20 steps Acc 2 -> ~20 steps Acc 3):
+#   1. Initialized cleanly from `stage6-step40` (`69.75%` 3-suite Held-Out record, `26.67%` RetroBench-150 record,
+#      `74.07%` BioLab record, `40.8%` LAB-Bench high).
+#   2. Multi-effort (`low` / `medium` / `high` per-row `reasoning_effort`) 6-domain `V8` pool (~650-700 train tasks,
+#      strictly pass@8 calibrated in `2..5/8`, >=70% in `3..5/8` core -> ~1.8-2.0 epochs over 80 steps, zero overfit):
+#      - `retro_curated`: official LiteFold/RetroEnv-Curated `tasks-public/train.jsonl` recursive tree format
+#      - `bix_notebook`: BixBench-realistic Python/R notebooks (incl. V13 autopsy-targeted families)
+#      - `lab_reasoning`: SeqQA/Cloning V4 + DbQA/ProtocolQA with post-<channel|> conciseness shaping (-0.15 >1600c)
+#      - `retrogen`: 3-step/4-step/bugfix RetroGen (preserves & raises RetroBench-150)
+#      - `molbio`: d1/d3 MolBio + V7 (closes d1/d3 gap + anti-forgetting)
+#      - `biolab`: hic_audit + remy_v5/v6/v7 (protects 74.07% BioLab record)
+#   3. Pure accuracy-only reward (`submission_reward: 0.0`) + generous 16 turns & 8192 turn tokens (2048 answer room).
+#   4. Proven Stage 3 / Stage 6 DAPO + IS trust-region stability (`lr=8.0e-7` cosine over 80 steps).
+
+model_name_or_path: /data/checkpoints/stage6-step40
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+attn_implementation: sdpa
+
+# --- Parallelism (proven zero-OOM on 8x H200 141GB) ---
+expert_parallel_size: 4
+fsdp_reshard_after_forward: false
+ep_buffer_backend: legacy
+fp32_experts: false
+use_peft: false
+
+# --- 6-Domain BioChemEnvironment (multi-effort + zero free submission bonus) ---
+environment_type: bio_chem
+max_turns: 16
+environment_kwargs:
+  cmd_timeout: 25
+  molbio_eval_budget: 4
+  retrogen_cache_dir: /data/hf_jobs_cache/retrogen_v1
+  submission_reward: 0.0
+  no_tool_use_penalty: 0.20
+  turn_overflow_penalty: 0.25
+  length_cutoff_penalty: 0.08
+  tool_error_penalty: 0.05
+  reasoning_effort: low
+  reasoning_effort_profiles:
+    low: {reasoning_budget: 6000, reasoning_price: 0.004}
+    medium: {reasoning_budget: 12000, reasoning_price: 0.002}
+    high: {reasoning_budget: 18000, reasoning_price: 0.001}
+
+rewards:
+  - source: environment
+    weight: 1.0
+
+rollout_actor_budget: 32
+max_concurrent_rollouts: 32
+
+rollout_server_configs:
+  - url: "http://127.0.0.1:8000"
+    group_port: 51216
+  - url: "http://127.0.0.1:8001"
+    group_port: 51217
+rollout_connection_timeout: 300.0
+request_timeout: 600.0
+max_retries: 1
+episode_timeout: 1800
+
+# --- Rollout Generation (generous thinking + 2048 reserved answer room) ---
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_max_tokens: 8192
+rollout_max_answer_tokens: 2048
+rollout_max_episode_tokens: 24576
+rollout_reasoning_end_token: "<channel|>"
+reasoning_floor: 0.0
+reasoning_price_cap: 0.20
+enable_prefetch: true
+
+# --- Multi-Effort Calibrated Stage 7 Dataset (~700 tasks -> ~658 train + ~42 stratified eval via test_size) ---
+dataset:
+  - /data/stage7_curriculum_v8/stage7_v8_all.jsonl
+test_size: 0.06
+max_prompt_length: null
+
+# --- GRPO Objective (Stage 3 / Stage 6 Proven DAPO + IS Trust-Region Bands) ---
+num_generations: 8
+use_chunked_grpo_logprobs: true
+loss_type: dapo
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+isr_geo_band_min: 0.95
+isr_geo_band_max: 1.05
+isr_veto_min: 1.0e-4
+isr_opsm_delta: 0.05
+skip_update_masked_frac: 0.4
+early_stop_on_skipped_updates: true
+scale_rewards_std_floor: 0.2
+num_generations_eval: 1
+scale_rewards: batch
+drop_degenerate_groups: true
+balance_token_mass: true
+top_entropy_quantile: 1.0
+mask_truncated_completions: false
+
+# --- Training (80 steps total across 3 Brev accounts -> cum RL step 175!) ---
+seed: 701
+bf16: true
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+eval_rollout_batch_size: 32
+gradient_accumulation_steps: 16
+max_steps: 45
+learning_rate: 8.0e-07
+lr_scheduler_type: cosine
+warmup_steps: 4
+
+moe_balancing: none
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+fp32_grad_reduce: true
+
+eval_strategy: steps
+eval_steps: 15
+eval_on_start: true
+save_steps: 10
+save_total_limit: 5
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+output_dir: /data/checkpoints/stage7-env-grpo-v8
+report_to: none
