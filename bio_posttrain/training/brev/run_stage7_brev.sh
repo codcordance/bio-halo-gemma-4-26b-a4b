@@ -28,6 +28,7 @@ EVAL_ON_START="${EVAL_ON_START:-false}"
 LEARNING_RATE="${LEARNING_RATE:-7.0e-07}"
 SEED="${SEED:-701}"
 TOPOLOGY="${TOPOLOGY:-6train_2vllm}"
+DOCKER_GPU_ARG="${DOCKER_GPU_ARG:-all}"
 RECIPE_YAML="${RECIPE_YAML:-/workspace/bio_posttrain/recipes/stage7_env_grpo_gemma4_26b_v8_6train_2vllm.yaml}"
 EXTRA_HALO_ARGS="${EXTRA_HALO_ARGS:-}"
 
@@ -176,6 +177,22 @@ if [ "${TOPOLOGY}" = "6train_2vllm" ]; then
   done
   TRAIN_CUDA_DEVICES="0,1,2,3,4,5"
   TRAIN_NPROC=6
+elif [ "${TOPOLOGY}" = "5train_2vllm" ]; then
+  echo "Launching 1x TP=2 vLLM rollout server on container GPUs 5-6 (5train_2vllm mode -> 5 trainer GPUs 0-4)..."
+  launch_vllm "5,6" 8000 /tmp/vllm_logs/server0.log
+  VLLM0_PID=$!
+  VLLM1_PID=""
+  for i in $(seq 1 180); do
+    if ! kill -0 "${VLLM0_PID}" 2>/dev/null; then tail -n 80 /tmp/vllm_logs/server0.log; exit 1; fi
+    c0=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/health || echo 000)
+    if [ "${c0}" = "200" ]; then
+      echo "vLLM rollout server 0 READY after $((i * 5))s!"
+      break
+    fi
+    sleep 5
+  done
+  TRAIN_CUDA_DEVICES="0,1,2,3,4"
+  TRAIN_NPROC=5
 else
   echo "Launching 2x TP=2 vLLM rollout servers on GPUs 4-7..."
   launch_vllm "4,5" 8000 /tmp/vllm_logs/server0.log
@@ -296,8 +313,8 @@ exit "${RC}"
 EOF
 chmod +x "${DATA_DIR}/_in_container_stage7.sh"
 
-echo "=== [Brev 4/4] Running Stage 7 container on 8x GPU (${TOPOLOGY}) ==="
-docker run --rm --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
+echo "=== [Brev 4/4] Running Stage 7 container on GPUs (${DOCKER_GPU_ARG}, ${TOPOLOGY}) ==="
+docker run --rm --gpus "${DOCKER_GPU_ARG}" --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
   -e HF_TOKEN="${HF_TOKEN}" \
   -e HF_MODEL_REPO="${HF_MODEL_REPO}" \
   -e INIT_REV="${INIT_REV}" \
