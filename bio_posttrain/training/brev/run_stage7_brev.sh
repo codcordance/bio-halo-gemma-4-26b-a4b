@@ -91,6 +91,9 @@ export HF_HUB_ENABLE_HF_TRANSFER=1
 export TOKENIZERS_PARALLELISM=false
 export PYTHONPATH="/workspace:${PYTHONPATH:-}"
 export RETRO_CURATED_CACHE_DIR="/data/retro_curated"
+export VLLM_CACHE_ROOT="/data/vllm_cache"
+export TORCHINDUCTOR_CACHE_DIR="/data/inductor_cache"
+mkdir -p "${VLLM_CACHE_ROOT}" "${TORCHINDUCTOR_CACHE_DIR}"
 
 # Extract prebuilt vLLM 0.32.0 + Halo NCCL weight-sync patches (/opt/vllm-venv, /opt/vllm_patches, /opt/nccl_compat)
 TARBALL="/data/hf_jobs_cache/vllm_0320_halo_venv.tar.gz"
@@ -105,6 +108,9 @@ if ! command -v Rscript >/dev/null 2>&1 || ! Rscript -e "library(survival); libr
 fi
 python3 -c "import rdkit, Bio, statsmodels, lifelines, pandas, sklearn" 2>/dev/null || \
   uv pip install --system --break-system-packages --quiet biopython rdkit statsmodels scipy scikit-learn pandas lifelines
+
+# Fail-fast 2s pre-flight check BEFORE spending 5 min booting vLLM!
+python3 -c "import halo, bio_posttrain.training.halo_bio_env as e; print('Pre-flight imports OK:', halo.__file__, e.__file__)"
 
 MODEL_DIR="/data/checkpoints/${INIT_REV}"
 OUT_DIR="/data/checkpoints/stage7-env-grpo-v8-off${STEP_OFFSET}"
@@ -269,7 +275,7 @@ exit "${RC}"
 EOF
 chmod +x "${DATA_DIR}/_in_container_stage7.sh"
 
-echo "=== [Brev 4/4] Running Stage 7 container on 8x H200 ==="
+echo "=== [Brev 4/4] Running Stage 7 container on 8x GPU ==="
 docker run --rm --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
   -e HF_TOKEN="${HF_TOKEN}" \
   -e HF_MODEL_REPO="${HF_MODEL_REPO}" \
@@ -282,7 +288,8 @@ docker run --rm --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=6710886
   -e LEARNING_RATE="${LEARNING_RATE}" \
   -e SEED="${SEED}" \
   -e EXTRA_HALO_ARGS="${EXTRA_HALO_ARGS}" \
-  -v "${REPO_DIR}:/workspace" \
+  -v "${REPO_DIR}/bio_posttrain:/workspace/bio_posttrain" \
+  -v "${REPO_DIR}/jinja-templates:/workspace/jinja-templates" \
   -v "${DATA_DIR}:/data" \
   "${HALO_IMAGE}" \
   bash /data/_in_container_stage7.sh
