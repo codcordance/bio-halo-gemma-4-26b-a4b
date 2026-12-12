@@ -205,10 +205,10 @@ def build_stage7_candidates(
         rng.shuffle(b)
 
     curated_plan = [
-        ("retro_curated_d2_d3", b_d23, 110, 1),
-        ("retro_curated_d4", b_d4, 130, 2),
-        ("retro_curated_d5_d6", b_d56, 110, 3),
-        ("retro_curated_restricted", b_restr, 50, 3),
+        ("retro_curated_d2_d3", b_d23, 160, 1),
+        ("retro_curated_d4", b_d4, 200, 2),
+        ("retro_curated_d5_d6", b_d56, 160, 3),
+        ("retro_curated_restricted", b_restr, 80, 3),
     ]
     used_curated_ids: set[str] = set()
     for fam, pool, target_n, diff in curated_plan:
@@ -234,28 +234,34 @@ def build_stage7_candidates(
             taken += 1
 
     # ------------------------------------------------------------------
-    # Block 2: BixBench-Realistic Notebook (`bix_notebook`: 450 cands, autopsy-weighted)
+    # Block 2: BixBench-Realistic Notebook (`bix_notebook`: 480 cands, 100% d3 HARD & UNSEEN!)
     # ------------------------------------------------------------------
     bix_registry = hbe.load_biolab_registry()
     bix_plan = [
-        # #1 BixBench autopsy gap: RNA-seq DE / Pathway (130)
-        ("bix_v12_rnaseq_deseq_enrich", 45, (1, 2, 3)),
-        ("bix_v12_rnaseq_edger_foldchange", 45, (1, 2, 3)),
-        ("bix_v10_deseq_enrichgo_chain", 40, (1, 2, 3)),
-        # #2 BixBench autopsy gap: Genomics VCF / GFF / BED / WGS (95)
-        ("bix_v12_genomic_vcf_gff_bed", 55, (1, 2, 3)),
-        ("bix_v12_bacterial_amr_wgs", 40, (1, 2, 3)),
-        # #3 BixBench autopsy gap: Phylogenetics / MSA / Evolution (80)
-        ("bix_v12_phylo_msa_newick", 45, (1, 2, 3)),
-        ("bix_v9_codon_selection_dnds", 35, (1, 2, 3)),
-        # Clinical / Survival / R Regression (75)
-        ("bix_v12_clinical_survival_cox", 35, (1, 2, 3)),
-        ("bix_v10_cox_ph_confounded", 20, (1, 2, 3)),
-        ("bix_v11_r_ancova_interaction", 20, (1, 2, 3)),
-        # Multi-Omics Diversity (70)
-        ("bix_v12_proteomics_ms_limma", 25, (1, 2, 3)),
-        ("bix_v12_epigenomics_dmr_atac", 25, (1, 2, 3)),
-        ("bix_v10_scrna_pseudobulk_de", 20, (1, 2, 3)),
+        # #1 BixBench autopsy gap: Hard RNA-seq DE / GSEA / R (120, all d3!)
+        ("bix_v8_messy_rnaseq_de", 32, (3,)),
+        ("bix_v9_gsea_id_mapping", 32, (3,)),
+        ("bix_v11_r_deseq_spearman_qc", 28, (3,)),
+        ("bix_v12_rnaseq_deseq_enrich", 28, (3,)),
+        # #2 BixBench autopsy gap: Hard Genomics VCF / GWAS / Somatic / BED (112, all d3!)
+        ("bix_v10_vcf_rare_burden", 30, (3,)),
+        ("bix_v8_gwas_eqtl_coloc", 30, (3,)),
+        ("bix_v8_somatic_tmb_fisher", 26, (3,)),
+        ("bix_v12_genomic_vcf_gff_bed", 26, (3,)),
+        # #3 BixBench autopsy gap: Hard Phylogenetics / MSA / Evolution (96, all d3!)
+        ("bix_v10_phylo_k2p_codon3", 28, (3,)),
+        ("bix_v8_phylo_alignment", 24, (3,)),
+        ("bix_v12_phylo_msa_newick", 22, (3,)),
+        ("bix_v9_codon_selection_dnds", 22, (3,)),
+        # Hard Unseen Confounded Stats / Multi-Omics / Microbiome / Flow (152, all d3!)
+        ("bix_v10_cmh_stratified_or", 20, (3,)),
+        ("bix_v10_multivar_logistic_or", 20, (3,)),
+        ("bix_v10_bliss_synergy_plates", 20, (3,)),
+        ("bix_v10_batch_prot_ols", 18, (3,)),
+        ("bix_v10_microbiome_clr_decontam", 18, (3,)),
+        ("bix_v8_metagenomics_diversity", 18, (3,)),
+        ("bix_v8_flow_gating", 18, (3,)),
+        ("bix_v9_partial_corr_outliers", 20, (3,)),
     ]
     with tempfile.TemporaryDirectory() as td:
         td_p = Path(td)
@@ -279,24 +285,22 @@ def build_stage7_candidates(
                 add_row(_bix_prompt(meta["question"]), spec, _pick_effort(i, EFF_40_35_25))
 
     # ------------------------------------------------------------------
-    # Block 3: LAB-Bench Targeted Reasoning (`lab_reasoning`: 390 cands, V4 SeqQA/Cloning + V2/V3)
+    # Block 3: LAB-Bench Targeted Reasoning (`lab_reasoning`: 340 cands, d2/d3 non-saturated!)
     # ------------------------------------------------------------------
     lr = hbe.load_lab_reasoning_module()
     lab_plan = [
-        # 7 NEW V4 SeqQA & CloningScenarios families (230 cands!)
-        ("seq_orf_translation_mutation", 36, (1, 2, 3)),
-        ("seq_restriction_digest_gel", 36, (1, 2, 3)),
-        ("seq_pcr_amplicon_primer", 33, (1, 2, 3)),
-        ("seq_golden_gate_gibson", 33, (1, 2, 3)),
-        ("seq_splicing_exon_isoform", 32, (1, 2, 3)),
-        ("seq_crispr_sgrna_offtarget", 30, (1, 2, 3)),
-        ("seq_six_frame_motif", 30, (1, 2, 3)),
-        # Proven V2/V3 families (160 cands)
-        ("lab_dbqa_bio_databases", 50, (1, 2, 3)),
-        ("lab_protocol_troubleshooting", 40, (1, 2, 3)),
-        ("lab_protocol_multistep_hard", 25, (2, 3)),
-        ("lab_biostats_genetics", 25, (2, 3)),
-        ("lab_cloning_gel_diagnostic", 20, (2, 3)),
+        # Non-saturated V4 SeqQA & CloningScenarios families (200 cands, d2/d3 weighted!)
+        ("seq_orf_translation_mutation", 45, (2, 3, 3)),
+        ("seq_crispr_sgrna_offtarget", 45, (2, 3, 3)),
+        ("seq_six_frame_motif", 40, (2, 3, 3)),
+        ("seq_pcr_amplicon_primer", 35, (2, 3)),
+        ("seq_golden_gate_gibson", 20, (3,)),
+        ("seq_splicing_exon_isoform", 15, (3,)),
+        # Hard DbQA / Protocol / Biostats / Cloning (140 cands, d3 weighted!)
+        ("lab_dbqa_bio_databases", 55, (2, 3, 3)),
+        ("lab_protocol_multistep_hard", 35, (3,)),
+        ("lab_biostats_genetics", 30, (3,)),
+        ("lab_cloning_gel_diagnostic", 20, (3,)),
     ]
     for fam, count, diffs in lab_plan:
         gen_fn = lr.LAB_REASONING_GENERATORS[fam]
@@ -316,7 +320,7 @@ def build_stage7_candidates(
             add_row(task.get("prompt") or task["question"], spec, _pick_effort(i, EFF_35_35_30))
 
     # ------------------------------------------------------------------
-    # Block 4: RetroGen (`retrogen`: 240 cands, idx < 180, 0 overlap test SMILES)
+    # Block 4: RetroGen (`retrogen`: 260 cands, idx < 180, 0 overlap test SMILES)
     # ------------------------------------------------------------------
     rg_dir = _ensure_retrogen_local(retrogen_dir, hf_token)
     tp = json.loads((rg_dir / "task_pools.json").read_text(encoding="utf-8"))
@@ -324,9 +328,9 @@ def build_stage7_candidates(
     v6p = json.loads((rg_dir / "v6_retro_pools.json").read_text(encoding="utf-8"))
 
     for fam, pool_list, target_n, diff in [
-        ("retro_curriculum_3step_hard", hp.get("retro_curriculum_3step_hard") or [], 85, 3),
-        ("retro_curriculum_4step_hard", v6p.get("retro_curriculum_4step_hard") or [], 60, 4),
-        ("retro_curriculum_2step", tp.get("retro_curriculum_2step") or [], 50, 2),
+        ("retro_curriculum_3step_hard", hp.get("retro_curriculum_3step_hard") or [], 95, 3),
+        ("retro_curriculum_4step_hard", v6p.get("retro_curriculum_4step_hard") or [], 85, 4),
+        ("retro_curriculum_2step", tp.get("retro_curriculum_2step") or [], 45, 2),
     ]:
         taken = 0
         for idx, r in enumerate(pool_list[:180]):
@@ -350,7 +354,7 @@ def build_stage7_candidates(
     retro_3_pool = hp.get("retro_curriculum_3step_hard") or []
     n_bf = 0
     for idx, r in enumerate(retro_3_pool[:180]):
-        if n_bf >= 45:
+        if n_bf >= 35:
             break
         tsmi = r["target_smiles"]
         if tsmi in test_smiles_guard:
@@ -374,15 +378,15 @@ def build_stage7_candidates(
         n_bf += 1
 
     # ------------------------------------------------------------------
-    # Block 5: MolBio (`molbio`: 150 cands, d1/d3 weighted to close 33.3% gap!)
+    # Block 5: MolBio (`molbio`: 140 cands, d2/d3 weighted to close d3 gap!)
     # ------------------------------------------------------------------
     mods = hbe.load_molbio_modules()
     mc, mv7 = mods["core"], mods["v7"]
     for fam, count, diffs, is_v7 in [
-        ("molbio_prime_base_edit", 50, (1, 2, 3), True),
-        ("molbio_silent_rs_mutagenesis", 50, (1, 2, 3), True),
-        ("pcr_primer_design", 25, (1, 3), False),
-        ("codon_optimization_cloning", 25, (1, 3), False),
+        ("molbio_prime_base_edit", 45, (2, 3), True),
+        ("molbio_silent_rs_mutagenesis", 45, (2, 3), True),
+        ("pcr_primer_design", 25, (2, 3), False),
+        ("codon_optimization_cloning", 25, (2, 3), False),
     ]:
         for i in range(count):
             d = diffs[i % len(diffs)]
@@ -400,16 +404,17 @@ def build_stage7_candidates(
             add_row(task.get("prompt") or task["question"], spec, _pick_effort(i, EFF_40_35_25))
 
     # ------------------------------------------------------------------
-    # Block 6: BioLab (`biolab`: 120 cands, targets hic_audit 11.1% + preserves 74.07% record)
+    # Block 6: BioLab (`biolab`: 120 cands, all d3: hic_audit + unseen remy_v7 + replay!)
     # ------------------------------------------------------------------
     with tempfile.TemporaryDirectory() as td:
         td_p = Path(td)
         for fam, count, diffs in [
-            ("remy_v6_hic_audit", 45, (1, 2, 3)),
-            ("remy_v5_methyl_audit", 25, (2, 3)),
-            ("remy_v7_scrna_de_audit", 20, (2, 3)),
-            ("remy_v6_paired_splicing", 15, (2, 3)),
-            ("remy_v5_flow_audit", 15, (2, 3)),
+            ("remy_v6_hic_audit", 36, (2, 3)),
+            ("remy_v7_atac_motif_da", 20, (3,)),
+            ("remy_v7_spatial_niche_moran", 20, (3,)),
+            ("remy_v7_methyl_clock_v2", 16, (3,)),
+            ("remy_v7_pk_pd_nca_audit", 14, (3,)),
+            ("remy_v6_paired_splicing", 14, (3,)),
         ]:
             for i in range(count):
                 d = diffs[i % len(diffs)]

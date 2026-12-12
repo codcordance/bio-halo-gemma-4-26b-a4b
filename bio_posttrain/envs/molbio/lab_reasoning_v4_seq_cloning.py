@@ -274,12 +274,12 @@ def gen_restriction_digest(seed: int, difficulty: int = 2, effort: str = "low") 
 
 def gen_pcr_amplicon(seed: int, difficulty: int = 2, effort: str = "low") -> dict[str, Any]:
     rng = random.Random(seed)
-    L = rng.randint(140, 240)
+    L = rng.randint(85, 135)
     template = rand_dna(rng, L)
-    f_start = rng.randint(10, 45)
-    f_len = rng.randint(18, 22)
-    r_len = rng.randint(18, 22)
-    r_end = rng.randint(f_start + 65, L - 8)
+    f_start = rng.randint(6, 28)
+    f_len = rng.randint(15, 19)
+    r_len = rng.randint(15, 19)
+    r_end = rng.randint(f_start + 42, L - 6)
     fwd_bind = template[f_start : f_start + f_len]
     rev_bind = revcomp(template[r_end - r_len : r_end])
     ov_f = rand_dna(rng, rng.choice([0, 6, 9, 12]))

@@ -621,9 +621,9 @@ def run_single_episode(
             return any(sorted(c["reactants"]) == key for c in cut_svc.get_cuts("retro_curated", pc))
 
         for turn in range(1, ep_max_turns + 1):
-            if (time.time() - t0) > 420.0:
+            if (time.time() - t0) > 780.0:
                 finish_reason = "episode_timeout"
-                detail = "episode_timeout_420s"
+                detail = "episode_timeout_780s"
                 break
             turns_used = turn
             resp = call_vllm_chat(
