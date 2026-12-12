@@ -21,7 +21,7 @@ HELD_MAX_TURNS="20"
 RETRO_MAX_TURNS="25"
 TURN_MAX_TOKENS="8192"
 TIMEOUT="180m"
-IMAGE="${IMAGE:-nvidia/cuda:12.8.1-devel-ubuntu24.04}"
+IMAGE="${IMAGE:-nvidia/cuda:13.0.3-cudnn-devel-ubuntu24.04}"
 DETACH=0
 
 while [[ $# -gt 0 ]]; do

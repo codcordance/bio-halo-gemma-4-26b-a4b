@@ -37,7 +37,7 @@ echo "=== [1/7] Bootstrapping tools, syncing bio_posttrain code, extracting /opt
 export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
 if ! command -v python3.12 >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1 || ! command -v gcc >/dev/null 2>&1; then
   apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-    python3 python3.12 python3.12-venv python3.12-dev curl ca-certificates gcc g++ >/dev/null
+    python3 python3.12 python3.12-venv python3.12-dev curl ca-certificates gcc g++ libnuma1 >/dev/null
 fi
 SYS_PY312="$(command -v python3.12)"
 if ! command -v python3 >/dev/null 2>&1; then
@@ -117,7 +117,7 @@ VLLM_PID=$!
 
 for i in $(seq 1 180); do
   if ! kill -0 "${VLLM_PID}" 2>/dev/null; then
-    echo "ERROR: vLLM exited prematurely!"; tail -n 60 /tmp/vllm_eval_logs/vllm.log; exit 1
+    echo "ERROR: vLLM exited prematurely!"; tail -n 200 /tmp/vllm_eval_logs/vllm.log; exit 1
   fi
   code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/v1/models || echo 000)
   if [ "${code}" = "200" ]; then echo "vLLM READY after $((i * 5))s!"; break; fi
