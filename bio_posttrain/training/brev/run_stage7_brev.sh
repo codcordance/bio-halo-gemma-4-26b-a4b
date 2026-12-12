@@ -21,12 +21,14 @@ HF_MODEL_REPO="${HF_MODEL_REPO:-hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3
 HF_DATA_REPO="${HF_DATA_REPO:-hackhalogemmabio/halo-ft-gemma-bio-datasets}"
 INIT_REV="${INIT_REV:-stage6-step40}"
 STEP_OFFSET="${STEP_OFFSET:-0}"
-MAX_STEPS="${MAX_STEPS:-45}"
+MAX_STEPS="${MAX_STEPS:-100}"
 SAVE_STEPS="${SAVE_STEPS:-5}"
-EVAL_STEPS="${EVAL_STEPS:-15}"
+EVAL_STEPS="${EVAL_STEPS:-20}"
 EVAL_ON_START="${EVAL_ON_START:-false}"
-LEARNING_RATE="${LEARNING_RATE:-8.0e-07}"
+LEARNING_RATE="${LEARNING_RATE:-7.0e-07}"
 SEED="${SEED:-701}"
+TOPOLOGY="${TOPOLOGY:-6train_2vllm}"
+RECIPE_YAML="${RECIPE_YAML:-/workspace/bio_posttrain/recipes/stage7_env_grpo_gemma4_26b_v8_6train_2vllm.yaml}"
 EXTRA_HALO_ARGS="${EXTRA_HALO_ARGS:-}"
 
 mkdir -p "${DATA_DIR}/checkpoints" "${DATA_DIR}/hf_jobs_cache" "${DATA_DIR}/stage7_curriculum_v8" "${DATA_DIR}/retro_curated"
@@ -158,23 +160,42 @@ launch_vllm() {
     > "${logf}" 2>&1 &
 }
 
-echo "Launching 2x TP=2 vLLM rollout servers on GPUs 4-7..."
-launch_vllm "4,5" 8000 /tmp/vllm_logs/server0.log
-VLLM0_PID=$!
-launch_vllm "6,7" 8001 /tmp/vllm_logs/server1.log
-VLLM1_PID=$!
-
-for i in $(seq 1 180); do
-  if ! kill -0 "${VLLM0_PID}" 2>/dev/null; then tail -n 80 /tmp/vllm_logs/server0.log; exit 1; fi
-  if ! kill -0 "${VLLM1_PID}" 2>/dev/null; then tail -n 80 /tmp/vllm_logs/server1.log; exit 1; fi
-  c0=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/health || echo 000)
-  c1=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/health || echo 000)
-  if [ "${c0}" = "200" ] && [ "${c1}" = "200" ]; then
-    echo "Both vLLM rollout servers READY after $((i * 5))s!"
-    break
-  fi
-  sleep 5
-done
+if [ "${TOPOLOGY}" = "6train_2vllm" ]; then
+  echo "Launching 1x TP=2 vLLM rollout server on GPUs 6-7 (6train_2vllm mode -> 6 trainer GPUs 0-5)..."
+  launch_vllm "6,7" 8000 /tmp/vllm_logs/server0.log
+  VLLM0_PID=$!
+  VLLM1_PID=""
+  for i in $(seq 1 180); do
+    if ! kill -0 "${VLLM0_PID}" 2>/dev/null; then tail -n 80 /tmp/vllm_logs/server0.log; exit 1; fi
+    c0=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/health || echo 000)
+    if [ "${c0}" = "200" ]; then
+      echo "vLLM rollout server 0 READY after $((i * 5))s!"
+      break
+    fi
+    sleep 5
+  done
+  TRAIN_CUDA_DEVICES="0,1,2,3,4,5"
+  TRAIN_NPROC=6
+else
+  echo "Launching 2x TP=2 vLLM rollout servers on GPUs 4-7..."
+  launch_vllm "4,5" 8000 /tmp/vllm_logs/server0.log
+  VLLM0_PID=$!
+  launch_vllm "6,7" 8001 /tmp/vllm_logs/server1.log
+  VLLM1_PID=$!
+  for i in $(seq 1 180); do
+    if ! kill -0 "${VLLM0_PID}" 2>/dev/null; then tail -n 80 /tmp/vllm_logs/server0.log; exit 1; fi
+    if ! kill -0 "${VLLM1_PID}" 2>/dev/null; then tail -n 80 /tmp/vllm_logs/server1.log; exit 1; fi
+    c0=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/health || echo 000)
+    c1=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/health || echo 000)
+    if [ "${c0}" = "200" ] && [ "${c1}" = "200" ]; then
+      echo "Both vLLM rollout servers READY after $((i * 5))s!"
+      break
+    fi
+    sleep 5
+  done
+  TRAIN_CUDA_DEVICES="0,1,2,3"
+  TRAIN_NPROC=4
+fi
 
 # Background checkpoint auto-pusher (uploads each saved checkpoint to branch `stage7-step{global}` with minimal README)
 python3 -u - <<PY &
@@ -246,23 +267,23 @@ while True:
 PY
 WATCHER_PID=$!
 
-echo "Launching Halo 1.3.0 EP=4 Online Env-GRPO on GPUs 0-3 (max_steps=${MAX_STEPS}, save_steps=${SAVE_STEPS}, eval_steps=${EVAL_STEPS}, eval_on_start=${EVAL_ON_START}, lr=${LEARNING_RATE}, seed=${SEED})..."
+echo "Launching Halo 1.3.0 Online Env-GRPO on GPUs ${TRAIN_CUDA_DEVICES} (nproc=${TRAIN_NPROC}, recipe=${RECIPE_YAML}, max_steps=${MAX_STEPS}, save_steps=${SAVE_STEPS}, eval_steps=${EVAL_STEPS}, eval_on_start=${EVAL_ON_START}, lr=${LEARNING_RATE}, seed=${SEED})..."
 cd /workspace
 set +e
-CUDA_VISIBLE_DEVICES=0,1,2,3 \
+CUDA_VISIBLE_DEVICES="${TRAIN_CUDA_DEVICES}" \
 DIST_NCCL_TIMEOUT_MINUTES=60 \
 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
 HALO_WEIGHT_SYNC_CHUNK_MB=256 \
-torchrun --nproc_per_node=4 \
+torchrun --nproc_per_node="${TRAIN_NPROC}" \
   /workspace/bio_posttrain/training/run_env_grpo_bio.py \
-  /workspace/bio_posttrain/recipes/stage7_env_grpo_gemma4_26b_v8_ep4.yaml \
+  "${RECIPE_YAML}" \
   --model_name_or_path="${MODEL_DIR}" \
   --output_dir="${OUT_DIR}" \
   --max_steps="${MAX_STEPS}" \
   --save_steps="${SAVE_STEPS}" \
   --eval_steps="${EVAL_STEPS}" \
   --eval_on_start="${EVAL_ON_START}" \
-  --save_total_limit=3 \
+  --save_total_limit=5 \
   --learning_rate="${LEARNING_RATE}" \
   --seed="${SEED}" \
   ${EXTRA_HALO_ARGS}
@@ -275,7 +296,7 @@ exit "${RC}"
 EOF
 chmod +x "${DATA_DIR}/_in_container_stage7.sh"
 
-echo "=== [Brev 4/4] Running Stage 7 container on 8x GPU ==="
+echo "=== [Brev 4/4] Running Stage 7 container on 8x GPU (${TOPOLOGY}) ==="
 docker run --rm --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
   -e HF_TOKEN="${HF_TOKEN}" \
   -e HF_MODEL_REPO="${HF_MODEL_REPO}" \
@@ -287,6 +308,8 @@ docker run --rm --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=6710886
   -e EVAL_ON_START="${EVAL_ON_START}" \
   -e LEARNING_RATE="${LEARNING_RATE}" \
   -e SEED="${SEED}" \
+  -e TOPOLOGY="${TOPOLOGY}" \
+  -e RECIPE_YAML="${RECIPE_YAML}" \
   -e EXTRA_HALO_ARGS="${EXTRA_HALO_ARGS}" \
   -v "${REPO_DIR}/bio_posttrain:/workspace/bio_posttrain" \
   -v "${REPO_DIR}/jinja-templates:/workspace/jinja-templates" \
