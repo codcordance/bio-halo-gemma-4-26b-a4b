@@ -665,7 +665,7 @@ class BioChemEnvironment(NativeToolUseEnvironment):
 
     DEFAULT_MAX_TURNS = 10
     requires_answer = True
-    SHAPING_COMPONENTS = ("tool_shaping", "submission_shaping")
+    SHAPING_COMPONENTS = ("tool_shaping", "submission_shaping", "concise_shaping")
 
     LENGTH_CUTOFF_NUDGE = (
         "Your previous turn was cut off before making a tool call, so nothing was recorded. "
