@@ -211,21 +211,22 @@ def pack_checkpoint(
         api = HfApi(token=os.environ["HF_TOKEN"])
         t_up = time.time()
         all_files = sorted(p for p in out_dir.iterdir() if p.is_file())
-        ops = [
-            CommitOperationAdd(path_in_repo=f"{hf_subdir}/{fp.name}", path_or_fileobj=str(fp))
+        pairs = [
+            (fp, CommitOperationAdd(path_in_repo=f"{hf_subdir}/{fp.name}", path_or_fileobj=str(fp)))
             for fp in all_files
         ]
 
-        def _preupload(op: CommitOperationAdd) -> CommitOperationAdd:
+        def _preupload(pair: tuple[Path, CommitOperationAdd]) -> CommitOperationAdd:
+            fp, op = pair
+            sz_mb = fp.stat().st_size / 1e6
             ts = time.time()
             api.preupload_lfs_files(repo_id=hf_repo, additions=[op], repo_type="dataset")
-            sz_mb = Path(str(op.path_or_fileobj)).stat().st_size / 1e6
-            print(f"  [PREUPLOAD OK] {Path(str(op.path_or_fileobj)).name} ({sz_mb:.1f} MB) in {time.time()-ts:.1f}s", flush=True)
+            print(f"  [PREUPLOAD OK] {fp.name} ({sz_mb:.1f} MB) in {time.time()-ts:.1f}s", flush=True)
             return op
 
         # 12 parallel LFS streams bypass per-TCP-connection throttling (~9x faster on Brev!)
-        with ThreadPoolExecutor(max_workers=min(12, max(1, len(ops)))) as ex:
-            list(ex.map(_preupload, ops))
+        with ThreadPoolExecutor(max_workers=min(12, max(1, len(pairs)))) as ex:
+            ops = list(ex.map(_preupload, pairs))
 
         api.create_commit(
             repo_id=hf_repo,
