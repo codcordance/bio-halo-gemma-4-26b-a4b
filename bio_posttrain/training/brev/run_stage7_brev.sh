@@ -20,6 +20,7 @@ DATA_DIR="${DATA_DIR:-/mnt/stage7_data}"
 HF_MODEL_REPO="${HF_MODEL_REPO:-hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3}"
 HF_DATA_REPO="${HF_DATA_REPO:-hackhalogemmabio/halo-ft-gemma-bio-datasets}"
 INIT_REV="${INIT_REV:-stage6-step40}"
+INIT_DELTAS="${INIT_DELTAS:-}"
 STEP_OFFSET="${STEP_OFFSET:-0}"
 MAX_STEPS="${MAX_STEPS:-100}"
 SAVE_STEPS="${SAVE_STEPS:-5}"
@@ -37,9 +38,9 @@ mkdir -p "${DATA_DIR}/checkpoints" "${DATA_DIR}/hf_jobs_cache" "${DATA_DIR}/stag
 echo "=== [Brev 1/4] Pulling Halo 1.3.0 Docker image (${HALO_IMAGE}) ==="
 docker pull "${HALO_IMAGE}"
 
-echo "=== [Brev 2/4] Downloading model (${HF_MODEL_REPO}@${INIT_REV}), prebuilt vLLM venv, Stage 7 V8 dataset, RetroGen & RetroEnv-Curated caches ==="
+echo "=== [Brev 2/4] Downloading base model (${HF_MODEL_REPO}@${INIT_REV}), deltas (${INIT_DELTAS:-none}), prebuilt vLLM venv & caches ==="
 cat > "${DATA_DIR}/_dl_stage7_assets.py" <<PY
-import os, time
+import os, sys, time
 from pathlib import Path
 from huggingface_hub import snapshot_download, hf_hub_download
 
@@ -53,19 +54,37 @@ if not (Path(model_local) / "config.json").exists():
 else:
     print("Model already cached at " + model_local, flush=True)
 
-print("Downloading vllm_0320_halo_venv.tar.gz + stage7_curriculum_v8 + retrogen_v1 caches...", flush=True)
+delta_names = [x.strip() for x in "${INIT_DELTAS}".split(",") if x.strip()]
+patterns = [
+    "hf_jobs_cache/vllm_0320_halo_venv.tar.gz",
+    "stage7_curriculum_v8/*",
+    "hf_jobs_cache/retrogen_v1/*",
+]
+for dn in delta_names:
+    patterns.append(f"stage7_deltas/{dn}/*")
+
+print("Downloading vllm_0320_halo_venv.tar.gz + stage7_curriculum_v8 + retrogen_v1 + deltas...", flush=True)
 snapshot_download(
     repo_id="${HF_DATA_REPO}",
     repo_type="dataset",
-    allow_patterns=[
-        "hf_jobs_cache/vllm_0320_halo_venv.tar.gz",
-        "stage7_curriculum_v8/*",
-        "hf_jobs_cache/retrogen_v1/*",
-    ],
+    allow_patterns=patterns,
     local_dir="/data",
     token=tok,
-    max_workers=8,
+    max_workers=12,
 )
+
+if delta_names:
+    sys.path.insert(0, "/workspace")
+    from bio_posttrain.training.brev.delta_checkpoint import unpack_checkpoint
+    cur_base = Path(model_local)
+    for dn in delta_names:
+        out_p = Path("/data/checkpoints") / dn
+        if not (out_p / "config.json").exists():
+            print(f"Reconstructing bit-exact {dn} from {cur_base.name} + stage7_deltas/{dn}...", flush=True)
+            unpack_checkpoint(cur_base, Path("/data/stage7_deltas") / dn, out_p, workers=12)
+        else:
+            print(f"Reconstructed {dn} already cached at {out_p}", flush=True)
+        cur_base = out_p
 
 print("Pre-caching LiteFold/RetroEnv-Curated train + library assets...", flush=True)
 for fn in [
@@ -81,6 +100,7 @@ PY
 docker run --rm \
   -e HF_TOKEN="${HF_TOKEN}" \
   -e HF_HUB_ENABLE_HF_TRANSFER=1 \
+  -v "${REPO_DIR}/bio_posttrain:/workspace/bio_posttrain" \
   -v "${DATA_DIR}:/data" \
   "${HALO_IMAGE}" \
   python3 -u /data/_dl_stage7_assets.py
@@ -115,7 +135,11 @@ python3 -c "import rdkit, Bio, statsmodels, lifelines, pandas, sklearn" 2>/dev/n
 # Fail-fast 2s pre-flight check BEFORE spending 5 min booting vLLM!
 python3 -c "import halo, bio_posttrain.training.halo_bio_env as e; print('Pre-flight imports OK:', halo.__file__, e.__file__)"
 
-MODEL_DIR="/data/checkpoints/${INIT_REV}"
+ACTIVE_MODEL_NAME="${INIT_REV}"
+if [ -n "${INIT_DELTAS:-}" ]; then
+  ACTIVE_MODEL_NAME="$(echo "${INIT_DELTAS}" | awk -F',' '{print $NF}' | tr -d ' ')"
+fi
+MODEL_DIR="/data/checkpoints/${ACTIVE_MODEL_NAME}"
 OUT_DIR="/data/checkpoints/stage7-env-grpo-v8-off${STEP_OFFSET}"
 mkdir -p "${OUT_DIR}" /tmp/vllm_logs
 rm -f /tmp/trainer_done
@@ -214,52 +238,40 @@ else
   TRAIN_NPROC=4
 fi
 
-# Background checkpoint auto-pusher (uploads each saved checkpoint to branch `stage7-step{global}` with minimal README)
+# Background bit-exact delta checkpoint auto-pusher (12-stream parallel LFS -> ~2-6 min per checkpoint!)
 python3 -u - <<PY &
-import os, shutil, time
+import os, shutil, sys, time
 from pathlib import Path
-from huggingface_hub import HfApi
+
+sys.path.insert(0, "/workspace")
+from bio_posttrain.training.brev.delta_checkpoint import pack_checkpoint
 
 out_dir = Path("${OUT_DIR}")
 model_dir = Path("${MODEL_DIR}")
-repo_id = "${HF_MODEL_REPO}"
+base_rev = "${ACTIVE_MODEL_NAME}"
+data_repo = "${HF_DATA_REPO}"
 step_offset = int("${STEP_OFFSET}")
-api = HfApi(token=os.environ["HF_TOKEN"])
 uploaded = set()
-skip_prefixes = ("optimizer", "scheduler", "rng_state", "scaler", "README")
-minimal_readme = "# Gemma-4 26B A4B Bio Checkpoint\n\nGated research checkpoint.\n"
 
 def push_ckpt(c: Path) -> None:
     local_step = int(c.name.split("-")[-1])
     gstep = local_step + step_offset
-    branch = f"stage7-step{gstep}"
-    stage = Path(f"/tmp/hf_stage_{branch}")
-    if stage.exists():
-        shutil.rmtree(stage)
-    stage.mkdir(parents=True)
-    for item in c.iterdir():
-        if item.is_dir() or any(item.name.startswith(p) for p in skip_prefixes) or item.name.endswith(".pt"):
-            continue
-        os.symlink(item.resolve(), stage / item.name)
-    for fn in ("tokenizer.json", "tokenizer_config.json", "processor_config.json", "generation_config.json", "chat_template.jinja"):
-        if not (stage / fn).exists() and (model_dir / fn).exists():
-            os.symlink((model_dir / fn).resolve(), stage / fn)
-    (stage / "README.md").write_text(minimal_readme, encoding="utf-8")
-    try:
-        api.create_branch(repo_id=repo_id, repo_type="model", branch=branch, exist_ok=True)
-    except Exception:
-        pass
-    print(f"[WATCHER {time.strftime('%H:%M:%S')}] Uploading {c.name} -> {repo_id}@{branch}...", flush=True)
-    api.upload_folder(
-        folder_path=str(stage),
-        repo_id=repo_id,
-        repo_type="model",
-        revision=branch,
-        commit_message=f"Stage 7 V8 Online Env-GRPO {branch}",
+    name = f"stage7-step{gstep}"
+    delta_out = Path(f"/data/delta_{name}")
+    print(f"[WATCHER {time.strftime('%H:%M:%S')}] Packing & uploading bit-exact delta {c.name} (vs {base_rev}) -> {data_repo}/stage7_deltas/{name}...", flush=True)
+    pack_checkpoint(
+        base_dir=model_dir,
+        ckpt_dir=c,
+        out_dir=delta_out,
+        base_rev=base_rev,
+        level=3,
+        workers=12,
+        hf_repo=data_repo,
+        hf_subdir=f"stage7_deltas/{name}",
     )
     uploaded.add(c.name)
-    print(f"[WATCHER {time.strftime('%H:%M:%S')}] UPLOADED {repo_id}@{branch} OK!", flush=True)
-    shutil.rmtree(stage, ignore_errors=True)
+    print(f"[WATCHER {time.strftime('%H:%M:%S')}] DELTA UPLOADED {name} OK!", flush=True)
+    shutil.rmtree(delta_out, ignore_errors=True)
 
 while True:
     done_flag = Path("/tmp/trainer_done").exists()
@@ -278,7 +290,7 @@ while True:
             except Exception as exc:
                 print(f"[WATCHER ERR] {c.name}: {exc}", flush=True)
     if done_flag:
-        print(f"[WATCHER {time.strftime('%H:%M:%S')}] Trainer finished & all checkpoints flushed ({len(uploaded)} uploaded). Exiting.", flush=True)
+        print(f"[WATCHER {time.strftime('%H:%M:%S')}] Trainer finished & all delta checkpoints flushed ({len(uploaded)} uploaded). Exiting.", flush=True)
         break
     time.sleep(15)
 PY
@@ -317,7 +329,9 @@ echo "=== [Brev 4/4] Running Stage 7 container on GPUs (${DOCKER_GPU_ARG}, ${TOP
 docker run --rm --gpus "${DOCKER_GPU_ARG}" --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
   -e HF_TOKEN="${HF_TOKEN}" \
   -e HF_MODEL_REPO="${HF_MODEL_REPO}" \
+  -e HF_DATA_REPO="${HF_DATA_REPO}" \
   -e INIT_REV="${INIT_REV}" \
+  -e INIT_DELTAS="${INIT_DELTAS}" \
   -e STEP_OFFSET="${STEP_OFFSET}" \
   -e MAX_STEPS="${MAX_STEPS}" \
   -e SAVE_STEPS="${SAVE_STEPS}" \
