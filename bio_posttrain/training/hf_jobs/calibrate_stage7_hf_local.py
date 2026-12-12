@@ -24,9 +24,10 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, wait, FIRST_COMPLETED
 from functools import partial
 import json
+import multiprocessing
 import os
 from pathlib import Path
 import re
@@ -361,11 +362,12 @@ def _worker_compute_cuts(kind: str, cs: str) -> list[dict[str, Any]]:
 
 
 class _FastCutService:
-    """Thread-safe deduplicating RDKit cut cache backed by ProcessPoolExecutor."""
+    """Thread-safe deduplicating RDKit cut cache backed by spawn ProcessPoolExecutor (zero fork deadlock)."""
 
     def __init__(self, retrogen_cache_dir: str, curated_tpl_path: str, max_workers: int = 12):
         self._pool = ProcessPoolExecutor(
             max_workers=max_workers,
+            mp_context=multiprocessing.get_context("spawn"),
             initializer=_init_rdkit_worker,
             initargs=(retrogen_cache_dir, curated_tpl_path),
         )
@@ -382,7 +384,10 @@ class _FastCutService:
             if fut is None:
                 fut = self._pool.submit(_worker_compute_cuts, kind, cs)
                 self._inflight[key] = fut
-        res = fut.result()
+        try:
+            res = fut.result(timeout=60)
+        except Exception:
+            res = []
         with self._lock:
             self._cache[key] = res
             self._inflight.pop(key, None)
@@ -616,6 +621,10 @@ def run_single_episode(
             return any(sorted(c["reactants"]) == key for c in cut_svc.get_cuts("retro_curated", pc))
 
         for turn in range(1, ep_max_turns + 1):
+            if (time.time() - t0) > 420.0:
+                finish_reason = "episode_timeout"
+                detail = "episode_timeout_420s"
+                break
             turns_used = turn
             resp = call_vllm_chat(
                 base_url=base_url,
@@ -1056,51 +1065,84 @@ def main() -> None:
 
             curated_tpl = hf_hub_download("LiteFold/RetroEnv-Curated", "library/templates-visible.json", repo_type="dataset")
 
+    print("  [BOOT] Starting spawn RDKit worker pool...", flush=True)
     cut_svc = _FastCutService(args.retrogen_cache_dir, curated_tpl, max_workers=args.rdkit_workers)
+    probe_rg = cut_svc.get_cuts("retrogen", "CC(=O)Oc1ccccc1C(=O)O")
+    probe_rc = cut_svc.get_cuts("retro_curated", "CC(=O)Oc1ccccc1C(=O)O")
+    print(f"  [BOOT] RDKit worker pool READY! (probe cuts: retrogen={len(probe_rg)}, retro_curated={len(probe_rc)})", flush=True)
     t_start = time.time()
 
     try:
-        # Process in batches of 16 tasks (16 * 4 = 64 concurrent episodes -> saturates H200 vLLM!)
-        batch_size = max(1, args.concurrency // max(1, args.k_scout))
         completed_since_upload = 0
+        task_queue = list(todo_rows)
+        q_idx = 0
+        # Track active per-task state in a continuous non-blocking streaming pool (ZERO batch barriers!)
+        task_runs: dict[str, list[dict[str, Any]]] = {}
+        task_meta: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {}
+        task_target_k: dict[str, int] = {}
+        task_promoted: set[str] = set()
+        inflight: dict[Any, str] = {}
+        max_inflight = max(8, args.concurrency)
+        last_heartbeat = time.time()
+
+        def _fill_pool(pool: ThreadPoolExecutor) -> None:
+            nonlocal q_idx
+            while len(inflight) < max_inflight and q_idx < len(task_queue):
+                tid, spec, row = task_queue[q_idx]
+                q_idx += 1
+                task_runs[tid] = []
+                task_meta[tid] = (spec, row)
+                task_target_k[tid] = args.k_scout
+                for k in range(args.k_scout):
+                    fut = pool.submit(
+                        run_single_episode,
+                        row,
+                        k,
+                        args.base_url,
+                        args.model,
+                        args.retrogen_cache_dir,
+                        cut_svc,
+                        args.max_turns,
+                    )
+                    inflight[fut] = tid
 
         with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
-            for b_start in range(0, len(todo_rows), batch_size):
-                batch = todo_rows[b_start : b_start + batch_size]
+            _fill_pool(pool)
+            print(f"  [{shard_tag}] Streaming started: {len(inflight)} episodes in-flight across {len(task_runs)} active tasks", flush=True)
 
-                # --- Phase 1: Scout rollouts (k_scout per task) ---
-                scout_futs = {}
-                for tid, spec, row in batch:
-                    for k in range(args.k_scout):
-                        fut = pool.submit(
-                            run_single_episode,
-                            row,
-                            k,
-                            args.base_url,
-                            args.model,
-                            args.retrogen_cache_dir,
-                            cut_svc,
-                            args.max_turns,
+            while inflight:
+                done_futs, _ = wait(inflight.keys(), timeout=30.0, return_when=FIRST_COMPLETED)
+                now = time.time()
+                if not done_futs:
+                    if now - last_heartbeat >= 29.0:
+                        print(
+                            f"  [{shard_tag} HEARTBEAT] {len(results)}/{len(shard_rows)} tasks done | "
+                            f"active_tasks={len(task_runs)} | inflight_eps={len(inflight)} | elapsed={now - t_start:.0f}s",
+                            flush=True,
                         )
-                        scout_futs[fut] = (tid, spec, row)
+                        last_heartbeat = now
+                    continue
 
-                by_tid: dict[str, list[dict[str, Any]]] = {tid: [] for tid, _, _ in batch}
-                row_map = {tid: (spec, row) for tid, spec, row in batch}
-                for fut in as_completed(scout_futs):
-                    tid, _, _ = scout_futs[fut]
-                    by_tid[tid].append(fut.result())
+                for fut in done_futs:
+                    tid = inflight.pop(fut)
+                    res_ep = fut.result()
+                    task_runs[tid].append(res_ep)
 
-                # --- Phase 2: Promote live tasks (min_promote..max_promote) to k_full ---
-                full_futs = {}
-                promoted_tids: set[str] = set()
-                if args.k_full > args.k_scout:
-                    for tid, _, _ in batch:
-                        s_passes = sum(1 for r in by_tid[tid] if r["passed"])
+                    # Check if this task completed its current phase (scout or full)
+                    n_have = len(task_runs[tid])
+                    n_want = task_target_k[tid]
+                    if n_have < n_want:
+                        continue
+
+                    # Scout phase complete -> decide immediately whether to promote to k_full!
+                    if n_want == args.k_scout and args.k_full > args.k_scout:
+                        s_passes = sum(1 for r in task_runs[tid] if r["passed"])
                         if args.min_promote <= s_passes <= args.max_promote:
-                            promoted_tids.add(tid)
-                            _, row = row_map[tid]
+                            task_promoted.add(tid)
+                            task_target_k[tid] = args.k_full
+                            _, row = task_meta[tid]
                             for k in range(args.k_scout, args.k_full):
-                                fut = pool.submit(
+                                nf = pool.submit(
                                     run_single_episode,
                                     row,
                                     k,
@@ -1110,55 +1152,60 @@ def main() -> None:
                                     cut_svc,
                                     args.max_turns,
                                 )
-                                full_futs[fut] = tid
-                    for fut in as_completed(full_futs):
-                        by_tid[full_futs[fut]].append(fut.result())
+                                inflight[nf] = tid
+                            continue
 
-                # Write batch records
-                with out_jsonl.open("a", encoding="utf-8") as fh:
-                    for tid, spec, row in batch:
-                        runs = sorted(by_tid[tid], key=lambda x: x["rollout_idx"])
-                        n_k = len(runs)
-                        n_pass = sum(1 for r in runs if r["passed"])
-                        n_sub = sum(1 for r in runs if r["submitted"])
-                        n_concise = sum(1 for r in runs if r["concise_ok"])
-                        rec = {
-                            "task_id": tid,
-                            "domain": spec["domain"],
-                            "family": spec["family"],
-                            "difficulty": spec.get("difficulty", 2),
-                            "reasoning_effort": row.get("reasoning_effort", "low"),
-                            "promoted": tid in promoted_tids,
-                            "k": n_k,
-                            "passes": n_pass,
-                            "pass_rate": round(n_pass / max(1, n_k), 4),
-                            "submits": n_sub,
-                            "concise_passes": sum(1 for r in runs if r["passed"] and r["concise_ok"]),
-                            "concise_rate": round(n_concise / max(1, n_k), 4),
-                            "avg_turns": round(sum(r["turns"] for r in runs) / max(1, n_k), 2),
-                            "avg_comp_tokens": round(sum(r["comp_tokens"] for r in runs) / max(1, n_k), 1),
-                            "details": Counter(r["detail"] for r in runs),
-                            "prompt": row["prompt"],
-                            "answer": row["answer"],
-                        }
+                    # Task completely finished -> record immediately!
+                    spec, row = task_meta.pop(tid)
+                    runs = sorted(task_runs.pop(tid), key=lambda x: x["rollout_idx"])
+                    task_target_k.pop(tid, None)
+                    n_k = len(runs)
+                    n_pass = sum(1 for r in runs if r["passed"])
+                    n_sub = sum(1 for r in runs if r["submitted"])
+                    n_concise = sum(1 for r in runs if r["concise_ok"])
+                    rec = {
+                        "task_id": tid,
+                        "domain": spec["domain"],
+                        "family": spec["family"],
+                        "difficulty": spec.get("difficulty", 2),
+                        "reasoning_effort": row.get("reasoning_effort", "low"),
+                        "promoted": tid in task_promoted,
+                        "k": n_k,
+                        "passes": n_pass,
+                        "pass_rate": round(n_pass / max(1, n_k), 4),
+                        "submits": n_sub,
+                        "concise_passes": sum(1 for r in runs if r["passed"] and r["concise_ok"]),
+                        "concise_rate": round(n_concise / max(1, n_k), 4),
+                        "avg_turns": round(sum(r["turns"] for r in runs) / max(1, n_k), 2),
+                        "avg_comp_tokens": round(sum(r["comp_tokens"] for r in runs) / max(1, n_k), 1),
+                        "details": Counter(r["detail"] for r in runs),
+                        "prompt": row["prompt"],
+                        "answer": row["answer"],
+                    }
+                    with out_jsonl.open("a", encoding="utf-8") as fh:
                         fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                        results.append(rec)
-                        completed_since_upload += 1
+                    results.append(rec)
+                    completed_since_upload += 1
 
-                # Live telemetry
-                in_2_5 = sum(1 for r in results if r["k"] == args.k_full and 2 <= r["passes"] <= 5)
-                in_3_5 = sum(1 for r in results if r["k"] == args.k_full and 3 <= r["passes"] <= 5)
-                el = time.time() - t_start
-                print(
-                    f"  [{shard_tag}] {len(results)}/{len(shard_rows)} done ({el:.0f}s) | "
-                    f"2-5/8={in_2_5} | 3-5/8={in_3_5} | promoted_batch={len(promoted_tids)}/{len(batch)}",
-                    flush=True,
-                )
+                    if len(results) % 10 == 0 or len(results) == len(shard_rows):
+                        in_2_5 = sum(1 for r in results if r["k"] == args.k_full and 2 <= r["passes"] <= 5)
+                        in_3_5 = sum(1 for r in results if r["k"] == args.k_full and 3 <= r["passes"] <= 5)
+                        el = time.time() - t_start
+                        rate = len(results) / max(0.01, el / 60.0)
+                        eta_m = (len(shard_rows) - len(results)) / max(0.01, rate)
+                        print(
+                            f"  [{shard_tag}] {len(results)}/{len(shard_rows)} done ({el:.0f}s, {rate:.1f} tasks/m, ETA {eta_m:.0f}m) | "
+                            f"2-5/8={in_2_5} | 3-5/8={in_3_5} | inflight={len(inflight)}",
+                            flush=True,
+                        )
+                        last_heartbeat = time.time()
 
-                if completed_since_upload >= args.upload_every:
-                    _write_summary(results, summary_json, shard_tag, args.k_full, time.time() - t_start)
-                    upload_shard(args.output_dir, args.hf_repo, args.hf_subdir, f"{shard_tag}_{len(results)}")
-                    completed_since_upload = 0
+                    if completed_since_upload >= args.upload_every:
+                        _write_summary(results, summary_json, shard_tag, args.k_full, time.time() - t_start)
+                        upload_shard(args.output_dir, args.hf_repo, args.hf_subdir, f"{shard_tag}_{len(results)}")
+                        completed_since_upload = 0
+
+                _fill_pool(pool)
 
         _write_summary(results, summary_json, shard_tag, args.k_full, time.time() - t_start)
         upload_shard(args.output_dir, args.hf_repo, args.hf_subdir, f"{shard_tag}_FINAL")
