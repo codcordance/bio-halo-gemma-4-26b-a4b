@@ -147,6 +147,15 @@ print("EVAL_UPLOAD_COMPLETE (${phase}): hf_jobs_evals/${RUN_TAG}", flush=True)
 PY
 }
 
+if has_suite "diagnostic_sweep"; then
+  echo "=== [3d/7] Running Stratified Weakness & Effort Diagnostic Sweep (LAB-250 med/high + Retro50 med/high + Official RetroEnv-Curated 60 low/med) ==="
+  python3 /workspace/bio_posttrain/training/hf_jobs/run_stage6_diagnostic_sweep.py \
+    --base-url http://127.0.0.1:8000/v1 \
+    --model "${SERVED_NAME}" \
+    --output-dir "${OUT_DIR}/diagnostic_sweep" \
+    --run-tag "${RUN_TAG}"
+fi
+
 # Run LAB-Bench FIRST (~8-10 min -> fast verified upload!), then RetroBench/MolBio/RetroGen, then BioLab, then BixBench!
 if has_suite "labbench_off"; then
   echo "=== [3a/7] Running LAB-Bench OOD (1,460 Qs, effort=off, max_tokens=4096, conc=128) ==="

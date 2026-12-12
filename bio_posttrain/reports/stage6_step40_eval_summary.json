@@ -110,9 +110,64 @@
       "delta_vs_stage5_pp": 7.40
     }
   },
+  "labbench_effort_low_tb6144": {
+    "conditions": "HF Jobs 1xH200 local vLLM bf16, T=0.6, max_tokens=8192, thinking_token_budget=6144, conc=64, 0 errors",
+    "stage6_step40": {
+      "job_id": "Justin-rbr/6b1ca0b9cc12545d6563bf91",
+      "overall_accuracy_pct": 38.36,
+      "macro_accuracy_pct": 38.4,
+      "none_count": 278,
+      "parsed_accuracy_pct": 47.38,
+      "elapsed_sec": 2412.5,
+      "by_subset": {
+        "CloningScenarios": {"n": 33, "accuracy_pct": 12.12, "none": 22, "parsed_acc_pct": 36.36},
+        "ProtocolQA": {"n": 108, "accuracy_pct": 66.67, "none": 0, "parsed_acc_pct": 66.67},
+        "SeqQA": {"n": 600, "accuracy_pct": 40.67, "none": 228, "parsed_acc_pct": 65.59},
+        "LitQA2": {"n": 199, "accuracy_pct": 42.71, "none": 1, "parsed_acc_pct": 42.93},
+        "DbQA": {"n": 520, "accuracy_pct": 29.81, "none": 27, "parsed_acc_pct": 31.44}
+      }
+    },
+    "stage3_step55_apples_to_apples": {
+      "job_id": "Justin-rbr/6b1ca0ba83f78225c49f6b37",
+      "overall_accuracy_pct": 37.33,
+      "macro_accuracy_pct": 36.14,
+      "by_subset": {
+        "CloningScenarios": {"n": 33, "accuracy_pct": 6.06},
+        "ProtocolQA": {"n": 108, "accuracy_pct": 63.89},
+        "SeqQA": {"n": 600, "accuracy_pct": 40.17},
+        "LitQA2": {"n": 199, "accuracy_pct": 41.71},
+        "DbQA": {"n": 520, "accuracy_pct": 28.85}
+      }
+    }
+  },
+  "retrobench_150_max_turns_25_tb6144": {
+    "conditions": "HF Jobs 1xH200 local vLLM bf16, T=0.6, max_turns=25, max_tokens=8192, thinking_token_budget=6144, official ref_steps parity",
+    "stage6_step40": {
+      "job_id": "Justin-rbr/6b1ca0b9cc12545d6563bf91",
+      "pass": 40,
+      "total": 150,
+      "pct": 26.67,
+      "submitted": 150,
+      "submit_rate_pct": 100.0,
+      "avg_turns": 9.6,
+      "cumulative_pass_pct_by_turn": {"le_10": 24.0, "le_12": 24.67, "le_16": 26.67, "le_20": 26.67, "le_25": 26.67},
+      "elapsed_sec": 1284.8
+    },
+    "stage3_step55_apples_to_apples": {
+      "job_id": "Justin-rbr/6b1ca0ba83f78225c49f6b37",
+      "pass": 39,
+      "total": 150,
+      "pct": 26.0,
+      "submitted": 141,
+      "submit_rate_pct": 94.0,
+      "avg_turns": 13.1,
+      "cumulative_pass_pct_by_turn": {"le_10": 22.0, "le_12": 22.67, "le_16": 24.67, "le_20": 24.67, "le_25": 26.0},
+      "elapsed_sec": 1728.3
+    }
+  },
   "pending_unthrottled_ood_evals": {
-    "retrobench_150_max_turns_25": "Ready to run (~10 min after fixing RDKit ProcessPoolExecutor 16-worker parallelism in run_all_evals_local.py) on Justin HF Jobs ($150).",
-    "labbench_effort_low_t06_12k": "Ready to run (T=0.6, max_tokens=12288) apples-to-apples on stage6-step40 & stage3@step-55 on Justin HF Jobs ($150).",
-    "bixbench_205": "Ready to run on Justin HF Jobs ($150) with Nebius gemma-3-27b-it judge."
+    "bixbench_205": "Running on Justin-rbr/6b1ca0b9cc12545d6563bf91 (max_turns=25, max_tokens=8192, tb=6144, T=0.6, Nebius gemma-3-27b-it judge).",
+    "base_apples_to_apples": "Running on Justin-rbr/6b1cb09483f78225c49f974f (LAB-Bench low tb=6144 + RetroBench-150 25t tb=6144).",
+    "diagnostic_effort_and_retroenv_curated": "Launching stratified LAB-250 med/high + Retro50 med/high + Official LiteFold/RetroEnv-Curated 60 low/med on Justin-rbr."
   }
 }
