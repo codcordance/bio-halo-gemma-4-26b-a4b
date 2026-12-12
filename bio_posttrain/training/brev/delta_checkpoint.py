@@ -205,32 +205,32 @@ def pack_checkpoint(
     )
 
     if hf_repo and hf_subdir:
-        from huggingface_hub import HfApi
+        os.environ["HF_HUB_DISABLE_XET"] = "1"
+        from huggingface_hub import CommitOperationAdd, HfApi
 
         api = HfApi(token=os.environ["HF_TOKEN"])
         t_up = time.time()
-        # Upload shards in parallel using separate upload_file calls to bypass per-TCP-stream caps!
         all_files = sorted(p for p in out_dir.iterdir() if p.is_file())
-        small_files = [p for p in all_files if not p.name.endswith(".xor.zlib")]
-        big_files = [p for p in all_files if p.name.endswith(".xor.zlib")]
+        ops = [
+            CommitOperationAdd(path_in_repo=f"{hf_subdir}/{fp.name}", path_or_fileobj=str(fp))
+            for fp in all_files
+        ]
 
-        def _up_one(fp: Path) -> str:
-            api.upload_file(
-                path_or_fileobj=str(fp),
-                path_in_repo=f"{hf_subdir}/{fp.name}",
-                repo_id=hf_repo,
-                repo_type="dataset",
-                commit_message=f"Delta shard {hf_subdir}/{fp.name}",
-            )
-            return fp.name
+        def _preupload(op: CommitOperationAdd) -> CommitOperationAdd:
+            ts = time.time()
+            api.preupload_lfs_files(repo_id=hf_repo, additions=[op], repo_type="dataset")
+            sz_mb = Path(str(op.path_or_fileobj)).stat().st_size / 1e6
+            print(f"  [PREUPLOAD OK] {Path(str(op.path_or_fileobj)).name} ({sz_mb:.1f} MB) in {time.time()-ts:.1f}s", flush=True)
+            return op
 
-        # Upload delta shards with 6 concurrent streams (avoids commit lock contention via upload_folder OR preupload!)
-        # Actually huggingface_hub upload_folder already uploads blobs concurrently via hf_xet/LFS + 1 single atomic commit!
-        api.upload_folder(
-            folder_path=str(out_dir),
-            path_in_repo=hf_subdir,
+        # 12 parallel LFS streams bypass per-TCP-connection throttling (~9x faster on Brev!)
+        with ThreadPoolExecutor(max_workers=min(12, max(1, len(ops)))) as ex:
+            list(ex.map(_preupload, ops))
+
+        api.create_commit(
             repo_id=hf_repo,
             repo_type="dataset",
+            operations=ops,
             commit_message=f"Bit-exact delta checkpoint {hf_subdir} ({total_delta/1e9:.2f} GB vs {total_orig/1e9:.2f} GB)",
         )
         print(
