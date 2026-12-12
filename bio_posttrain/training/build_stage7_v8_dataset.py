@@ -21,14 +21,14 @@ from pathlib import Path
 import random
 from typing import Any
 
-# Target train pool (~490-510 pure 2-5/8 multi-effort tasks -> ~2.5 epochs across ~80 Brev steps!)
+# Target train pool (~455 pure 2-5/8 multi-effort tasks -> ~2.1 epochs across ~60 Brev steps!)
 DEFAULT_DOMAIN_QUOTAS: dict[str, int] = {
-    "retro_curated": 200,  # Official LiteFold/RetroEnv-Curated train format (highest upside!)
-    "bix_notebook": 120,   # BixBench-realistic Python/R notebooks (incl. V13 hard multi-file)
-    "lab_reasoning": 100,  # SeqQA/Cloning V4 + DbQA/ProtocolQA + post-<channel|> conciseness
-    "molbio": 80,          # d2/d3 MolBio + V7 (fixes d1/d3 gap + anti-forgetting)
-    "retrogen": 80,        # 3-step/4-step/bugfix RetroGen (preserves & raises RetroBench-150)
-    "biolab": 40,          # hic_audit + unseen remy_v7 (preserves 74.07% BioLab record!)
+    "retro_curated": 155,  # Official LiteFold/RetroEnv-Curated train format (~33% share, ~97% in 3-5/8!)
+    "bix_notebook": 180,   # Keep ALL ~110 hard BixBench RNA-seq + Genomics VCF/GFF notebooks (~23% share!)
+    "lab_reasoning": 100,  # SeqQA/Cloning V4 + DbQA/ProtocolQA + post-<channel|> conciseness (~14.5%)
+    "molbio": 80,          # d2/d3 MolBio + V7 (fixes d1/d3 gap + anti-forgetting, ~15%)
+    "retrogen": 80,        # 3-step/4-step/bugfix RetroGen (preserves & raises RetroBench-150, ~12%)
+    "biolab": 40,          # hic_audit (preserves 74.07% BioLab record, ~3%)
 }
 
 EFFORT_ORDER = ("low", "medium", "high")
