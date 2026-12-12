@@ -231,6 +231,28 @@
       "avg_turns": 9.72,
       "by_tier": {"easy": 41.18, "medium": 5.88, "hard": 18.75},
       "fail_reasons": {"pass": 11, "invalid_cut": 28, "non_stock_leaf": 9, "parse_error": 2}
+    },
+    "official_retroenv_curated_60_low": {
+      "benchmark": "LiteFold/RetroEnv-Curated official test split (20 easy / 20 medium / 20 hard)",
+      "effort": "low",
+      "thinking_token_budget": 6144,
+      "max_tokens": 8192,
+      "max_turns": 30,
+      "pass": 2,
+      "total": 60,
+      "pct": 3.33,
+      "submit_rate_pct": 98.33,
+      "avg_turns": 10.75,
+      "by_tier": {"easy": 0.0, "medium": 10.0, "hard": 0.0},
+      "fail_reasons": {
+        "pass": 2,
+        "root_mismatch": 45,
+        "non_stock_leaf": 6,
+        "invalid_reaction": 4,
+        "schema_empty_precursors": 1,
+        "invalid_prec_smiles": 1,
+        "no_emit": 1
+      }
     }
   },
   "bixbench_205_open_answer_tb6144": {
