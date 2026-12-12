@@ -35,21 +35,41 @@ import types
 from typing import Any
 import uuid
 
-from halo.environments.episodes.episode_keys import (
-    ANSWER_KEY,
-    COMPLETED_KEY,
-    EPISODE_SLICES_KEY,
-)
-from halo.environments.episodes.episode_scoring import EpisodeGrade
-from halo.environments.episodes.messages import Message, StepOutcome, Trajectory
-from halo.environments.protocols.native_tool_use import NativeToolUseEnvironment
-from halo.environments.registry import register_environment
-from halo.environments.tools.definitions import (
-    NativeTool,
-    NativeToolRegistry,
-    ToolCallRefused,
-    ToolParameter,
-)
+try:
+    from halo.environments.episodes.episode_keys import (
+        ANSWER_KEY,
+        COMPLETED_KEY,
+        EPISODE_SLICES_KEY,
+    )
+    from halo.environments.episodes.episode_scoring import EpisodeGrade
+    from halo.environments.episodes.messages import Message, StepOutcome, Trajectory
+    from halo.environments.protocols.native_tool_use import NativeToolUseEnvironment
+    from halo.environments.registry import register_environment
+    from halo.environments.tools.definitions import (
+        NativeTool,
+        NativeToolRegistry,
+        ToolCallRefused,
+        ToolParameter,
+    )
+except ModuleNotFoundError:
+    # Standalone evaluation containers (without Halo training package installed) only
+    # import pure environment helpers (_canon, _atom_economy, load_*_runtime).
+    ANSWER_KEY = "answer"
+    COMPLETED_KEY = "completed"
+    EPISODE_SLICES_KEY = "episode_slices"
+    EpisodeGrade = Any  # type: ignore[misc,assignment]
+    Message = Any  # type: ignore[misc,assignment]
+    StepOutcome = Any  # type: ignore[misc,assignment]
+    Trajectory = Any  # type: ignore[misc,assignment]
+    NativeToolUseEnvironment = object  # type: ignore[misc,assignment]
+
+    def register_environment(*_args: Any, **_kwargs: Any):  # type: ignore[misc]
+        return lambda cls: cls
+
+    NativeTool = Any  # type: ignore[misc,assignment]
+    NativeToolRegistry = Any  # type: ignore[misc,assignment]
+    ToolCallRefused = RuntimeError  # type: ignore[misc,assignment]
+    ToolParameter = Any  # type: ignore[misc,assignment]
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BIOLAB_DIR = REPO_ROOT / "bio_posttrain" / "envs" / "biolab"
