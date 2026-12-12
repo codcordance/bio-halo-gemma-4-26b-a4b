@@ -35,9 +35,9 @@ mkdir -p "${OUT_DIR}" /tmp/vllm_eval_logs /workspace/jinja-templates/gemma4
 
 echo "=== [1/7] Bootstrapping tools, syncing bio_posttrain code, extracting /opt/vllm-venv & downloading ${MODEL_REPO}@${MODEL_REV} ==="
 export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
-if ! command -v python3.12 >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1 || ! command -v gcc >/dev/null 2>&1; then
+if ! command -v python3.12 >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1 || ! command -v gcc >/dev/null 2>&1 || ! command -v ninja >/dev/null 2>&1; then
   apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-    python3 python3.12 python3.12-venv python3.12-dev curl ca-certificates gcc g++ libnuma1 >/dev/null
+    python3 python3.12 python3.12-venv python3.12-dev curl ca-certificates gcc g++ libnuma1 ninja-build >/dev/null
 fi
 SYS_PY312="$(command -v python3.12)"
 if ! command -v python3 >/dev/null 2>&1; then
