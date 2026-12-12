@@ -22,6 +22,9 @@ HF_DATA_REPO="${HF_DATA_REPO:-hackhalogemmabio/halo-ft-gemma-bio-datasets}"
 INIT_REV="${INIT_REV:-stage6-step40}"
 STEP_OFFSET="${STEP_OFFSET:-0}"
 MAX_STEPS="${MAX_STEPS:-45}"
+SAVE_STEPS="${SAVE_STEPS:-5}"
+EVAL_STEPS="${EVAL_STEPS:-15}"
+EVAL_ON_START="${EVAL_ON_START:-false}"
 LEARNING_RATE="${LEARNING_RATE:-8.0e-07}"
 SEED="${SEED:-701}"
 EXTRA_HALO_ARGS="${EXTRA_HALO_ARGS:-}"
@@ -31,7 +34,7 @@ mkdir -p "${DATA_DIR}/checkpoints" "${DATA_DIR}/hf_jobs_cache" "${DATA_DIR}/stag
 echo "=== [Brev 1/4] Pulling Halo 1.3.0 Docker image (${HALO_IMAGE}) ==="
 docker pull "${HALO_IMAGE}"
 
-echo "=== [Brev 2/4] Downloading model (${HF_MODEL_REPO}@${INIT_REV}), Stage 7 V8 dataset, RetroGen & RetroEnv-Curated caches ==="
+echo "=== [Brev 2/4] Downloading model (${HF_MODEL_REPO}@${INIT_REV}), prebuilt vLLM venv, Stage 7 V8 dataset, RetroGen & RetroEnv-Curated caches ==="
 docker run --rm \
   -e HF_TOKEN="${HF_TOKEN}" \
   -e HF_HUB_ENABLE_HF_TRANSFER=1 \
@@ -52,11 +55,15 @@ if not (Path(model_local) / "config.json").exists():
 else:
     print(f"Model already cached at {model_local}", flush=True)
 
-print("Downloading stage7_curriculum_v8 + retrogen_v1 caches...", flush=True)
+print("Downloading vllm_0320_halo_venv.tar.gz + stage7_curriculum_v8 + retrogen_v1 caches...", flush=True)
 snapshot_download(
     repo_id="${HF_DATA_REPO}",
     repo_type="dataset",
-    allow_patterns=["stage7_curriculum_v8/*", "hf_jobs_cache/retrogen_v1/*"],
+    allow_patterns=[
+        "hf_jobs_cache/vllm_0320_halo_venv.tar.gz",
+        "stage7_curriculum_v8/*",
+        "hf_jobs_cache/retrogen_v1/*",
+    ],
     local_dir="/data",
     token=tok,
     max_workers=8,
@@ -84,19 +91,33 @@ export TOKENIZERS_PARALLELISM=false
 export PYTHONPATH="/workspace:${PYTHONPATH:-}"
 export RETRO_CURATED_CACHE_DIR="/data/retro_curated"
 
-# Install R + lifelines + biopython + rdkit if missing inside Halo image
-if ! command -v Rscript >/dev/null 2>&1; then
-  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq r-base-core >/dev/null
+# Extract prebuilt vLLM 0.32.0 + Halo NCCL weight-sync patches (/opt/vllm-venv, /opt/vllm_patches, /opt/nccl_compat)
+TARBALL="/data/hf_jobs_cache/vllm_0320_halo_venv.tar.gz"
+if [ ! -x /opt/vllm-venv/bin/vllm ]; then
+  echo "Extracting ${TARBALL} to / ..."
+  tar -xzf "${TARBALL}" -C /
 fi
-python3 -c "import rdkit, Bio, statsmodels, lifelines" 2>/dev/null || \
-  uv pip install --system --break-system-packages --quiet biopython rdkit statsmodels scipy scikit-learn lifelines
+
+# Install R (with survival + ape) + Python bio/chem packages if missing inside Halo image
+if ! command -v Rscript >/dev/null 2>&1 || ! Rscript -e "library(survival); library(ape)" >/dev/null 2>&1; then
+  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends r-base-core r-cran-survival r-cran-ape >/dev/null
+fi
+python3 -c "import rdkit, Bio, statsmodels, lifelines, pandas, sklearn" 2>/dev/null || \
+  uv pip install --system --break-system-packages --quiet biopython rdkit statsmodels scipy scikit-learn pandas lifelines
 
 MODEL_DIR="/data/checkpoints/${INIT_REV}"
 OUT_DIR="/data/checkpoints/stage7-env-grpo-v8-off${STEP_OFFSET}"
 mkdir -p "${OUT_DIR}" /tmp/vllm_logs
+rm -f /tmp/trainer_done
 
-# Auto-detect NCCL library for vLLM weight-transfer parity
-VLLM_NCCL_SO="$(python3 -c 'import torch, glob, os; p=glob.glob(os.path.join(os.path.dirname(torch.__file__), "..", "nvidia", "nccl", "lib", "libnccl.so.2")); print(p[0] if p else "")')"
+# Auto-detect NCCL library INSIDE /opt/vllm-venv for vLLM weight-transfer parity
+VLLM_NCCL_SO="$(python3 -c 'from pathlib import Path; c=list(Path("/opt/vllm-venv").rglob("libnccl.so.2")); assert c, "libnccl.so.2 missing in /opt/vllm-venv"; print(c[0])')"
+echo "Using VLLM_NCCL_SO=${VLLM_NCCL_SO}"
+
+# Ensure tokenizer files exist in MODEL_DIR (fallback to stage3 step-55 if save_only_model omitted any)
+if [ ! -f "${MODEL_DIR}/tokenizer.json" ]; then
+  python3 -c 'from transformers import AutoTokenizer; tok=AutoTokenizer.from_pretrained("hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3", revision="step-55"); tok.save_pretrained("'"${MODEL_DIR}"'")'
+fi
 
 cleanup() {
   kill "${WATCHER_PID:-}" "${VLLM0_PID:-}" "${VLLM1_PID:-}" 2>/dev/null || true
@@ -196,21 +217,29 @@ def push_ckpt(c: Path) -> None:
     shutil.rmtree(stage, ignore_errors=True)
 
 while True:
-    time.sleep(20)
-    if not out_dir.exists():
-        continue
-    for c in sorted(out_dir.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[-1])):
-        if c.name in uploaded or not (c / "trainer_state.json").exists():
-            continue
-        time.sleep(10)
-        try:
-            push_ckpt(c)
-        except Exception as exc:
-            print(f"[WATCHER ERR] {c.name}: {exc}", flush=True)
+    done_flag = Path("/tmp/trainer_done").exists()
+    if out_dir.exists():
+        for c in sorted(out_dir.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[-1])):
+            if c.name in uploaded:
+                continue
+            ts = c / "trainer_state.json"
+            idx = c / "model.safetensors.index.json"
+            if not (ts.exists() and idx.exists()):
+                continue
+            if not done_flag and (time.time() - ts.stat().st_mtime) < 10.0:
+                continue
+            try:
+                push_ckpt(c)
+            except Exception as exc:
+                print(f"[WATCHER ERR] {c.name}: {exc}", flush=True)
+    if done_flag:
+        print(f"[WATCHER {time.strftime('%H:%M:%S')}] Trainer finished & all checkpoints flushed ({len(uploaded)} uploaded). Exiting.", flush=True)
+        break
+    time.sleep(15)
 PY
 WATCHER_PID=$!
 
-echo "Launching Halo 1.3.0 EP=4 Online Env-GRPO on GPUs 0-3 (max_steps=${MAX_STEPS}, lr=${LEARNING_RATE}, seed=${SEED})..."
+echo "Launching Halo 1.3.0 EP=4 Online Env-GRPO on GPUs 0-3 (max_steps=${MAX_STEPS}, save_steps=${SAVE_STEPS}, eval_steps=${EVAL_STEPS}, eval_on_start=${EVAL_ON_START}, lr=${LEARNING_RATE}, seed=${SEED})..."
 cd /workspace
 set +e
 CUDA_VISIBLE_DEVICES=0,1,2,3 \
@@ -223,13 +252,18 @@ torchrun --nproc_per_node=4 \
   --model_name_or_path="${MODEL_DIR}" \
   --output_dir="${OUT_DIR}" \
   --max_steps="${MAX_STEPS}" \
+  --save_steps="${SAVE_STEPS}" \
+  --eval_steps="${EVAL_STEPS}" \
+  --eval_on_start="${EVAL_ON_START}" \
+  --save_total_limit=3 \
   --learning_rate="${LEARNING_RATE}" \
   --seed="${SEED}" \
   ${EXTRA_HALO_ARGS}
 RC=$?
 set -e
-echo "Trainer exited with code=${RC}; giving checkpoint watcher 45s to flush final checkpoint..."
-sleep 45
+echo "Trainer exited with code=${RC}; signaling watcher and waiting for final HF checkpoint upload..."
+touch /tmp/trainer_done
+wait "${WATCHER_PID}" || true
 exit "${RC}"
 EOF
 chmod +x "${DATA_DIR}/_in_container_stage7.sh"
@@ -241,6 +275,9 @@ docker run --rm --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=6710886
   -e INIT_REV="${INIT_REV}" \
   -e STEP_OFFSET="${STEP_OFFSET}" \
   -e MAX_STEPS="${MAX_STEPS}" \
+  -e SAVE_STEPS="${SAVE_STEPS}" \
+  -e EVAL_STEPS="${EVAL_STEPS}" \
+  -e EVAL_ON_START="${EVAL_ON_START}" \
   -e LEARNING_RATE="${LEARNING_RATE}" \
   -e SEED="${SEED}" \
   -e EXTRA_HALO_ARGS="${EXTRA_HALO_ARGS}" \
