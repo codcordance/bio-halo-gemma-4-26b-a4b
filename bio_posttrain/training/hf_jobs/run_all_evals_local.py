@@ -260,14 +260,13 @@ RETRO_SYS = (
 )
 
 
-def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, prompt: str, excluded: set[str], ref_steps: list[dict], family: str, task_meta: dict, temperature: float, seed: int, hide_stock: bool = False, search_cap: int = 6, max_turns: int = 25, max_tokens: int = 8192) -> dict:
+def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, prompt: str, excluded: set[str], ref_steps: list[dict], family: str, task_meta: dict, temperature: float, seed: int, hide_stock: bool = False, search_cap: int = 6, max_turns: int = 25, max_tokens: int = 8192, cut_fn=None) -> dict:
     from rdkit import Chem
     from rdkit.Chem import Descriptors, rdMolDescriptors
 
-    def search_cuts(psmi: str, max_res: int) -> dict:
-        cs = _canon(psmi)
-        if not cs:
-            return {"error": f"Invalid SMILES: {psmi}"}
+    def _get_cuts(cs: str) -> list[dict]:
+        if cut_fn is not None:
+            return cut_fn(cs)
         with rt["lock"]:
             cached = rt["cut_cache"].get(cs)
             if cached is None:
@@ -275,7 +274,7 @@ def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, pro
                 cuts, seen = [], set()
                 for _, freq, rxn in rt["templates"]:
                     try:
-                        ps = rxn.RunReactants((mp,))
+                        ps = rxn.RunReactants((mp,), maxProducts=64)
                     except Exception:
                         continue
                     for tup in ps:
@@ -298,6 +297,13 @@ def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, pro
                         break
                 rt["cut_cache"][cs] = cuts
                 cached = cuts
+        return cached
+
+    def search_cuts(psmi: str, max_res: int) -> dict:
+        cs = _canon(psmi)
+        if not cs:
+            return {"error": f"Invalid SMILES: {psmi}"}
+        cached = _get_cuts(cs)
         out = []
         for c in cached[: max(1, min(12, max_res))]:
             it = dict(c)
@@ -317,8 +323,8 @@ def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, pro
         key = sorted(rcs)
         ok = any(st["product"] == pc and sorted(st["reactants"]) == key for st in ref_steps)
         if not ok:
-            search_cuts(pc, 16)
-            ok = any(sorted(c["reactants"]) == key for c in rt["cut_cache"].get(pc, []))
+            cuts = _get_cuts(pc)
+            ok = any(sorted(c["reactants"]) == key for c in cuts)
         ss = {r: (r in rt["stock"] and r not in excluded) for r in rcs}
         return {"valid": ok, "product": pc, "reactants": rcs, "atom_economy_pct": _atom_economy(pc, rcs), "stock_status": ss, "all_in_stock": all(ss.values()), "excluded_reactants_used": [r for r in rcs if r in excluded]}
 
@@ -416,68 +422,132 @@ def _run_retro_episode(rt: dict, base_url: str, model: str, target_smi: str, pro
     return {"family": family, "passed": int(passed), "submitted": int(submitted), "turns": turns_used}
 
 
-_WORKER_RT: dict | None = None
+_WORKER_TPLS: list | None = None
 
 
-def _init_retro_worker(data_dir: str) -> None:
-    global _WORKER_RT
-    _WORKER_RT = load_retrogen_runtime(data_dir)
+def _init_rdkit_worker(data_dir: str) -> None:
+    global _WORKER_TPLS
+    from rdkit import RDLogger
+    from rdkit.Chem import AllChem
+    RDLogger.DisableLog("rdApp.*")
+    raw_tpls = json.loads((Path(data_dir) / "top_templates.json").read_text())
+    _WORKER_TPLS = [(t["smarts"], t["freq"], AllChem.ReactionFromSmarts(t["smarts"])) for t in raw_tpls[:600]]
 
 
-def _worker_retrogen_one(args: tuple) -> dict:
-    base_url, model, fam, diff, t_idx, eval_seed, max_turns, max_tokens = args
-    assert _WORKER_RT is not None
-    rt = _WORKER_RT
-    pool = rt["pools"][fam]
-    task = pool[t_idx % len(pool)]
-    t = task["target_smiles"]
-    excl = set(task.get("excluded_stock") or [])
-    hide = fam in ("retro_partner_blind_hard", "retro_green_multi_excl_hard", "retro_curriculum_3step_hard")
-    cap = 0 if (fam == "retro_partner_blind_hard" and diff >= 3) else max(10, max_turns)
-    prompt = f"Task: {fam} (Difficulty {diff}/3)\nTarget SMILES: `{t}`\n"
-    if excl:
-        prompt += f"Excluded stock SMILES (MUST NOT USE): {sorted(excl)}\n"
-    if task.get("min_atom_economy"):
-        prompt += f"Minimum average atom economy: {task['min_atom_economy']}%\n"
-    if task.get("given_reactant"):
-        prompt += f"Required coupling partner in final step: `{task['given_reactant']}`\n"
-    if task.get("broken_steps"):
-        prompt += f"Broken route to diagnose and repair: {json.dumps(task['broken_steps'])}\n"
-    prompt += "Plan a complete stock-grounded retrosynthetic route and submit via `emit_route`."
-    return _run_retro_episode(rt, base_url, model, t, prompt, excl, task.get("reference_steps") or [], fam, task, 0.7, eval_seed, hide_stock=hide, search_cap=cap, max_turns=max_turns, max_tokens=max_tokens)
+def _rdkit_compute_cuts(cs: str) -> list[dict]:
+    from rdkit import Chem
+    assert _WORKER_TPLS is not None
+    mp = Chem.MolFromSmiles(cs)
+    if mp is None:
+        return []
+    cuts, seen = [], set()
+    for _, freq, rxn in _WORKER_TPLS:
+        try:
+            ps = rxn.RunReactants((mp,), maxProducts=64)
+        except Exception:
+            continue
+        for tup in ps:
+            try:
+                rcs, ok = [], True
+                for m in tup:
+                    Chem.SanitizeMol(m)
+                    rc = Chem.MolToSmiles(m, canonical=True)
+                    if "." in rc or rc == cs:
+                        ok = False
+                        break
+                    rcs.append(rc)
+                key = tuple(sorted(rcs))
+                if ok and key not in seen:
+                    seen.add(key)
+                    cuts.append({"reactants": list(key), "patent_freq": freq, "atom_economy_pct": _atom_economy(cs, list(key))})
+            except Exception:
+                continue
+        if len(cuts) >= 16:
+            break
+    return cuts
 
 
-def _worker_retrobench_one(args: tuple) -> dict:
-    base_url, model, idx, raw_smiles, max_turns, max_tokens = args
-    assert _WORKER_RT is not None
-    rt = _WORKER_RT
-    t = _canon(raw_smiles)
-    prompt = f"Task: Official RetroBench Test Synthesis\nTarget SMILES: `{t}`\nPlan a complete stock-grounded retrosynthetic route from purchasable leaves to `{t}` using the tools and call `emit_route`."
-    res = _run_retro_episode(rt, base_url, model, t, prompt, set(), [], "retrobench_test", {}, 0.2, 42 + idx, hide_stock=False, search_cap=max(16, max_turns), max_turns=max_turns, max_tokens=max_tokens)
-    res["task_idx"] = idx
-    res["target_smiles"] = t
-    return res
+class _SharedCutService:
+    """Thread-safe RDKit cut cache backed by a multi-core ProcessPoolExecutor.
+
+    Allows 64+ concurrent vLLM episode threads while parallelizing RDKit C++ SMARTS
+    matching across 16 CPU cores and deduplicating identical intermediate SMILES.
+    """
+
+    def __init__(self, data_dir: str, n_workers: int = 16) -> None:
+        self._lock = __import__("threading").Lock()
+        self._cache: dict[str, list[dict]] = {}
+        self._inflight: dict[str, Any] = {}
+        self._pool = ProcessPoolExecutor(
+            max_workers=min(n_workers, max(1, (os.cpu_count() or 16) - 2)),
+            initializer=_init_rdkit_worker,
+            initargs=(data_dir,),
+        )
+
+    def get_cuts(self, cs: str) -> list[dict]:
+        with self._lock:
+            if cs in self._cache:
+                return self._cache[cs]
+            fut = self._inflight.get(cs)
+            if fut is None:
+                fut = self._pool.submit(_rdkit_compute_cuts, cs)
+                self._inflight[cs] = fut
+        try:
+            cuts = fut.result(timeout=60)
+        except Exception:
+            cuts = []
+        with self._lock:
+            self._cache[cs] = cuts
+            self._inflight.pop(cs, None)
+        return cuts
+
+    def shutdown(self) -> None:
+        self._pool.shutdown(wait=False, cancel_futures=True)
 
 
-def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 16, max_turns: int = 20, max_tokens: int = 8192) -> dict:
+def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 48, max_turns: int = 20, max_tokens: int = 8192) -> dict:
     data_dir = "/data/hf_jobs_cache/retrogen_v1"
+    rt = load_retrogen_runtime(data_dir)
     manifest = [t for t in build_heldout_manifest() if t.suite == "retrogen"]
-    jobs = [(base_url, model, spec.family, spec.difficulty, spec.index, s, max_turns, max_tokens) for s in seeds for spec in manifest]
+    jobs = [(spec, s) for s in seeds for spec in manifest]
+
+    cut_svc = _SharedCutService(data_dir, n_workers=16)
+
+    def _one(spec, eval_seed: int) -> dict:
+        pool = rt["pools"][spec.family]
+        task = pool[spec.index % len(pool)]
+        t = task["target_smiles"]
+        excl = set(task.get("excluded_stock") or [])
+        hide = spec.family in ("retro_partner_blind_hard", "retro_green_multi_excl_hard", "retro_curriculum_3step_hard")
+        cap = 0 if (spec.family == "retro_partner_blind_hard" and spec.difficulty >= 3) else max(10, max_turns)
+        prompt = f"Task: {spec.family} (Difficulty {spec.difficulty}/3)\nTarget SMILES: `{t}`\n"
+        if excl:
+            prompt += f"Excluded stock SMILES (MUST NOT USE): {sorted(excl)}\n"
+        if task.get("min_atom_economy"):
+            prompt += f"Minimum average atom economy: {task['min_atom_economy']}%\n"
+        if task.get("given_reactant"):
+            prompt += f"Required coupling partner in final step: `{task['given_reactant']}`\n"
+        if task.get("broken_steps"):
+            prompt += f"Broken route to diagnose and repair: {json.dumps(task['broken_steps'])}\n"
+        prompt += "Plan a complete stock-grounded retrosynthetic route and submit via `emit_route`."
+        return _run_retro_episode(rt, base_url, model, t, prompt, excl, task.get("reference_steps") or [], spec.family, task, 0.7, eval_seed, hide_stock=hide, search_cap=cap, max_turns=max_turns, max_tokens=max_tokens, cut_fn=cut_svc.get_cuts)
 
     rows = []
     t0 = time.time()
-    n_workers = min(concurrency, max(1, (os.cpu_count() or 16) - 2))
     res_path = out_dir / "retrogen_rows.jsonl"
-    with ProcessPoolExecutor(max_workers=n_workers, initializer=_init_retro_worker, initargs=(data_dir,)) as pool:
-        futs = [pool.submit(_worker_retrogen_one, j) for j in jobs]
-        for i, f in enumerate(as_completed(futs), 1):
-            r = f.result()
-            rows.append(r)
-            with res_path.open("a", encoding="utf-8") as fp:
-                fp.write(json.dumps(r) + "\n")
-            if i % 18 == 0 or i == len(jobs):
-                ok = sum(x["passed"] for x in rows)
-                print(f"  RetroGen {i}/{len(jobs)}: {ok}/{i} ({100*ok/i:.1f}%) [{time.time()-t0:.0f}s]", flush=True)
+    try:
+        with ThreadPoolExecutor(max_workers=concurrency) as pool:
+            futs = [pool.submit(_one, sp, s) for sp, s in jobs]
+            for i, f in enumerate(as_completed(futs), 1):
+                r = f.result()
+                rows.append(r)
+                with res_path.open("a", encoding="utf-8") as fp:
+                    fp.write(json.dumps(r) + "\n")
+                if i % 18 == 0 or i == len(jobs):
+                    ok = sum(x["passed"] for x in rows)
+                    print(f"  RetroGen {i}/{len(jobs)}: {ok}/{i} ({100*ok/i:.1f}%) [{time.time()-t0:.0f}s]", flush=True)
+    finally:
+        cut_svc.shutdown()
     n_pass = sum(r["passed"] for r in rows)
     by_fam = {f: round(100.0 * sum(r["passed"] for r in rows if r["family"] == f) / sum(1 for r in rows if r["family"] == f), 2) for f in sorted({r["family"] for r in rows})}
     summary = {"suite": "retrogen_heldout", "max_turns": max_turns, "max_tokens": max_tokens, "pass": n_pass, "total": len(rows), "pct": round(100.0 * n_pass / len(rows), 2), "submit_rate_pct": round(100.0 * sum(r["submitted"] for r in rows) / len(rows), 2), "by_family": by_fam, "elapsed_sec": round(time.time() - t0, 1)}
@@ -486,8 +556,9 @@ def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[
     return summary
 
 
-def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: int = 18, max_turns: int = 25, max_tokens: int = 8192) -> dict:
+def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: int = 64, max_turns: int = 25, max_tokens: int = 8192, temperature: float = 0.6) -> dict:
     data_dir = "/data/hf_jobs_cache/retrogen_v1"
+    rt = load_retrogen_runtime(data_dir)
     local_rb = Path(f"{data_dir}/retrobench_official_test_150.jsonl")
     if local_rb.exists():
         test_rows = [json.loads(l) for l in local_rb.read_text(encoding="utf-8").splitlines() if l.strip()][:150]
@@ -497,23 +568,42 @@ def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: i
         with urllib.request.urlopen(req, timeout=120) as r:
             test_rows = [json.loads(l) for l in r.read().decode("utf-8").splitlines() if l.strip()][:150]
 
-    jobs = [(base_url, model, i, row["target_smiles"], max_turns, max_tokens) for i, row in enumerate(test_rows)]
+    cut_svc = _SharedCutService(data_dir, n_workers=16)
+
+    def _one(idx: int, row: dict) -> dict:
+        t = _canon(row["target_smiles"])
+        ref_steps = []
+        for route in (row.get("reference_routes") or []):
+            for st in (route.get("steps") or []):
+                pc = _canon(st.get("product", ""))
+                rcs = [_canon(x) for x in (st.get("reactants") or [])]
+                if pc and rcs and all(x is not None for x in rcs):
+                    ref_steps.append({"product": pc, "reactants": rcs})
+        prompt = f"Task: Official RetroBench Test Synthesis\nTarget SMILES: `{t}`\nPlan a complete stock-grounded retrosynthetic route from purchasable leaves to `{t}` using the tools and call `emit_route`."
+        res = _run_retro_episode(rt, base_url, model, t, prompt, set(), ref_steps, "retrobench_test", {}, temperature, 42 + idx, hide_stock=False, search_cap=max(16, max_turns), max_turns=max_turns, max_tokens=max_tokens, cut_fn=cut_svc.get_cuts)
+        res["task_idx"] = idx
+        res["target_smiles"] = t
+        return res
+
     rows = []
     t0 = time.time()
-    n_workers = min(concurrency, max(1, (os.cpu_count() or 18) - 2))
     res_path = out_dir / "retrobench_150_rows.jsonl"
-    print(f"  RetroBench-150 starting: {len(jobs)} targets, {n_workers} RDKit processes, max_turns={max_turns}, max_tokens={max_tokens}", flush=True)
-    with ProcessPoolExecutor(max_workers=n_workers, initializer=_init_retro_worker, initargs=(data_dir,)) as pool:
-        futs = [pool.submit(_worker_retrobench_one, j) for j in jobs]
-        for i, f in enumerate(as_completed(futs), 1):
-            r = f.result()
-            rows.append(r)
-            with res_path.open("a", encoding="utf-8") as fp:
-                fp.write(json.dumps(r) + "\n")
-            if i % 15 == 0 or i == len(jobs):
-                ok = sum(x["passed"] for x in rows)
-                sub = sum(x["submitted"] for x in rows)
-                print(f"  RetroBench-150 {i}/{len(jobs)}: pass={ok}/{i} ({100*ok/i:.1f}%) sub={sub}/{i} ({100*sub/i:.1f}%) [{time.time()-t0:.0f}s]", flush=True)
+    print(f"  RetroBench-150 starting: {len(test_rows)} targets, {concurrency} concurrent vLLM episodes + 16 RDKit workers, T={temperature}, max_turns={max_turns}, max_tokens={max_tokens}", flush=True)
+    try:
+        with ThreadPoolExecutor(max_workers=concurrency) as pool:
+            futs = [pool.submit(_one, i, row) for i, row in enumerate(test_rows)]
+            for i, f in enumerate(as_completed(futs), 1):
+                r = f.result()
+                rows.append(r)
+                with res_path.open("a", encoding="utf-8") as fp:
+                    fp.write(json.dumps(r) + "\n")
+                if i % 10 == 0 or i == len(test_rows):
+                    ok = sum(x["passed"] for x in rows)
+                    sub = sum(x["submitted"] for x in rows)
+                    avg_t = sum(x["turns"] for x in rows) / i
+                    print(f"  RetroBench-150 {i}/{len(test_rows)}: pass={ok}/{i} ({100*ok/i:.1f}%) sub={sub}/{i} ({100*sub/i:.1f}%) avg_turns={avg_t:.1f} [{time.time()-t0:.0f}s]", flush=True)
+    finally:
+        cut_svc.shutdown()
     n_pass = sum(r["passed"] for r in rows)
     n_sub = sum(r["submitted"] for r in rows)
     cum_by_turn = {
@@ -522,6 +612,7 @@ def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: i
     }
     summary = {
         "suite": "retrobench_150",
+        "temperature": temperature,
         "max_turns": max_turns,
         "max_tokens": max_tokens,
         "pass": n_pass,

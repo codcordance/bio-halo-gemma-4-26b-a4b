@@ -146,42 +146,9 @@ print("EVAL_UPLOAD_COMPLETE (${phase}): hf_jobs_evals/${RUN_TAG}", flush=True)
 PY
 }
 
-# Run fast multi-turn suites FIRST (RetroBench-150 + MolBio + RetroGen + BioLab) and upload before LAB-Bench!
-OTHER_LIST=()
-for s in retrobench150 molbio retrogen; do
-  if has_suite "$s"; then OTHER_LIST+=("$s"); fi
-done
-if [ "${#OTHER_LIST[@]}" -gt 0 ]; then
-  OTHER_CSV=$(IFS=,; echo "${OTHER_LIST[*]}")
-  echo "=== [3/7] Running ${OTHER_CSV} (molbio/retrogen max_turns=${HELD_MAX_TURNS}, retrobench150 max_turns=${RETRO_MAX_TURNS}, max_tokens=${TURN_MAX_TOKENS}) ==="
-  python3 /workspace/bio_posttrain/training/hf_jobs/run_all_evals_local.py \
-    --base-url http://127.0.0.1:8000/v1 \
-    --model "${SERVED_NAME}" \
-    --output-dir "${OUT_DIR}/other_suites" \
-    --suites "${OTHER_CSV}" \
-    --seeds 42,43,44 \
-    --molbio-max-turns "${HELD_MAX_TURNS}" \
-    --retro-max-turns "${RETRO_MAX_TURNS}" \
-    --max-tokens "${TURN_MAX_TOKENS}"
-  upload_results "retro_molbio"
-fi
-
-if has_suite "biolab"; then
-  echo "=== [4/7] Running BioLab Held-Out (Primary, 3 seeds = 54 eps, max_turns=${HELD_MAX_TURNS}, max_tokens=${TURN_MAX_TOKENS}, conc=18) ==="
-  python3 /workspace/bio_posttrain/eval/run_heldout_eval.py \
-    --model "${SERVED_NAME}" \
-    --base-url http://127.0.0.1:8000/v1 \
-    --backend local \
-    --seeds 42,43,44 \
-    --max-turns "${HELD_MAX_TURNS}" \
-    --max-tokens "${TURN_MAX_TOKENS}" \
-    --concurrency 18 \
-    --output-dir "${OUT_DIR}/biolab_local"
-  upload_results "biolab"
-fi
-
+# Run LAB-Bench FIRST (~8-10 min -> fast verified upload!), then RetroBench/MolBio/RetroGen, then BioLab, then BixBench!
 if has_suite "labbench_off"; then
-  echo "=== [5a/7] Running LAB-Bench OOD (1,460 Qs, effort=off, max_tokens=4096, conc=128) ==="
+  echo "=== [3a/7] Running LAB-Bench OOD (1,460 Qs, effort=off, max_tokens=4096, conc=128) ==="
   python3 /workspace/bio_posttrain/eval/run_labbench_eval.py \
     --model "${SERVED_NAME}" \
     --base-url http://127.0.0.1:8000/v1 \
@@ -195,7 +162,7 @@ if has_suite "labbench_off"; then
 fi
 
 if has_suite "labbench_low"; then
-  echo "=== [5b/7] Running LAB-Bench OOD (1,460 Qs, effort=low, T=${LAB_TEMP}, max_tokens=${LAB_MAX_TOKENS}, conc=96) ==="
+  echo "=== [3b/7] Running LAB-Bench OOD (1,460 Qs, effort=low, T=${LAB_TEMP}, max_tokens=${LAB_MAX_TOKENS}, conc=96) ==="
   python3 /workspace/bio_posttrain/eval/run_labbench_eval.py \
     --model "${SERVED_NAME}" \
     --base-url http://127.0.0.1:8000/v1 \
@@ -206,6 +173,39 @@ if has_suite "labbench_low"; then
     --concurrency 96 \
     --output-dir "${OUT_DIR}/labbench_low"
   upload_results "labbench_low"
+fi
+
+OTHER_LIST=()
+for s in retrobench150 molbio retrogen; do
+  if has_suite "$s"; then OTHER_LIST+=("$s"); fi
+done
+if [ "${#OTHER_LIST[@]}" -gt 0 ]; then
+  OTHER_CSV=$(IFS=,; echo "${OTHER_LIST[*]}")
+  echo "=== [4/7] Running ${OTHER_CSV} (molbio/retrogen max_turns=${HELD_MAX_TURNS}, retrobench150 max_turns=${RETRO_MAX_TURNS}, max_tokens=${TURN_MAX_TOKENS}) ==="
+  python3 /workspace/bio_posttrain/training/hf_jobs/run_all_evals_local.py \
+    --base-url http://127.0.0.1:8000/v1 \
+    --model "${SERVED_NAME}" \
+    --output-dir "${OUT_DIR}/other_suites" \
+    --suites "${OTHER_CSV}" \
+    --seeds 42,43,44 \
+    --molbio-max-turns "${HELD_MAX_TURNS}" \
+    --retro-max-turns "${RETRO_MAX_TURNS}" \
+    --max-tokens "${TURN_MAX_TOKENS}"
+  upload_results "retro_molbio"
+fi
+
+if has_suite "biolab"; then
+  echo "=== [5/7] Running BioLab Held-Out (Primary, 3 seeds = 54 eps, max_turns=${HELD_MAX_TURNS}, max_tokens=${TURN_MAX_TOKENS}, conc=18) ==="
+  python3 /workspace/bio_posttrain/eval/run_heldout_eval.py \
+    --model "${SERVED_NAME}" \
+    --base-url http://127.0.0.1:8000/v1 \
+    --backend local \
+    --seeds 42,43,44 \
+    --max-turns "${HELD_MAX_TURNS}" \
+    --max-tokens "${TURN_MAX_TOKENS}" \
+    --concurrency 18 \
+    --output-dir "${OUT_DIR}/biolab_local"
+  upload_results "biolab"
 fi
 
 echo "=== [6/7] Core suites complete & uploaded! ==="
