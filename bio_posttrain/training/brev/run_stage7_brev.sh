@@ -35,12 +35,7 @@ echo "=== [Brev 1/4] Pulling Halo 1.3.0 Docker image (${HALO_IMAGE}) ==="
 docker pull "${HALO_IMAGE}"
 
 echo "=== [Brev 2/4] Downloading model (${HF_MODEL_REPO}@${INIT_REV}), prebuilt vLLM venv, Stage 7 V8 dataset, RetroGen & RetroEnv-Curated caches ==="
-docker run --rm \
-  -e HF_TOKEN="${HF_TOKEN}" \
-  -e HF_HUB_ENABLE_HF_TRANSFER=1 \
-  -v "${DATA_DIR}:/data" \
-  "${HALO_IMAGE}" \
-  python3 - <<PY
+cat > "${DATA_DIR}/_dl_stage7_assets.py" <<PY
 import os, time
 from pathlib import Path
 from huggingface_hub import snapshot_download, hf_hub_download
@@ -50,10 +45,10 @@ t0 = time.time()
 
 model_local = "/data/checkpoints/${INIT_REV}"
 if not (Path(model_local) / "config.json").exists():
-    print(f"Downloading ${HF_MODEL_REPO}@${INIT_REV} -> {model_local}...", flush=True)
+    print("Downloading ${HF_MODEL_REPO}@${INIT_REV} -> " + model_local + "...", flush=True)
     snapshot_download(repo_id="${HF_MODEL_REPO}", revision="${INIT_REV}", local_dir=model_local, token=tok, max_workers=8)
 else:
-    print(f"Model already cached at {model_local}", flush=True)
+    print("Model already cached at " + model_local, flush=True)
 
 print("Downloading vllm_0320_halo_venv.tar.gz + stage7_curriculum_v8 + retrogen_v1 caches...", flush=True)
 snapshot_download(
@@ -80,6 +75,12 @@ for fn in [
 
 print(f"All Brev assets ready in {time.time() - t0:.1f}s!", flush=True)
 PY
+docker run --rm \
+  -e HF_TOKEN="${HF_TOKEN}" \
+  -e HF_HUB_ENABLE_HF_TRANSFER=1 \
+  -v "${DATA_DIR}:/data" \
+  "${HALO_IMAGE}" \
+  python3 -u /data/_dl_stage7_assets.py
 
 echo "=== [Brev 3/4] Writing container training & auto-push launcher ==="
 cat > "${DATA_DIR}/_in_container_stage7.sh" <<'EOF'
