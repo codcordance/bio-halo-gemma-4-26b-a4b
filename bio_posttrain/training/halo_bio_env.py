@@ -84,12 +84,15 @@ SYSTEM_PROMPT = (
     "- Bioinformatics Jupyter notebook workspaces (`bix_notebook`): inspect files with `list_workdir`, "
     "write and run analysis code cells with `edit_cell` (only Python or `%%bash` code cells), then call "
     "`submit_answer` with a non-empty concise final answer (never leave `answer` blank).\n"
-    "- Zero-tool scientific reasoning (`lab_reasoning`): do NOT call any tools; reason step by step in text "
-    "and wrap your final answer in `<answer>...</answer>`.\n"
+    "- Zero-tool scientific reasoning (`lab_reasoning`): do NOT call any tools; keep your final output after "
+    "thinking concise (<200 words) and wrap your final answer in `<answer>...</answer>` (or `[ANSWER]...[/ANSWER]`).\n"
     "- Molecular / synthetic biology design (`molbio`): read `task_data.json` via `run_python`, test candidates "
     "with `evaluate_design` (budget 4), then call `submit_design` with your best `design_json`.\n"
     "- Retrosynthesis planning (`retrogen`): use `inspect_molecule`, `check_stock`, `search_disconnections`, "
     "and `validate_disconnection`, then call `emit_route` with your complete `route_json`.\n"
+    "- Official RetroEnv synthesis tree planning (`retro_curated`): use `stock_retrieve`, "
+    "`reaction_precedent_search`, and `validate_disconnection`, then call `emit_routes` once with recursive "
+    "`molecule -> reaction -> molecule` synthesis trees (`submission.routes`).\n"
     "Always finish cleanly before running out of turns. Never guess or fabricate tool outputs."
 )
 
@@ -167,6 +170,7 @@ _BIOLAB_REGISTRY: dict[str, Any] | None = None
 _MOLBIO_MODS: dict[str, Any] | None = None
 _LAB_REASONING_MOD: Any | None = None
 _RETRO_CACHE: dict[str, Any] = {}
+_RETRO_CURATED_CACHE: dict[str, Any] = {}
 _RETRO_LOCK = threading.Lock()
 
 
@@ -509,6 +513,79 @@ def load_retrogen_runtime(cache_dir: str = "/data/hf_jobs_cache/retrogen_v1") ->
         return rt
 
 
+def load_retro_curated_runtime(cache_dir: str = "/data/hf_jobs_cache/retro_curated_v1") -> dict[str, Any]:
+    """Load official LiteFold/RetroEnv-Curated TRAIN-only runtime (102,915 PaRoutes leaves,
+    top-1,200 visible retro-templates, visible corpus reactions, and tasks-public/train.jsonl).
+    NEVER loads test or heldout splits (100% OOD isolation guaranteed).
+    """
+    with _RETRO_LOCK:
+        if cache_dir in _RETRO_CURATED_CACHE:
+            return _RETRO_CURATED_CACHE[cache_dir]
+        import gzip
+        from rdkit import RDLogger
+        from rdkit.Chem import AllChem
+
+        RDLogger.DisableLog("rdApp.*")
+        cdir = Path(cache_dir)
+
+        def _get_file(rel: str) -> Path:
+            local_p = cdir / rel
+            if local_p.is_file() and local_p.stat().st_size > 0:
+                return local_p
+            from huggingface_hub import hf_hub_download
+            return Path(hf_hub_download("LiteFold/RetroEnv-Curated", rel, repo_type="dataset"))
+
+        stock_p = _get_file("stocks/paroutes-archive-leaves.smi")
+        tpl_p = _get_file("library/templates-visible.json")
+        rxn_p = _get_file("library/reactions.jsonl.gz")
+        train_pub_p = _get_file("tasks-public/train.jsonl")
+
+        stock = {line.strip().split()[0] for line in stock_p.read_text(encoding="utf-8").splitlines() if line.strip()}
+        raw_tpls = json.loads(tpl_p.read_text(encoding="utf-8"))
+        templates = []
+        for sm, freq in sorted(raw_tpls.items(), key=lambda kv: -kv[1])[:1200]:
+            try:
+                rxn = AllChem.ReactionFromSmarts(sm)
+                if rxn is not None:
+                    templates.append((sm, int(freq), rxn))
+            except Exception:
+                continue
+
+        vis_rxns: dict[str, list[list[str]]] = {}
+        with gzip.open(rxn_p, "rt", encoding="utf-8") as fh:
+            for line in fh:
+                if not line.strip():
+                    continue
+                r = json.loads(line)
+                if not r.get("visible", True):
+                    continue
+                ps = r.get("product") or r.get("product_smiles")
+                rcs = r.get("reactants") or []
+                if ps and rcs:
+                    vis_rxns.setdefault(ps, []).append(sorted(rcs))
+
+        train_by_id: dict[str, dict[str, Any]] = {}
+        train_list: list[dict[str, Any]] = []
+        for line in train_pub_p.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            train_by_id[row["task_id"]] = row
+            train_list.append(row)
+
+        rt = {
+            "stock": stock,
+            "templates": templates,
+            "vis_rxns": vis_rxns,
+            "train_by_id": train_by_id,
+            "train_list": train_list,
+            "cut_cache": {},
+            "lock": threading.Lock(),
+        }
+        _RETRO_CURATED_CACHE[cache_dir] = rt
+        return rt
+
+
 def grade_biolab_deterministic(predicted: str, ideal: str, eval_mode: str) -> tuple[int, str]:
     if not predicted or not predicted.strip():
         return 0, "empty"
@@ -719,22 +796,21 @@ class BioChemEnvironment(NativeToolUseEnvironment):
         ))
         reg.register(NativeTool(
             name="validate_disconnection",
-            description="Validate a single retrosynthetic disconnection (product -> reactants) and check atom economy / stock.",
+            description="Validate a single retrosynthetic disconnection (product -> reactants) against the frozen reaction library.",
             parameters=[
-                ToolParameter(name="target_smiles", type="string", description="Product SMILES."),
-                ToolParameter(name="reactant_smiles", type="array", description="List of reactant SMILES."),
+                ToolParameter(name="target_smiles", type="string", description="Product SMILES (retrogen).", required=False),
+                ToolParameter(name="reactant_smiles", type="array", description="List of reactant SMILES (retrogen).", required=False),
+                ToolParameter(name="product_smiles", type="string", description="Product SMILES (retro_curated).", required=False),
+                ToolParameter(name="reactants", type="array", description="List of reactant SMILES (retro_curated).", required=False),
             ],
             input_schema={
                 "type": "object",
                 "properties": {
-                    "target_smiles": {"type": "string", "description": "Product SMILES."},
-                    "reactant_smiles": {
-                        "type": "array",
-                        "items": {"type": "string"},
-                        "description": "List of reactant SMILES.",
-                    },
+                    "target_smiles": {"type": "string", "description": "Product SMILES (retrogen)."},
+                    "reactant_smiles": {"type": "array", "items": {"type": "string"}, "description": "Reactant SMILES (retrogen)."},
+                    "product_smiles": {"type": "string", "description": "Product SMILES (retro_curated)."},
+                    "reactants": {"type": "array", "items": {"type": "string"}, "description": "Reactant SMILES (retro_curated)."},
                 },
-                "required": ["target_smiles", "reactant_smiles"],
             },
             handler=self._tool_validate_disconnection,
         ))
@@ -743,6 +819,42 @@ class BioChemEnvironment(NativeToolUseEnvironment):
             description="Submit the final complete retrosynthetic route JSON (list of {product, reactants} steps) and finish.",
             parameters=[ToolParameter(name="route_json", type="string", description="JSON string of the route steps list.")],
             handler=self._tool_emit_route,
+        ))
+        # --- Official LiteFold/RetroEnv-Curated tools ---
+        reg.register(NativeTool(
+            name="stock_retrieve",
+            description="Check exact stock membership in the frozen PaRoutes building-block inventory (102,915 leaves).",
+            parameters=[
+                ToolParameter(name="query", type="string", description="Molecule SMILES to check in stock."),
+                ToolParameter(name="mode", type="string", description="Lookup mode ('exact').", required=False),
+            ],
+            handler=self._tool_stock_retrieve,
+        ))
+        reg.register(NativeTool(
+            name="reaction_precedent_search",
+            description="Search the frozen visible reaction/template library for precedents producing `product_smiles`.",
+            parameters=[
+                ToolParameter(name="product_smiles", type="string", description="Product SMILES."),
+                ToolParameter(name="limit", type="integer", description="Max precedents (1-10).", required=False),
+            ],
+            handler=self._tool_reaction_precedent_search,
+        ))
+        reg.register(NativeTool(
+            name="emit_routes",
+            description="Submit 1 to 5 recursive synthesis trees (`molecule -> reaction -> molecule`) via `submission.routes`.",
+            parameters=[ToolParameter(name="submission", type="object", description="Object with key `routes` holding root molecule trees.")],
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "submission": {
+                        "type": "object",
+                        "properties": {"routes": {"type": "array", "items": {"type": "object"}}},
+                        "required": ["routes"],
+                    }
+                },
+                "required": ["submission"],
+            },
+            handler=self._tool_emit_routes,
         ))
         return reg
 
@@ -869,6 +981,17 @@ class BioChemEnvironment(NativeToolUseEnvironment):
                 "retro_convergent_depth",
                 "retro_forward_bugfix_hard",
             )
+        elif domain == "retro_curated":
+            rt_c = load_retro_curated_runtime()
+            tid = str(spec.get("task_id") or "")
+            task = rt_c["train_by_id"].get(tid)
+            if task is None:
+                task_idx = int(spec.get("task_idx") or 0)
+                task = rt_c["train_list"][task_idx % len(rt_c["train_list"])]
+            self._ep_state[traj.info["_ep_uid"]] = {
+                "curated_task": task,
+                "curated_excluded": set((task.get("constraints") or {}).get("excluded_stock") or []),
+            }
         else:
             raise ValueError(f"Unsupported domain: {domain}")
 
@@ -907,8 +1030,12 @@ class BioChemEnvironment(NativeToolUseEnvironment):
                 str(trajectory.info.get("_ideal", "")),
                 str(trajectory.info.get("_eval_mode", "mcq_letter")),
             )
-            has_tag = bool(re.search(r"<answer>\s*.*?\s*</answer>", str(action or ""), re.DOTALL | re.I))
+            has_tag = bool(
+                re.search(r"<answer>\s*.*?\s*</answer>", str(action or ""), re.DOTALL | re.I)
+                or re.search(r"\[ANSWER\]\s*.*?\s*\[/ANSWER\]", str(action or ""), re.DOTALL | re.I)
+            )
             trajectory.info["final_response"] = str(action or "")[-1000:]
+            trajectory.info["_raw_response_chars"] = len(str(action or ""))
             trajectory.info["submitted_via_tool"] = has_tag
             trajectory.info["terminal_called"] = True
             trajectory.info["verified_pass"] = bool(passed)
@@ -931,6 +1058,11 @@ class BioChemEnvironment(NativeToolUseEnvironment):
         if trajectory.info.get("domain") == "lab_reasoning" and base.get("tool_shaping", 0.0) < 0.0:
             # Zero-tool reasoning tasks should NOT incur no_tool_use_penalty
             base["tool_shaping"] = min(0.0, base["tool_shaping"] + float(getattr(self, "no_tool_use_penalty", 0.0)))
+        if trajectory.info.get("domain") == "lab_reasoning":
+            # Penalize verbose post-<channel|> rambling (>1600 chars) that causes answer-room truncation
+            raw_chars = int(trajectory.info.get("_raw_response_chars", 0))
+            if raw_chars > 1600:
+                base["concise_shaping"] = -0.15
         sub_bonus = self.submission_reward if trajectory.info.get("submitted_via_tool") else 0.0
         base["submission_shaping"] = sub_bonus
         return base
@@ -1330,16 +1462,170 @@ class BioChemEnvironment(NativeToolUseEnvironment):
         )
         return json.dumps(res)[:3500]
 
-    def _tool_validate_disconnection(self, target_smiles: str, reactant_smiles: list[str]) -> str:
-        traj = self._require_domain("retrogen")
+    def _tool_validate_disconnection(
+        self,
+        target_smiles: str = "",
+        reactant_smiles: list[str] | None = None,
+        product_smiles: str = "",
+        reactants: list[str] | None = None,
+    ) -> str:
+        traj = self._require_domain(("retrogen", "retro_curated"))
+        psmi = product_smiles or target_smiles
+        rsmis = [str(x) for x in (reactants if reactants is not None else (reactant_smiles or []))]
+        if traj.info.get("domain") == "retro_curated":
+            ok_v = self._curated_is_valid_step(psmi, rsmis)
+            return json.dumps({"valid": ok_v, "product": _canon(psmi), "reactants": [_canon(x) for x in rsmis]})
         st = self._ep_state[traj.info["_ep_uid"]]
         res = self._retro_validate_step(
-            target_smiles,
-            [str(x) for x in (reactant_smiles or [])],
+            psmi,
+            rsmis,
             st["retro_excluded"],
             st["retro_task"].get("reference_steps") or [],
         )
         return json.dumps(res)
+
+    def _curated_get_cuts(self, cs: str) -> list[dict[str, Any]]:
+        from rdkit import Chem
+        rt_c = load_retro_curated_runtime()
+        with rt_c["lock"]:
+            cached = rt_c["cut_cache"].get(cs)
+            if cached is not None:
+                return cached
+        mp = Chem.MolFromSmiles(cs)
+        if mp is None:
+            return []
+        cuts, seen = [], set()
+        for _, freq, rxn in rt_c["templates"]:
+            try:
+                ps = rxn.RunReactants((mp,), maxProducts=48)
+            except Exception:
+                continue
+            for tup in ps:
+                try:
+                    rcs, ok = [], True
+                    for m in tup:
+                        Chem.SanitizeMol(m)
+                        rc = Chem.MolToSmiles(m, canonical=True)
+                        if "." in rc or rc == cs:
+                            ok = False
+                            break
+                        rcs.append(rc)
+                    key = tuple(sorted(rcs))
+                    if ok and key not in seen:
+                        seen.add(key)
+                        cuts.append({"reactants": list(key), "template_freq": freq})
+                except Exception:
+                    continue
+            if len(cuts) >= 20:
+                break
+        with rt_c["lock"]:
+            rt_c["cut_cache"][cs] = cuts
+        return cuts
+
+    def _curated_is_valid_step(self, psmi: str, rsmis: list[str]) -> bool:
+        rt_c = load_retro_curated_runtime()
+        pc = _canon(psmi)
+        rcs = [_canon(x) for x in rsmis]
+        if not pc or not rcs or any(x is None for x in rcs) or pc in rcs:
+            return False
+        key = sorted(rcs)
+        if key in rt_c["vis_rxns"].get(pc, []):
+            return True
+        return any(sorted(c["reactants"]) == key for c in self._curated_get_cuts(pc))
+
+    def _tool_stock_retrieve(self, query: str, mode: str = "exact") -> str:
+        traj = self._require_domain("retro_curated")
+        rt_c = load_retro_curated_runtime()
+        excluded = self._ep_state[traj.info["_ep_uid"]]["curated_excluded"]
+        cs = _canon(str(query or ""))
+        hit = bool(cs and cs in rt_c["stock"] and cs not in excluded)
+        return json.dumps({"query": query, "mode": mode, "canonical_smiles": cs, "in_stock": hit})
+
+    def _tool_reaction_precedent_search(self, product_smiles: str, limit: int = 5) -> str:
+        self._require_domain("retro_curated")
+        rt_c = load_retro_curated_runtime()
+        cs = _canon(str(product_smiles or ""))
+        lim = max(1, min(10, int(limit or 5)))
+        if not cs:
+            return json.dumps({"error": "invalid_smiles"})
+        precs = [{"reactants": r, "source": "corpus"} for r in rt_c["vis_rxns"].get(cs, [])[:lim]]
+        if len(precs) < lim:
+            for c in self._curated_get_cuts(cs)[: lim - len(precs)]:
+                precs.append({"reactants": c["reactants"], "template_freq": c["template_freq"], "source": "template"})
+        return json.dumps({"product": cs, "precedents": precs})[:3500]
+
+    def _tool_emit_routes(self, submission: dict[str, Any]) -> str:
+        traj = self._require_domain("retro_curated")
+        rt_c = load_retro_curated_runtime()
+        st = self._ep_state[traj.info["_ep_uid"]]
+        task = st["curated_task"]
+        excluded = st["curated_excluded"]
+        target = _canon(task["target_smiles"])
+        max_depth = int(task.get("max_depth", 6))
+
+        def _verify_tree(node: Any, depth: int = 0) -> tuple[bool, str]:
+            if not isinstance(node, dict):
+                return False, "schema_not_dict"
+            smi = _canon(str(node.get("smiles", "")))
+            if not smi:
+                return False, "invalid_smiles"
+            children = node.get("children") or []
+            if not children:
+                if smi in rt_c["stock"] and smi not in excluded:
+                    return True, "ok"
+                return False, "non_stock_leaf"
+            if depth >= max_depth:
+                return False, "depth_exceeded"
+            rxn_node = children[0]
+            if not isinstance(rxn_node, dict):
+                return False, "schema_bad_rxn"
+            precs = rxn_node.get("children") or []
+            if not precs:
+                return False, "schema_empty_precursors"
+            prec_smis = []
+            for ch in precs:
+                if not isinstance(ch, dict):
+                    return False, "schema_bad_prec"
+                cs = _canon(str(ch.get("smiles", "")))
+                if not cs:
+                    return False, "invalid_prec_smiles"
+                prec_smis.append(cs)
+            if not self._curated_is_valid_step(smi, prec_smis):
+                return False, "invalid_reaction"
+            for ch in precs:
+                ok_c, reason_c = _verify_tree(ch, depth + 1)
+                if not ok_c:
+                    return False, reason_c
+            return True, "ok"
+
+        passed, reason = False, "schema_error"
+        try:
+            sub = json.loads(submission) if isinstance(submission, str) else submission
+            routes = sub.get("routes") if isinstance(sub, dict) else None
+            if not isinstance(routes, list) or not routes:
+                reason = "schema_empty_routes"
+            else:
+                last_err = "schema_error"
+                for rt_tree in routes:
+                    if not isinstance(rt_tree, dict) or _canon(str(rt_tree.get("smiles", ""))) != target:
+                        last_err = "root_mismatch"
+                        continue
+                    ok_t, err_t = _verify_tree(rt_tree, 0)
+                    if ok_t:
+                        passed, reason = True, "all_checks_passed"
+                        break
+                    last_err = err_t
+                if not passed:
+                    reason = last_err
+        except Exception as exc:
+            reason = f"parse_error:{type(exc).__name__}"
+
+        traj.info["final_response"] = json.dumps(submission)[:1000] if not isinstance(submission, str) else submission[:1000]
+        traj.info["submitted_via_tool"] = True
+        traj.info["terminal_called"] = True
+        traj.info["verified_pass"] = bool(passed)
+        traj.info["grade_detail"] = reason
+        return f"Routes recorded. verified={passed} ({reason})"
 
     def _tool_emit_route(self, route_json: str) -> str:
         traj = self._require_domain("retrogen")

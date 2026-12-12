@@ -613,6 +613,8 @@ def grade_lab_reasoning(response: str, ideal: str, eval_mode: str = "mcq_letter"
     if not txt:
         return False, "empty"
     m = re.search(r"<answer>\s*(.*?)\s*</answer>", txt, re.DOTALL | re.I)
+    if not m:
+        m = re.search(r"\[ANSWER\]\s*(.*?)\s*\[/ANSWER\]", txt, re.DOTALL | re.I)
     extracted = m.group(1).strip() if m else ""
     if eval_mode == "mcq_letter":
         if not extracted:
@@ -648,6 +650,12 @@ except Exception:
 try:
     from lab_reasoning_v3 import LAB_REASONING_V3_GENERATORS as _V3_GENS
     LAB_REASONING_GENERATORS.update(_V3_GENS)
+except Exception:
+    pass
+
+try:
+    from lab_reasoning_v4_seq_cloning import V4_SEQ_CLONING_GENERATORS as _V4_GENS
+    LAB_REASONING_GENERATORS.update(_V4_GENS)
 except Exception:
     pass
 
