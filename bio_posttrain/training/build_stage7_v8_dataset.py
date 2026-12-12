@@ -21,14 +21,14 @@ from pathlib import Path
 import random
 from typing import Any
 
-# Target train pool size (~680 tasks -> ~1.0-1.15 epoch over 80-85 Brev steps at batch_size=8/step!)
+# Target train pool (~490-510 pure 2-5/8 multi-effort tasks -> ~2.5 epochs across ~80 Brev steps!)
 DEFAULT_DOMAIN_QUOTAS: dict[str, int] = {
-    "retro_curated": 170,  # Official LiteFold/RetroEnv-Curated train format (highest upside!)
-    "bix_notebook": 170,   # BixBench-realistic Python/R notebooks (incl. V13 autopsy fixes)
-    "lab_reasoning": 140,  # SeqQA/Cloning V4 + DbQA/ProtocolQA + post-<channel|> conciseness
-    "retrogen": 100,       # 3-step/4-step/bugfix RetroGen (preserves & raises RetroBench-150)
-    "molbio": 60,          # d1/d3 MolBio + V7 (fixes d1/d3 gap + anti-forgetting)
-    "biolab": 50,          # hic_audit + remy_v5/v6/v7 (preserves 74.07% BioLab record!)
+    "retro_curated": 200,  # Official LiteFold/RetroEnv-Curated train format (highest upside!)
+    "bix_notebook": 120,   # BixBench-realistic Python/R notebooks (incl. V13 hard multi-file)
+    "lab_reasoning": 100,  # SeqQA/Cloning V4 + DbQA/ProtocolQA + post-<channel|> conciseness
+    "molbio": 80,          # d2/d3 MolBio + V7 (fixes d1/d3 gap + anti-forgetting)
+    "retrogen": 80,        # 3-step/4-step/bugfix RetroGen (preserves & raises RetroBench-150)
+    "biolab": 40,          # hic_audit + unseen remy_v7 (preserves 74.07% BioLab record!)
 }
 
 EFFORT_ORDER = ("low", "medium", "high")
@@ -64,7 +64,7 @@ def build_stage7_v8(
     rng = random.Random(seed)
 
     raw_records: dict[str, dict[str, Any]] = {}
-    for p in sorted(cal_dir.glob("cal_shard*.jsonl")):
+    for p in sorted(cal_dir.rglob("cal_shard*.jsonl")):
         for line in p.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
@@ -210,8 +210,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cal-dir", type=Path, required=True)
     ap.add_argument("--output-dir", type=Path, required=True)
-    ap.add_argument("--eval-size", type=int, default=48)
-    ap.add_argument("--max-per-family", type=int, default=38)
+    ap.add_argument("--eval-size", type=int, default=36)
+    ap.add_argument("--max-per-family", type=int, default=80)
     ap.add_argument("--seed", type=int, default=202607)
     args = ap.parse_args()
     stats = build_stage7_v8(args.cal_dir, args.output_dir, args.eval_size, args.seed, args.max_per_family)
