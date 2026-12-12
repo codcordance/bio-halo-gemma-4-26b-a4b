@@ -253,6 +253,27 @@
         "invalid_prec_smiles": 1,
         "no_emit": 1
       }
+    },
+    "official_retroenv_curated_60_medium": {
+      "benchmark": "LiteFold/RetroEnv-Curated official test split (20 easy / 20 medium / 20 hard)",
+      "effort": "medium",
+      "thinking_token_budget": 8192,
+      "max_tokens": 10240,
+      "max_turns": 30,
+      "pass": 4,
+      "total": 60,
+      "pct": 6.67,
+      "submit_rate_pct": 100.0,
+      "avg_turns": 9.93,
+      "by_tier": {"easy": 5.0, "medium": 10.0, "hard": 5.0},
+      "fail_reasons": {
+        "pass": 4,
+        "root_mismatch": 48,
+        "invalid_reaction": 4,
+        "non_stock_leaf": 2,
+        "invalid_prec_smiles": 2
+      },
+      "pass_rate_when_root_valid_pct": 33.33
     }
   },
   "bixbench_205_open_answer_tb6144": {
@@ -282,7 +303,5 @@
       "Epigenetics / Methyl / ATAC / HiC": {"pass": 0, "runnable": 1, "pct": 0.0}
     }
   },
-  "pending_unthrottled_ood_evals": {
-    "diagnostic_sweep_remaining": "Running on Justin-rbr/6b1cb37083f78225c49f9cfa (RetroBench-50 high -> Official LiteFold/RetroEnv-Curated 60 low/med)."
-  }
+  "pending_unthrottled_ood_evals": {}
 }
