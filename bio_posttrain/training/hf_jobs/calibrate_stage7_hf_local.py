@@ -279,7 +279,7 @@ def _init_rdkit_worker(retrogen_cache_dir: str, curated_tpl_path: str) -> None:
     RDLogger.DisableLog("rdApp.*")
     global _W_RETRO_TPLS, _W_CURATED_TPLS
 
-    rg_path = Path(retrogen_cache_dir) / "templates.json"
+    rg_path = Path(retrogen_cache_dir) / "top_templates.json"
     if rg_path.exists():
         raw = json.loads(rg_path.read_text(encoding="utf-8"))
         for r in raw[:600]:
@@ -295,15 +295,25 @@ def _init_rdkit_worker(retrogen_cache_dir: str, curated_tpl_path: str) -> None:
     ct_path = Path(curated_tpl_path)
     if ct_path.exists():
         raw = json.loads(ct_path.read_text(encoding="utf-8"))
-        for r in raw[:1200]:
-            sm = r.get("smarts") or r.get("reaction_smarts") or r.get("template")
-            if sm:
+        if isinstance(raw, dict):
+            items = sorted(raw.items(), key=lambda kv: -int(kv[1]))[:1200]
+            for sm, freq in items:
                 try:
                     rxn = AllChem.ReactionFromSmarts(sm)
                     if rxn is not None:
-                        _W_CURATED_TPLS.append((sm, int(r.get("count", r.get("freq", 1))), rxn))
+                        _W_CURATED_TPLS.append((sm, int(freq), rxn))
                 except Exception:
                     pass
+        else:
+            for r in raw[:1200]:
+                sm = r.get("smarts") or r.get("reaction_smarts") or r.get("template")
+                if sm:
+                    try:
+                        rxn = AllChem.ReactionFromSmarts(sm)
+                        if rxn is not None:
+                            _W_CURATED_TPLS.append((sm, int(r.get("count", r.get("freq", 1))), rxn))
+                    except Exception:
+                        pass
 
 
 def _worker_compute_cuts(kind: str, cs: str) -> list[dict[str, Any]]:

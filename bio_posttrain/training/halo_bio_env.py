@@ -513,11 +513,12 @@ def load_retrogen_runtime(cache_dir: str = "/data/hf_jobs_cache/retrogen_v1") ->
         return rt
 
 
-def load_retro_curated_runtime(cache_dir: str = "/data/hf_jobs_cache/retro_curated_v1") -> dict[str, Any]:
+def load_retro_curated_runtime(cache_dir: str | None = None) -> dict[str, Any]:
     """Load official LiteFold/RetroEnv-Curated TRAIN-only runtime (102,915 PaRoutes leaves,
     top-1,200 visible retro-templates, visible corpus reactions, and tasks-public/train.jsonl).
     NEVER loads test or heldout splits (100% OOD isolation guaranteed).
     """
+    cache_dir = cache_dir or os.environ.get("RETRO_CURATED_CACHE_DIR") or "/data/hf_jobs_cache/retro_curated_v1"
     with _RETRO_LOCK:
         if cache_dir in _RETRO_CURATED_CACHE:
             return _RETRO_CURATED_CACHE[cache_dir]
@@ -983,7 +984,7 @@ class BioChemEnvironment(NativeToolUseEnvironment):
             )
         elif domain == "retro_curated":
             rt_c = load_retro_curated_runtime()
-            tid = str(spec.get("task_id") or "")
+            tid = str(spec.get("curated_id") or spec.get("task_id") or "")
             task = rt_c["train_by_id"].get(tid)
             if task is None:
                 task_idx = int(spec.get("task_idx") or 0)
