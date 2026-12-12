@@ -220,6 +220,17 @@
       "avg_turns": 11.28,
       "by_tier": {"easy": 29.41, "medium": 17.65, "hard": 18.75},
       "fail_reasons": {"pass": 11, "invalid_cut": 26, "non_stock_leaf": 12, "empty_steps": 1}
+    },
+    "retrobench_50_high": {
+      "thinking_token_budget": 12288,
+      "max_tokens": 14336,
+      "pass": 11,
+      "total": 50,
+      "pct": 22.0,
+      "submit_rate_pct": 100.0,
+      "avg_turns": 9.72,
+      "by_tier": {"easy": 41.18, "medium": 5.88, "hard": 18.75},
+      "fail_reasons": {"pass": 11, "invalid_cut": 28, "non_stock_leaf": 9, "parse_error": 2}
     }
   },
   "bixbench_205_open_answer_tb6144": {
