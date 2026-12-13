@@ -1,0 +1,88 @@
+{
+  "benchmark": "RetroBench",
+  "split": "test",
+  "model": "MiniMaxAI/MiniMax-M3",
+  "provider": "Nebius Token Factory (https://api.tokenfactory.nebius.com/v1)",
+  "generated_at": "2026-12-13T19:36:31.109622+00:00",
+  "summary": {
+    "episodes_graded": 150,
+    "episodes_expected": 150,
+    "pass_at_1": 0.0,
+    "exact_route_rate": 0.0,
+    "mean_reward": 0.0007
+  },
+  "by_max_depth": {
+    "10": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0,
+      "mean_tool_calls": 15.0,
+      "pass_at_1": 0.0,
+      "tasks": 11
+    },
+    "4": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0,
+      "mean_tool_calls": 14.1875,
+      "pass_at_1": 0.0,
+      "tasks": 32
+    },
+    "5": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0016,
+      "mean_tool_calls": 15.0606,
+      "pass_at_1": 0.0,
+      "tasks": 33
+    },
+    "6": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0,
+      "mean_tool_calls": 14.1154,
+      "pass_at_1": 0.0,
+      "tasks": 26
+    },
+    "7": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0,
+      "mean_tool_calls": 14.2,
+      "pass_at_1": 0.0,
+      "tasks": 20
+    },
+    "8": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0032,
+      "mean_tool_calls": 14.0625,
+      "pass_at_1": 0.0,
+      "tasks": 16
+    },
+    "9": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0,
+      "mean_tool_calls": 14.0,
+      "pass_at_1": 0.0,
+      "tasks": 12
+    }
+  },
+  "by_tier": {
+    "easy": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0,
+      "mean_tool_calls": 14.78,
+      "pass_at_1": 0.0,
+      "tasks": 50
+    },
+    "hard": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.001,
+      "mean_tool_calls": 13.9,
+      "pass_at_1": 0.0,
+      "tasks": 50
+    },
+    "medium": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.001,
+      "mean_tool_calls": 14.52,
+      "pass_at_1": 0.0,
+      "tasks": 50
+    }
+  }
+}

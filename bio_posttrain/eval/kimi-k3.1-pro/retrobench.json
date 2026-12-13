@@ -1,0 +1,88 @@
+{
+  "benchmark": "RetroBench",
+  "split": "test",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "provider": "Nebius Token Factory (https://api.tokenfactory.nebius.com/v1)",
+  "generated_at": "2026-12-13T19:36:31.109622+00:00",
+  "summary": {
+    "episodes_graded": 150,
+    "episodes_expected": 150,
+    "pass_at_1": 0.3867,
+    "exact_route_rate": 0.0867,
+    "mean_reward": 0.5484
+  },
+  "by_max_depth": {
+    "10": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.3311,
+      "mean_tool_calls": 15.4545,
+      "pass_at_1": 0.0909,
+      "tasks": 11
+    },
+    "4": {
+      "exact_route_rate": 0.3125,
+      "mean_reward": 0.7665,
+      "mean_tool_calls": 15.125,
+      "pass_at_1": 0.75,
+      "tasks": 32
+    },
+    "5": {
+      "exact_route_rate": 0.0909,
+      "mean_reward": 0.6421,
+      "mean_tool_calls": 15.5455,
+      "pass_at_1": 0.5152,
+      "tasks": 33
+    },
+    "6": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.5231,
+      "mean_tool_calls": 15.5769,
+      "pass_at_1": 0.3077,
+      "tasks": 26
+    },
+    "7": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.4473,
+      "mean_tool_calls": 15.45,
+      "pass_at_1": 0.2,
+      "tasks": 20
+    },
+    "8": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.428,
+      "mean_tool_calls": 15.0625,
+      "pass_at_1": 0.1875,
+      "tasks": 16
+    },
+    "9": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.2921,
+      "mean_tool_calls": 15.5,
+      "pass_at_1": 0.0833,
+      "tasks": 12
+    }
+  },
+  "by_tier": {
+    "easy": {
+      "exact_route_rate": 0.22,
+      "mean_reward": 0.7297,
+      "mean_tool_calls": 15.38,
+      "pass_at_1": 0.64,
+      "tasks": 50
+    },
+    "hard": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.3911,
+      "mean_tool_calls": 15.4,
+      "pass_at_1": 0.14,
+      "tasks": 50
+    },
+    "medium": {
+      "exact_route_rate": 0.04,
+      "mean_reward": 0.5243,
+      "mean_tool_calls": 15.38,
+      "pass_at_1": 0.38,
+      "tasks": 50
+    }
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "benchmark": "ChemOpt",
+  "suite_group": "halo-private 4-domain held-out evaluation",
+  "heldout_split": "ChemOpt >= 150",
+  "model": "gpt-5.6-terra",
+  "provider": "OpenAI (https://api.openai.com/v1)",
+  "execution_backend": "Modal (bio_posttrain/eval/run_heldout_eval.py --backend modal)",
+  "generated_at": "2026-12-13T19:36:31.109622+00:00",
+  "settings": {
+    "n_rollouts": 3,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "temperature": 0.7,
+    "max_turns": 10,
+    "reasoning_effort": "none"
+  },
+  "summary": {
+    "tasks": 16,
+    "rollouts": 48,
+    "pass_rollouts": 12,
+    "pass_at_1": 0.25,
+    "pass_at_1_ci95": [
+      0.1492,
+      0.3878
+    ],
+    "pass_tasks": 7,
+    "pass_at_3": 0.4375,
+    "pass_at_3_ci95": [
+      0.231,
+      0.6682
+    ],
+    "avg_turns": 9.48,
+    "api_errors": 0,
+    "finish_reasons": {
+      "submit_candidate": 47,
+      "max_turns": 1
+    },
+    "prompt_tokens": 1538434,
+    "completion_tokens": 40585,
+    "est_modal_usd": 0.0625
+  },
+  "by_family": {
+    "cns_bbb_safety": {
+      "tasks": 4,
+      "rollouts": 12,
+      "pass_rollouts": 1,
+      "pass_tasks": 1,
+      "pass_at_1": 0.0833,
+      "pass_at_3": 0.25
+    },
+    "cns_herg_bbb": {
+      "tasks": 4,
+      "rollouts": 12,
+      "pass_rollouts": 7,
+      "pass_tasks": 3,
+      "pass_at_1": 0.5833,
+      "pass_at_3": 0.75
+    },
+    "detox_ames_cyp3a4": {
+      "tasks": 4,
+      "rollouts": 12,
+      "pass_rollouts": 1,
+      "pass_tasks": 1,
+      "pass_at_1": 0.0833,
+      "pass_at_3": 0.25
+    },
+    "metab_shield_scaffoldhop": {
+      "tasks": 4,
+      "rollouts": 12,
+      "pass_rollouts": 3,
+      "pass_tasks": 2,
+      "pass_at_1": 0.25,
+      "pass_at_3": 0.5
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "cns_bbb_safety_d2_L150",
+      "family": "cns_bbb_safety",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    },
+    {
+      "task_id": "cns_bbb_safety_d2_L151",
+      "family": "cns_bbb_safety",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    },
+    {
+      "task_id": "cns_bbb_safety_d2_L152",
+      "family": "cns_bbb_safety",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    },
+    {
+      "task_id": "cns_bbb_safety_d2_L153",
+      "family": "cns_bbb_safety",
+      "difficulty": 2,
+      "n_pass": 1,
+      "n_rollouts": 3,
+      "pass_rate": 0.3333
+    },
+    {
+      "task_id": "cns_herg_bbb_d2_L150",
+      "family": "cns_herg_bbb",
+      "difficulty": 2,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "cns_herg_bbb_d2_L151",
+      "family": "cns_herg_bbb",
+      "difficulty": 2,
+      "n_pass": 1,
+      "n_rollouts": 3,
+      "pass_rate": 0.3333
+    },
+    {
+      "task_id": "cns_herg_bbb_d2_L152",
+      "family": "cns_herg_bbb",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    },
+    {
+      "task_id": "cns_herg_bbb_d2_L153",
+      "family": "cns_herg_bbb",
+      "difficulty": 2,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "metab_shield_scaffoldhop_d2_L150",
+      "family": "metab_shield_scaffoldhop",
+      "difficulty": 2,
+      "n_pass": 1,
+      "n_rollouts": 3,
+      "pass_rate": 0.3333
+    },
+    {
+      "task_id": "metab_shield_scaffoldhop_d2_L151",
+      "family": "metab_shield_scaffoldhop",
+      "difficulty": 2,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "metab_shield_scaffoldhop_d2_L152",
+      "family": "metab_shield_scaffoldhop",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    },
+    {
+      "task_id": "metab_shield_scaffoldhop_d2_L153",
+      "family": "metab_shield_scaffoldhop",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    },
+    {
+      "task_id": "detox_ames_cyp3a4_d2_L150",
+      "family": "detox_ames_cyp3a4",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    },
+    {
+      "task_id": "detox_ames_cyp3a4_d2_L151",
+      "family": "detox_ames_cyp3a4",
+      "difficulty": 2,
+      "n_pass": 1,
+      "n_rollouts": 3,
+      "pass_rate": 0.3333
+    },
+    {
+      "task_id": "detox_ames_cyp3a4_d2_L152",
+      "family": "detox_ames_cyp3a4",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    },
+    {
+      "task_id": "detox_ames_cyp3a4_d2_L153",
+      "family": "detox_ames_cyp3a4",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    }
+  ]
+}

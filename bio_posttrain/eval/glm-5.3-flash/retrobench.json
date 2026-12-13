@@ -1,0 +1,88 @@
+{
+  "benchmark": "RetroBench",
+  "split": "test",
+  "model": "zai-org/GLM-5.3-Flash",
+  "provider": "Nebius Token Factory (https://api.tokenfactory.nebius.com/v1)",
+  "generated_at": "2026-12-13T19:36:31.109622+00:00",
+  "summary": {
+    "episodes_graded": 150,
+    "episodes_expected": 150,
+    "pass_at_1": 0.0067,
+    "exact_route_rate": 0.0,
+    "mean_reward": 0.0166
+  },
+  "by_max_depth": {
+    "10": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0033,
+      "mean_tool_calls": 1.5455,
+      "pass_at_1": 0.0,
+      "tasks": 11
+    },
+    "4": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0341,
+      "mean_tool_calls": 3.75,
+      "pass_at_1": 0.0312,
+      "tasks": 32
+    },
+    "5": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0261,
+      "mean_tool_calls": 3.7576,
+      "pass_at_1": 0.0,
+      "tasks": 33
+    },
+    "6": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0135,
+      "mean_tool_calls": 1.3846,
+      "pass_at_1": 0.0,
+      "tasks": 26
+    },
+    "7": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0026,
+      "mean_tool_calls": 1.55,
+      "pass_at_1": 0.0,
+      "tasks": 20
+    },
+    "8": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0065,
+      "mean_tool_calls": 2.0,
+      "pass_at_1": 0.0,
+      "tasks": 16
+    },
+    "9": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0,
+      "mean_tool_calls": 2.3333,
+      "pass_at_1": 0.0,
+      "tasks": 12
+    }
+  },
+  "by_tier": {
+    "easy": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.039,
+      "mean_tool_calls": 4.2,
+      "pass_at_1": 0.02,
+      "tasks": 50
+    },
+    "hard": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0021,
+      "mean_tool_calls": 1.64,
+      "pass_at_1": 0.0,
+      "tasks": 50
+    },
+    "medium": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.0088,
+      "mean_tool_calls": 1.92,
+      "pass_at_1": 0.0,
+      "tasks": 50
+    }
+  }
+}
