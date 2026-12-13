@@ -30,8 +30,8 @@ The **`main`** branch holds our final champion (**`stage7-step55`**, full `51.64
 | `stage7-step40` | Stage 7 V8 intermediate checkpoint | 135 | Pre-final surge checkpoint |
 | `stage6-step40` | Stage 6 V7 Pure Online Env-GRPO (`EP=4`, 40 steps) | 95 | Parent of Stage 7 |
 | `stage3-step55` *(tag `step-55`)* | Stage 3 Online Env-GRPO (`EP=4`, 55 steps) | 55 | Parent of Stage 6 |
-
-*(Stage 1 Full-Param SFT parent checkpoint is hosted at [`hackhalogemmabio/gemma-4-26b-a4b-bio-halo`](https://huggingface.co/hackhalogemmabio/gemma-4-26b-a4b-bio-halo).)*
+| `stage2b-offline-grpo-kl-lora` | Stage 2b Offline-GRPO KL LoRA (`kl_beta=0.05`) | — | Ablation: KL recovery after `kl=0` collapse (`92 MB` LoRA adapter on `stage1-sft`) |
+| `stage1-sft` | Stage 1 Full-Parameter `bf16` SFT (`EP=8`, `5,602` traces) | 0 | Parent of Stage 3 (`eval_acc 93.62%`) |
 
 ## Main Benchmark Results (100% Apples-to-Apples Parity)
 

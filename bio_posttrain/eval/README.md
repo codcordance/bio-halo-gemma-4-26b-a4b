@@ -48,9 +48,9 @@ python3 bio_posttrain/eval/run_heldout_eval.py \
   --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --concurrency 27 \
   --output-dir /tmp/halo-bio-eval/bio_halo
 
-# Post-trained model:
+# Alternative with explicit local base-url:
 python3 bio_posttrain/eval/run_heldout_eval.py \
-  --model hackhalogemmabio/gemma-4-26b-a4b-bio-halo \
+  --model hackhalogemmabio/bio-halo-gemma-4-26b-a4b \
   --base-url http://localhost:8000/v1 \
   --backend local \
   --seeds 42,43,44 \
@@ -61,7 +61,7 @@ python3 bio_posttrain/eval/run_heldout_eval.py \
 
 ```bash
 python3 bio_posttrain/eval/run_heldout_eval.py \
-  --model hackhalogemmabio/gemma-4-26b-a4b-bio-halo \
+  --model hackhalogemmabio/bio-halo-gemma-4-26b-a4b \
   --base-url https://<your-vllm-endpoint>.modal.run/v1 \
   --backend modal \
   --seeds 42,43,44 \

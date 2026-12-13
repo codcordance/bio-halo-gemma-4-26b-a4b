@@ -4,8 +4,7 @@
 - **Base Model:** `google/gemma-4-26B-A4B-it` (`26B` total / `4B` active MoE)
 - **Partner Tracks:** `modal`, `nebius`, `openrouter`, `white-circle`
 - **Team:** `@codcordance` (lead), `@ludocomito`, `@thecolorblue`, `@Just1777`
-- **Champion Model (HF):** [`hackhalogemmabio/bio-halo-gemma-4-26b-a4b`](https://huggingface.co/hackhalogemmabio/bio-halo-gemma-4-26b-a4b) (`main` = `stage7-step55` final champion, `51.64 GB` full-param `bf16`; milestone branches: `stage7-step55`, `stage7-step40`, `stage6-step40`, `stage3-step55`)
-- **Stage 1 SFT Parent (HF):** [`hackhalogemmabio/gemma-4-26b-a4b-bio-halo`](https://huggingface.co/hackhalogemmabio/gemma-4-26b-a4b-bio-halo)
+- **Champion Model & Checkpoints (HF):** [`hackhalogemmabio/bio-halo-gemma-4-26b-a4b`](https://huggingface.co/hackhalogemmabio/bio-halo-gemma-4-26b-a4b) (`main` = `stage7-step55` final champion, `51.64 GB` full-param `bf16`; clean milestone branches: `stage7-step55`, `stage7-step40`, `stage6-step40`, `stage3-step55`, `stage2b-offline-grpo-kl-lora`, `stage1-sft`)
 - **Datasets & Oracles (HF):** [`hackhalogemmabio/halo-ft-gemma-bio-datasets`](https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets)
 - **W&B Training & Eval Logs:** [`remy-siahaan/halo`](https://wandb.ai/remy-siahaan/halo)
 - **Full Benchmark & Ablation Report:** [`reports/POSTTRAIN_EVAL_SUMMARY.md`](reports/POSTTRAIN_EVAL_SUMMARY.md) ([JSON](reports/POSTTRAIN_EVAL_SUMMARY.json))
