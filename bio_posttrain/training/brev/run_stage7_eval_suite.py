@@ -24,6 +24,7 @@ from bio_posttrain.training.brev.delta_checkpoint import unpack_checkpoint  # no
 from bio_posttrain.training.halo_bio_env import _canon  # noqa: E402
 from bio_posttrain.training.hf_jobs.run_all_evals_local import _trim_msgs  # noqa: E402
 from bio_posttrain.training.hf_jobs.run_stage6_diagnostic_sweep import (  # noqa: E402
+    OFFICIAL_RETROENV_TOOLS,
     _CuratedCutService,
     _chat,
 )
@@ -172,65 +173,6 @@ def run_official_retroenv_curated_full(
     cut_svc = _CuratedCutService(tpl_vis_p, n_workers=32)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    curated_tools = [
-        {
-            "type": "function",
-            "function": {
-                "name": "stock_retrieve",
-                "description": "Check whether each SMILES is in the PaRoutes stock library.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {"smiles_list": {"type": "array", "items": {"type": "string"}}},
-                    "required": ["smiles_list"],
-                },
-            },
-        },
-        {
-            "type": "function",
-            "function": {
-                "name": "reaction_precedent_search",
-                "description": "Search visible single-step retrosynthetic disconnections for a product SMILES.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {"smiles": {"type": "string"}, "top_k": {"type": "integer"}},
-                    "required": ["smiles"],
-                },
-            },
-        },
-        {
-            "type": "function",
-            "function": {
-                "name": "validate_disconnection",
-                "description": "Validate whether a proposed single-step disconnection (product -> reactants) is chemically valid under the reaction library.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "product": {"type": "string"},
-                        "reactants": {"type": "array", "items": {"type": "string"}},
-                    },
-                    "required": ["product", "reactants"],
-                },
-            },
-        },
-        {
-            "type": "function",
-            "function": {
-                "name": "emit_routes",
-                "description": "Submit your final synthesis route tree(s) as JSON with top-level key 'routes'.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {"submission": {"type": "object"}},
-                    "required": ["submission"],
-                },
-            },
-        },
-    ]
-    curated_sys = (
-        "You are an expert synthetic organic chemist solving a multi-step retrosynthesis task on LiteFold/RetroEnv-Curated.\n"
-        "Use `stock_retrieve`, `reaction_precedent_search`, and `validate_disconnection` to find a valid synthesis tree where every leaf is an allowed stock molecule and depth <= max_depth.\n"
-        "When ready, call `emit_routes` with `submission`: `{\"routes\": [{\"smiles\": \"<target>\", \"type\": \"mol\", \"children\": [{\"type\": \"reaction\", \"children\": [{\"smiles\": \"<r1>\", \"type\": \"mol\", \"children\": [...]}]}]}]}`."
-    )
-
     effort_cfg = {
         "low": (6144, 8192),
         "medium": (8192, 10240),
@@ -297,24 +239,26 @@ def run_official_retroenv_curated_full(
             return True, "ok"
 
         excl_txt = f"\nExcluded stock SMILES (do NOT use as leaves): {sorted(excluded)}" if excluded else ""
-        msgs: list[dict[str, Any]] = [
-            {"role": "system", "content": curated_sys},
-            {
-                "role": "user",
-                "content": (
-                    f"Target SMILES: `{target}`\n"
-                    f"Maximum synthesis depth: {max_depth} steps.{excl_txt}\n"
-                    "Find a verified retrosynthetic route where every leaf is an allowed PaRoutes stock molecule, then call `emit_routes`."
-                ),
-            },
-        ]
+        prompt = (
+            f"Plan a retrosynthesis for the target {target}.\n"
+            f"Return 1 to {pub.get('max_routes', 5)} synthesis trees by calling `emit_routes` exactly once. "
+            f"Each route's longest linear sequence may have at most {max_depth} reaction(s).{excl_txt}\n\n"
+            "The stock is not in this prompt: `stock_retrieve` is its only access surface. Every leaf must be in stock "
+            "and may claim in_stock=true only after an exact lookup hit; intermediates need not be in stock.\n\n"
+            'Each tree alternates molecule -> reaction -> molecule. A molecule is '
+            '{"type":"mol","smiles":"...","in_stock":false,"children":[]}. '
+            'A reaction has type="reaction", is_reaction=true, metadata (explanation, reaction_class, confidence), '
+            'and its precursor molecules as children. Every item in submission.routes is a root molecule object '
+            'whose smiles equals the target.'
+        )
+        msgs: list[dict[str, Any]] = [{"role": "user", "content": prompt}]
         passed, submitted, fail_reason, turns_used = False, False, "no_emit", 0
         for turn in range(1, 31):
             turns_used = turn
-            if turn == 28:
-                msgs.append({"role": "user", "content": "3 turns left — finalize and call `emit_routes` with your best verified route tree."})
+            if turn == 30 and msgs[-1].get("role") != "user":
+                msgs.append({"role": "user", "content": "FINAL TURN: Call `emit_routes` now with your synthesis tree."})
             try:
-                body = _chat(base_url, model, _trim_msgs(msgs, 90000), curated_tools, 0.2, max_tokens, effort, tb, 42)
+                body = _chat(base_url, model, _trim_msgs(msgs, 120000), OFFICIAL_RETROENV_TOOLS, 0.6, max_tokens, effort, tb, 700 + turn)
             except Exception as exc:
                 fail_reason = f"api_error:{type(exc).__name__}"
                 break
@@ -327,7 +271,7 @@ def run_official_retroenv_curated_full(
                 am["tool_calls"] = tcs
             msgs.append(am)
             if not tcs:
-                msgs.append({"role": "user", "content": "Please call one of the provided tools (`stock_retrieve`, `reaction_precedent_search`, `validate_disconnection`, or `emit_routes`)."})
+                msgs.append({"role": "user", "content": "Use `stock_retrieve`, `reaction_precedent_search`, `validate_disconnection`, or call `emit_routes`."})
                 continue
             for tc in tcs:
                 fn = (tc.get("function") or {}).get("name", "")
@@ -337,34 +281,23 @@ def run_official_retroenv_curated_full(
                 except Exception:
                     args = {}
                 if fn == "stock_retrieve":
-                    sl = args.get("smiles_list") or []
-                    res = {}
-                    for s in sl[:30]:
-                        cs = _canon(str(s))
-                        res[str(s)] = bool(cs and cs in stock and cs not in excluded)
-                    out = json.dumps(res)
+                    q = str(args.get("query") or args.get("smiles") or "")
+                    cs = _canon(q)
+                    hit = bool(cs and cs in stock and cs not in excluded)
+                    out = json.dumps({"query": q, "canonical_smiles": cs, "in_stock": hit})
                 elif fn == "reaction_precedent_search":
-                    ps = str(args.get("smiles", ""))
-                    tk = min(20, int(args.get("top_k", 10) or 10))
-                    pc = _canon(ps)
-                    cuts = cut_svc.get_cuts(pc) if pc else []
-                    formatted = []
-                    if pc and pc in vis_rxns:
-                        for rcs in vis_rxns[pc][:5]:
-                            formatted.append({
-                                "reactants": rcs,
-                                "in_stock": [r in stock and r not in excluded for r in rcs],
-                                "source": "visible_corpus",
-                            })
-                    for c in cuts[:tk]:
-                        formatted.append({
-                            "reactants": c["reactants"],
-                            "in_stock": [r in stock and r not in excluded for r in c["reactants"]],
-                            "template_id": c.get("template_id"),
-                        })
-                    out = json.dumps({"product": pc, "n_candidates": len(formatted), "candidates": formatted[:tk]})
+                    cs = _canon(str(args.get("product_smiles") or args.get("smiles") or ""))
+                    lim = max(1, min(10, int(args.get("limit") or args.get("top_k") or 5)))
+                    if not cs:
+                        out = json.dumps({"error": "invalid_smiles"})
+                    else:
+                        precs = [{"reactants": r, "source": "corpus"} for r in vis_rxns.get(cs, [])[:lim]]
+                        if len(precs) < lim:
+                            for c in cut_svc.get_cuts(cs)[: lim - len(precs)]:
+                                precs.append({"reactants": c["reactants"], "template_freq": c["template_freq"], "source": "template"})
+                        out = json.dumps({"product": cs, "precedents": precs})[:3500]
                 elif fn == "validate_disconnection":
-                    ps = str(args.get("product", ""))
+                    ps = str(args.get("product_smiles") or args.get("product") or "")
                     rcs = [str(x) for x in (args.get("reactants") or [])]
                     ok_v = _is_valid_step(ps, rcs)
                     out = json.dumps({"valid": ok_v, "product": _canon(ps), "reactants": [_canon(x) for x in rcs]})
