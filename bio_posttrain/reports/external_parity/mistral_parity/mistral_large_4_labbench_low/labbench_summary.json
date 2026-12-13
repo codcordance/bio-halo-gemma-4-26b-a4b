@@ -1,0 +1,45 @@
+{
+  "model": "mistral-large-4",
+  "seed": 42,
+  "total_items": 1460,
+  "overall_accuracy_pct": 29.18,
+  "macro_accuracy_pct": 31.96,
+  "elapsed_sec": 1600.6,
+  "by_subset": {
+    "CloningScenarios": {
+      "n": 33,
+      "accuracy_pct": 6.06,
+      "precision_pct": 6.06,
+      "coverage_pct": 100.0,
+      "errors": 0
+    },
+    "ProtocolQA": {
+      "n": 108,
+      "accuracy_pct": 63.89,
+      "precision_pct": 65.09,
+      "coverage_pct": 98.15,
+      "errors": 0
+    },
+    "SeqQA": {
+      "n": 600,
+      "accuracy_pct": 21.17,
+      "precision_pct": 21.17,
+      "coverage_pct": 100.0,
+      "errors": 0
+    },
+    "LitQA2": {
+      "n": 199,
+      "accuracy_pct": 40.2,
+      "precision_pct": 40.2,
+      "coverage_pct": 100.0,
+      "errors": 0
+    },
+    "DbQA": {
+      "n": 520,
+      "accuracy_pct": 28.46,
+      "precision_pct": 28.46,
+      "coverage_pct": 100.0,
+      "errors": 0
+    }
+  }
+}

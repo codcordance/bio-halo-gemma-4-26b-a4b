@@ -1,0 +1,45 @@
+{
+  "model": "deepseek-v4-1-flash-1017",
+  "seed": 42,
+  "total_items": 1460,
+  "overall_accuracy_pct": 49.11,
+  "macro_accuracy_pct": 49.88,
+  "elapsed_sec": 102.6,
+  "by_subset": {
+    "CloningScenarios": {
+      "n": 33,
+      "accuracy_pct": 42.42,
+      "precision_pct": 43.75,
+      "coverage_pct": 96.97,
+      "errors": 0
+    },
+    "ProtocolQA": {
+      "n": 108,
+      "accuracy_pct": 70.37,
+      "precision_pct": 74.51,
+      "coverage_pct": 94.44,
+      "errors": 0
+    },
+    "SeqQA": {
+      "n": 600,
+      "accuracy_pct": 57.0,
+      "precision_pct": 57.58,
+      "coverage_pct": 99.0,
+      "errors": 0
+    },
+    "LitQA2": {
+      "n": 199,
+      "accuracy_pct": 40.2,
+      "precision_pct": 41.67,
+      "coverage_pct": 96.48,
+      "errors": 0
+    },
+    "DbQA": {
+      "n": 520,
+      "accuracy_pct": 39.42,
+      "precision_pct": 39.96,
+      "coverage_pct": 98.65,
+      "errors": 0
+    }
+  }
+}

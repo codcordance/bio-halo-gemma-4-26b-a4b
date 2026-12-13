@@ -1,0 +1,10 @@
+{
+  "suite": "molbio_heldout",
+  "pass": 28,
+  "total": 54,
+  "pct": 51.85,
+  "submit_rate_pct": 75.93,
+  "d1_pct": 50.0,
+  "d2_pct": 61.11,
+  "d3_pct": 44.44
+}

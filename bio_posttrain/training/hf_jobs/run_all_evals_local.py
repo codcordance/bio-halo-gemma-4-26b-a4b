@@ -53,25 +53,46 @@ def _chat(
     thinking_token_budget: int = 0,
 ) -> dict:
     headers = {"Content-Type": "application/json"}
-    if api_key:
-        headers["Authorization"] = f"Bearer {api_key}"
+    eff_key = api_key or os.environ.get("_EVAL_API_KEY", "")
+    if eff_key:
+        headers["Authorization"] = f"Bearer {eff_key}"
+    eff_override = os.environ.get("_EVAL_REASONING_EFFORT", "")
+    if eff_override:
+        reasoning_effort = eff_override
+    is_openai = "api.openai.com" in base_url
+    is_mistral = "api.mistral.ai" in base_url
+    clean_msgs = [{k: v for k, v in m.items() if k != "reasoning_content"} for m in messages] if (is_openai or is_mistral) else messages
     payload: dict[str, Any] = {
         "model": model,
-        "messages": messages,
-        "temperature": temperature,
-        "max_tokens": max_tokens,
+        "messages": clean_msgs,
+        ("max_completion_tokens" if is_openai else "max_tokens"): max_tokens,
     }
     if seed is not None:
-        payload["seed"] = seed
+        payload["random_seed" if is_mistral else "seed"] = seed
     if tools is not None:
         payload["tools"] = tools
-    if reasoning_effort:
-        payload["reasoning_effort"] = reasoning_effort
-        payload["chat_template_kwargs"] = {"enable_thinking": True, "reasoning_effort": reasoning_effort}
-        if thinking_token_budget > 0:
-            payload["thinking_token_budget"] = thinking_token_budget
-    elif "nebius.com" not in base_url:
-        payload["chat_template_kwargs"] = {"enable_thinking": False}
+    if is_openai:
+        eff = "none" if reasoning_effort in ("off", "none", "") else reasoning_effort
+        if tools and eff != "none":
+            from bio_posttrain.eval.openai_responses_compat import responses_chat_completion
+            return responses_chat_completion(base_url, eff_key, model, clean_msgs, tools, max_tokens, eff)
+        payload["reasoning_effort"] = eff
+        if eff == "none":
+            payload["temperature"] = temperature
+    elif is_mistral:
+        payload["temperature"] = temperature
+        eff = "none" if reasoning_effort in ("off", "none") else reasoning_effort
+        if eff:
+            payload["reasoning_effort"] = eff
+    else:
+        payload["temperature"] = temperature
+        if reasoning_effort and reasoning_effort != "off":
+            payload["reasoning_effort"] = reasoning_effort
+            payload["chat_template_kwargs"] = {"enable_thinking": True, "reasoning_effort": reasoning_effort}
+            if thinking_token_budget > 0:
+                payload["thinking_token_budget"] = thinking_token_budget
+        elif "nebius.com" not in base_url:
+            payload["chat_template_kwargs"] = {"enable_thinking": False}
 
     data = json.dumps(payload).encode("utf-8")
     url = f"{base_url.rstrip('/')}/chat/completions"
@@ -82,6 +103,9 @@ def _chat(
             with urllib.request.urlopen(req, timeout=180) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
             if "choices" in body and body["choices"]:
+                msg = body["choices"][0].get("message") or {}
+                if isinstance(msg.get("content"), list):
+                    msg["content"] = "".join(b.get("text", "") for b in msg["content"] if isinstance(b, dict) and b.get("type") == "text")
                 return body
             last_err = f"Empty choices: {str(body)[:200]}"
             time.sleep(2 * (attempt + 1))
@@ -849,7 +873,13 @@ def main() -> None:
     ap.add_argument("--retro-max-turns", type=int, default=25)
     ap.add_argument("--max-tokens", type=int, default=8192)
     ap.add_argument("--thinking-token-budget", type=int, default=6144)
+    ap.add_argument("--api-key-env", default="")
+    ap.add_argument("--reasoning-effort", default="")
     args = ap.parse_args()
+    if args.api_key_env:
+        os.environ["_EVAL_API_KEY"] = os.environ.get(args.api_key_env, "")
+    if args.reasoning_effort:
+        os.environ["_EVAL_REASONING_EFFORT"] = args.reasoning_effort
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     seeds = [int(x) for x in args.seeds.split(",") if x.strip()]

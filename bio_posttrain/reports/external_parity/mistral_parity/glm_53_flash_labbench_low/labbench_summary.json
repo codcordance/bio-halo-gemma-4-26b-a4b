@@ -1,0 +1,45 @@
+{
+  "model": "zai-glm-5-3-flash",
+  "seed": 42,
+  "total_items": 1460,
+  "overall_accuracy_pct": 47.12,
+  "macro_accuracy_pct": 44.24,
+  "elapsed_sec": 323.1,
+  "by_subset": {
+    "CloningScenarios": {
+      "n": 33,
+      "accuracy_pct": 33.33,
+      "precision_pct": 33.33,
+      "coverage_pct": 100.0,
+      "errors": 0
+    },
+    "ProtocolQA": {
+      "n": 108,
+      "accuracy_pct": 53.7,
+      "precision_pct": 57.43,
+      "coverage_pct": 93.52,
+      "errors": 0
+    },
+    "SeqQA": {
+      "n": 600,
+      "accuracy_pct": 58.83,
+      "precision_pct": 60.55,
+      "coverage_pct": 97.17,
+      "errors": 0
+    },
+    "LitQA2": {
+      "n": 199,
+      "accuracy_pct": 39.2,
+      "precision_pct": 41.05,
+      "coverage_pct": 95.48,
+      "errors": 0
+    },
+    "DbQA": {
+      "n": 520,
+      "accuracy_pct": 36.15,
+      "precision_pct": 37.45,
+      "coverage_pct": 96.54,
+      "errors": 0
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "molbio": {
+    "suite": "molbio_heldout",
+    "pass": 0,
+    "total": 54,
+    "pct": 0.0,
+    "submit_rate_pct": 0.0,
+    "d1_pct": 0.0,
+    "d2_pct": 0.0,
+    "d3_pct": 0.0
+  },
+  "retrogen": {
+    "suite": "retrogen_heldout",
+    "max_turns": 20,
+    "max_tokens": 8192,
+    "pass": 0,
+    "total": 54,
+    "pct": 0.0,
+    "submit_rate_pct": 0.0,
+    "by_family": {
+      "retro_green_constrained": 0.0,
+      "retro_green_multi_excl_hard": 0.0,
+      "retro_partner_blind_hard": 0.0,
+      "retro_reagent_partner": 0.0,
+      "retro_route_repair": 0.0
+    },
+    "elapsed_sec": 0.3
+  }
+}

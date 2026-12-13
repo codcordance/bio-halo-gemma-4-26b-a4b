@@ -101,23 +101,36 @@ def eval_one(
     seed: int,
     thinking_token_budget: int = 0,
 ) -> dict[str, Any]:
+    is_openai = "api.openai.com" in base_url
+    is_mistral = "api.mistral.ai" in base_url
     payload: dict[str, Any] = {
         "model": model,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": item["user_prompt"]},
         ],
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-        "seed": seed,
+        ("max_completion_tokens" if is_openai else "max_tokens"): max_tokens,
+        ("random_seed" if is_mistral else "seed"): seed,
     }
-    if reasoning_effort == "off":
-        payload["chat_template_kwargs"] = {"enable_thinking": False}
-    elif reasoning_effort:
-        payload["reasoning_effort"] = reasoning_effort
-        payload["chat_template_kwargs"] = {"enable_thinking": True, "reasoning_effort": reasoning_effort}
-        if thinking_token_budget > 0:
-            payload["thinking_token_budget"] = thinking_token_budget
+    if is_openai:
+        eff = "none" if reasoning_effort in ("off", "none", "") else reasoning_effort
+        payload["reasoning_effort"] = eff
+        if eff == "none":
+            payload["temperature"] = temperature
+    elif is_mistral:
+        payload["temperature"] = temperature
+        eff = "none" if reasoning_effort in ("off", "none") else reasoning_effort
+        if eff:
+            payload["reasoning_effort"] = eff
+    else:
+        payload["temperature"] = temperature
+        if reasoning_effort == "off":
+            payload["chat_template_kwargs"] = {"enable_thinking": False}
+        elif reasoning_effort:
+            payload["reasoning_effort"] = reasoning_effort
+            payload["chat_template_kwargs"] = {"enable_thinking": True, "reasoning_effort": reasoning_effort}
+            if thinking_token_budget > 0:
+                payload["thinking_token_budget"] = thinking_token_budget
 
     headers = {"Content-Type": "application/json"}
     if api_key:
@@ -136,7 +149,11 @@ def eval_one(
             with urllib.request.urlopen(req, timeout=480) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
             msg = body["choices"][0]["message"]
-            content = (msg.get("content") or "").strip()
+            raw_c = msg.get("content")
+            if isinstance(raw_c, list):
+                content = "".join(b.get("text", "") for b in raw_c if isinstance(b, dict) and b.get("type") == "text").strip()
+            else:
+                content = (raw_c or "").strip()
             last_err = None
             break
         except Exception as exc:

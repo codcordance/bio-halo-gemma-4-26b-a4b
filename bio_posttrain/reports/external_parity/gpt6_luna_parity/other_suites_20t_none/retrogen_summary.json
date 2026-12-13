@@ -1,0 +1,17 @@
+{
+  "suite": "retrogen_heldout",
+  "max_turns": 20,
+  "max_tokens": 8192,
+  "pass": 39,
+  "total": 54,
+  "pct": 72.22,
+  "submit_rate_pct": 100.0,
+  "by_family": {
+    "retro_green_constrained": 100.0,
+    "retro_green_multi_excl_hard": 66.67,
+    "retro_partner_blind_hard": 66.67,
+    "retro_reagent_partner": 77.78,
+    "retro_route_repair": 44.44
+  },
+  "elapsed_sec": 18.1
+}

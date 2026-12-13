@@ -163,17 +163,21 @@ Because Stage 4a OPSD traded tool-use accuracy (`RetroBench-150` dropped `18.67%
 - **Stage 6 (`@stage6-step40`, `cum RL step 95`):** `40` steps of Full-Parameter `EP=4` Online Env-GRPO (`submission_reward=0.0`, `326` per-task `pass@8`-calibrated tasks across BioLab/MolBio/RetroGen/BixNotebook, Modal `8× H200`). Full JSON: [`stage6_step40_eval_summary.json`](stage6_step40_eval_summary.json).
 - **Stage 7 (`@stage7-step40` `cum 135` → `@stage7-step55` `cum 150`):** `55` steps of **Multi-Effort** (`low` / `medium` / `high` thinking budgets) Full-Parameter `EP=5` Online Env-GRPO (`V8` curriculum: `458` calibrated tasks in the `2/8–5/8` band across BioLab, MolBio, RetroGen, official-tool RetroEnv, LAB-Reasoning, and BixNotebook; `5` train GPUs + `2` vLLM `TP=2` GPUs on NVIDIA Brev `H100`, `0` NaNs, `is_ratio=0.9998–1.0000`, `deg=0.00` on `54/55` steps). Live training accuracy climbed strictly monotonically from **`45.25%`** (steps 1–10) → **`49.50%`** (11–20) → **`52.07%`** (21–30) → **`53.50%`** (31–40) → **`55.00%`** (41–50) → **`57.00%`** (51–55, `+11.75 pp`). Full training log: [`stage7_env_grpo_metrics.json`](stage7_env_grpo_metrics.json); eval JSONs under [`stage7_evals/`](stage7_evals/).
 
-#### 1. Apples-to-Apples 3-Suite Held-Out Progression (`max_turns=20`, `max_tokens=8192`, `tb=6144`, `seeds=[42,43,44]`, `T=0.7`, `effort=low`, `162` eps/checkpoint)
+#### 1. Apples-to-Apples 3-Suite Held-Out Progression & Efficiency (`max_turns=20`, `max_tokens=8192`, `tb=6144`, `seeds=[42,43,44]`, `T=0.7`, `162` eps/model, `0` Errors)
 
-| Checkpoint (Cum RL Steps) | BioLab (54 eps) | MolBio (54 eps) | RetroGen (54 eps) | **3-Suite Combined (162 eps)** | Notes |
-|---|---:|---:|---:|---:|---|
-| **`Base google/gemma-4-26B-A4B-it`** (`0`, `10t` ref) | `35.19%` (`19/54`) | `37.04%` (`20/54`) | `53.70%` (`29/54`) | `41.98%` (`68/162`) | Legacy `10t` baseline (`20t` rerun in progress on `heldout-eval-acc2`) |
-| **`Base google/gemma-4-26B-A4B-it`** (`0`, **`20t`**) | *(running)* | *(running)* | *(running)* | *(running)* | Exact `20t/8192` rerun active on `heldout-eval-acc2` |
-| **`Stage 1 SFT`** (`0`, **`20t`**) | *(queued)* | *(queued)* | *(queued)* | *(queued)* | Exact `20t/8192` rerun queued on `heldout-eval-acc2` |
-| **`Stage 3 @step-55`** (`55`, **`20t`**) | *(queued)* | *(queued)* | *(queued)* | *(queued)* | Exact `20t/8192` rerun queued on `heldout-eval-acc2` (legacy `10t`: `62.96 / 53.70 / 83.33 = 66.67%`) |
-| **`Stage 6 @step-40`** (`95`, **`20t`**) | `74.07%` (`40/54`) | `51.85%` (`28/54`, sub `77.8%`) | `83.33%` (`45/54`) | `69.75%` (`113/162`) | `flow 91.7%`, `splicing 100%`, `scrna 91.7%`, `hic 11.1%` |
-| **`Stage 7 @step-40`** (`135`, **`20t`**) | `74.07%` (`40/54`) | `51.85%` (`28/54`, sub `83.3%`) | `83.33%` (`45/54`) | `69.75%` (`113/162`) | `flow 100%`, `splicing 100%`, `route_repair 55.6%` (`+11.1 pp`), `sub +5.5 pp` |
-| **🏆 `Stage 7 @step-55`** (`150`, **`20t`**) | **`81.48%`** (`44/54`) | **`57.41%`** (`31/54`, sub **`94.4%`**) | **`85.19%`** (`46/54`, sub **`100%`**) | **`74.69%`** (**`121/162`**, **`+4.94 pp`** vs Stage 6) | **`100%`** on `flow`, `splicing`, `scrna_de`; **`hic 44.4%`** (`4×` Base); `MolBio d2 100%` |
+| Model / Checkpoint (Cum RL Steps) | Effort | BioLab `<=10t` | BioLab `<=12t` | **BioLab `@20t`** | BioLab `avg t` | MolBio `sub %` | **MolBio `@20t`** | RetroGen `<=10t` | **RetroGen `@20t`** | RetroGen `avg t` | **3-Suite `@20t` (162)** |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`Base google/gemma-4-26B-A4B-it`** (`0`) | `low` | `50.00%` | `57.41%` | `74.07%` (`40/54`) | `10.15t` | `75.93%` | `51.85%` (`28/54`) | `66.67%` | `68.52%` (`37/54`) | `5.80t` | **`64.81%`** (`105/162`) |
+| **`Stage 6 @step-40`** (`95`) | `low` | — | — | `74.07%` (`40/54`) | — | `77.78%` | `51.85%` (`28/54`) | — | `83.33%` (`45/54`) | — | **`69.75%`** (`113/162`, `+4.94 pp`) |
+| **`Stage 7 @step-40`** (`135`) | `low` | **`64.81%`** (`+14.8 pp`) | **`74.07%`** (`+16.7 pp`) | `74.07%` (`40/54`) | **`8.48t`** | `83.33%` | `51.85%` (`28/54`) | **`83.33%`** (`+16.7 pp`) | `83.33%` (`45/54`) | **`4.61t`** | **`69.75%`** (`113/162`, `+4.94 pp`) |
+| **🏆 `Stage 7 @step-55`** (`150`) | `low` | — | — | **`81.48%`** (`44/54`, **`+7.41 pp`**) | — | **`94.44%`** (`+18.5 pp`) | **`57.41%`** (`31/54`, **`+5.56 pp`**) | — | **`85.19%`** (`46/54`, **`+16.67 pp`**) | — | **`74.69%`** (**`121/162`**, **`+9.88 pp`**) |
+| *Legacy `10t / 4096` curve: Base → SFT → Stage 3* | `low` | `35.19 → 53.70 → 62.96%` | — | — | — | — | `37.04 → 44.44 → 53.70%` *(10t)* | `53.70 → 79.63 → 83.33%` | — | — | `41.98 → 59.26 → 66.67%` *(10t)* |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **`gpt-6-luna`** *(OpenAI, `20t`)* | `none` | `74.07%` | `74.07%` | `74.07%` (`40/54`) | `4.91t` | `98.15%` | `64.81%` (`35/54`) | `70.37%` | `72.22%` (`39/54`) | `4.17t` | **`70.37%`** (`114/162`) |
+| **`gpt-6-luna`** *(OpenAI `/responses`, `20t`)* | `low` | `75.93%` | `75.93%` | `75.93%` (`41/54`) | `4.69t` | `94.44%` | `59.26%` (`32/54`) | `92.0%` *(50)* | `88.89%` (`48/54`) | `3.94t` | **`74.69%`** (`121/162` — exact tie!) |
+| **`deepseek-v4-1-flash-1017`** *(Mistral, `20t`)* | `low` | `35.19%` | `35.19%` | `38.89%` (`21/54`) | `9.81t` | `92.59%` | **`90.74%`** (`49/54`) | — | **`90.74%`** (`49/54`) | — | **`73.46%`** (`119/162`) |
+
+*Direct no-CoT `LAB-Bench 1,460` (`T=0.0`, `0` errors) external parity (same runner): `Stage 7 @step-55 (off)` **`41.85%`** (macro **`42.39%`**) beats `gpt-6-luna (none)` `36.71%` (macro `35.56%`, **`+5.14 pp` / `+6.83 pp`**) and ties `Mistral Small 4 119B (none)` `41.85%` while beating its macro `39.44%` (`+2.95 pp`); `zai-glm-5-3-flash (low min)` `47.12%` (macro `44.24%`), `deepseek-v4-1-flash-1017 (none)` `49.11%` (macro `49.88%`).*
 
 #### 2. External OOD Published Benchmarks — `Stage 7 @step-55` (`0` Errors Across All Runs)
 

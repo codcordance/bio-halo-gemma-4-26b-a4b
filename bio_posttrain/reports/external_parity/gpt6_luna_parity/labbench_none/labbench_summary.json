@@ -1,0 +1,45 @@
+{
+  "model": "gpt-6-luna",
+  "seed": 42,
+  "total_items": 1460,
+  "overall_accuracy_pct": 36.71,
+  "macro_accuracy_pct": 35.56,
+  "elapsed_sec": 50.9,
+  "by_subset": {
+    "CloningScenarios": {
+      "n": 33,
+      "accuracy_pct": 27.27,
+      "precision_pct": 42.86,
+      "coverage_pct": 63.64,
+      "errors": 0
+    },
+    "ProtocolQA": {
+      "n": 108,
+      "accuracy_pct": 45.37,
+      "precision_pct": 74.24,
+      "coverage_pct": 61.11,
+      "errors": 0
+    },
+    "SeqQA": {
+      "n": 600,
+      "accuracy_pct": 45.0,
+      "precision_pct": 73.17,
+      "coverage_pct": 61.5,
+      "errors": 0
+    },
+    "LitQA2": {
+      "n": 199,
+      "accuracy_pct": 32.66,
+      "precision_pct": 45.14,
+      "coverage_pct": 72.36,
+      "errors": 0
+    },
+    "DbQA": {
+      "n": 520,
+      "accuracy_pct": 27.5,
+      "precision_pct": 44.97,
+      "coverage_pct": 61.15,
+      "errors": 0
+    }
+  }
+}

@@ -154,19 +154,38 @@ def chat_completion(
     reasoning_effort: str,
 ) -> dict[str, Any]:
     """Call an OpenAI-compatible chat completions endpoint with deterministic seed."""
+    is_openai = "api.openai.com" in base_url
+    is_mistral = "api.mistral.ai" in base_url
+    clean_msgs = [{k: v for k, v in m.items() if k != "reasoning_content"} for m in messages] if (is_openai or is_mistral) else messages
     payload: dict[str, Any] = {
         "model": model,
-        "messages": messages,
+        "messages": clean_msgs,
         "tools": tools,
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-        "seed": seed,
+        ("max_completion_tokens" if is_openai else "max_tokens"): max_tokens,
+        ("random_seed" if is_mistral else "seed"): seed,
     }
-    if reasoning_effort and "openrouter.ai" in base_url:
-        payload["reasoning"] = {"effort": reasoning_effort}
-    elif reasoning_effort:
-        payload["reasoning_effort"] = reasoning_effort
-        payload["chat_template_kwargs"] = {"enable_thinking": True, "reasoning_effort": reasoning_effort}
+    if is_openai:
+        eff = "none" if reasoning_effort in ("off", "none", "") else reasoning_effort
+        if tools and eff != "none":
+            from bio_posttrain.eval.openai_responses_compat import responses_chat_completion
+            return responses_chat_completion(base_url, api_key, model, clean_msgs, tools, max_tokens, eff)
+        payload["reasoning_effort"] = eff
+        if eff == "none":
+            payload["temperature"] = temperature
+    elif is_mistral:
+        payload["temperature"] = temperature
+        eff = "none" if reasoning_effort in ("off", "none") else reasoning_effort
+        if eff:
+            payload["reasoning_effort"] = eff
+    else:
+        payload["temperature"] = temperature
+        if reasoning_effort and "openrouter.ai" in base_url:
+            payload["reasoning"] = {"effort": reasoning_effort}
+        elif reasoning_effort == "off":
+            payload["chat_template_kwargs"] = {"enable_thinking": False}
+        elif reasoning_effort:
+            payload["reasoning_effort"] = reasoning_effort
+            payload["chat_template_kwargs"] = {"enable_thinking": True, "reasoning_effort": reasoning_effort}
 
     data = json.dumps(payload).encode("utf-8")
     headers = {"Content-Type": "application/json"}
@@ -182,6 +201,9 @@ def chat_completion(
             with urllib.request.urlopen(req, timeout=180) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
             if body.get("choices"):
+                msg = body["choices"][0].get("message") or {}
+                if isinstance(msg.get("content"), list):
+                    msg["content"] = "".join(b.get("text", "") for b in msg["content"] if isinstance(b, dict) and b.get("type") == "text")
                 return body
             last_err = f"empty choices: {str(body)[:200]}"
         except urllib.error.HTTPError as exc:
