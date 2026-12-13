@@ -1,0 +1,36 @@
+{
+  "benchmark": "LiteFold/RetroEnv-Curated (official test split, 150 tasks)",
+  "model": "gpt-6.1-terra",
+  "effort": "low",
+  "thinking_token_budget": 6144,
+  "max_tokens": 8192,
+  "max_turns": 30,
+  "pass": 93,
+  "total": 150,
+  "pct": 62.0,
+  "submit_rate_pct": 100.0,
+  "avg_turns": 7.59,
+  "by_tier": {
+    "easy": {
+      "pass": 37,
+      "total": 50,
+      "pct": 74.0
+    },
+    "medium": {
+      "pass": 32,
+      "total": 50,
+      "pct": 64.0
+    },
+    "hard": {
+      "pass": 24,
+      "total": 50,
+      "pct": 48.0
+    }
+  },
+  "fail_reasons": {
+    "pass": 93,
+    "schema_empty_routes": 52,
+    "invalid_step": 5
+  },
+  "elapsed_sec": 306.6
+}

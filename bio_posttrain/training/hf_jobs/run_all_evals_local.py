@@ -97,7 +97,7 @@ def _chat(
     data = json.dumps(payload).encode("utf-8")
     url = f"{base_url.rstrip('/')}/chat/completions"
     last_err = None
-    for attempt in range(5):
+    for attempt in range(9):
         req = urllib.request.Request(url, data=data, headers=headers, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=180) as resp:
@@ -113,12 +113,12 @@ def _chat(
             err_txt = e.read().decode("utf-8", errors="replace")[:300]
             last_err = f"HTTP {e.code}: {err_txt}"
             if e.code in (429, 500, 502, 503, 504):
-                time.sleep(min(15, 2 ** (attempt + 1)))
+                time.sleep(min(25, 1.5 * (2 ** attempt)))
                 continue
             raise RuntimeError(last_err) from e
         except Exception as e:
             last_err = f"{type(e).__name__}: {e}"
-            time.sleep(2 * (attempt + 1))
+            time.sleep(min(15, 2 * (attempt + 1)))
     raise RuntimeError(f"Chat failed: {last_err}")
 
 
@@ -875,6 +875,7 @@ def main() -> None:
     ap.add_argument("--thinking-token-budget", type=int, default=6144)
     ap.add_argument("--api-key-env", default="")
     ap.add_argument("--reasoning-effort", default="")
+    ap.add_argument("--concurrency", type=int, default=0)
     args = ap.parse_args()
     if args.api_key_env:
         os.environ["_EVAL_API_KEY"] = os.environ.get(args.api_key_env, "")
@@ -886,11 +887,14 @@ def main() -> None:
     wanted = {x.strip().lower() for x in args.suites.split(",") if x.strip()}
     combined = {}
     if "molbio" in wanted:
-        combined["molbio"] = eval_molbio(args.base_url, args.model, args.output_dir, seeds, max_turns=args.molbio_max_turns, max_tokens=args.max_tokens, thinking_token_budget=args.thinking_token_budget)
+        kw = {"concurrency": args.concurrency} if args.concurrency > 0 else {}
+        combined["molbio"] = eval_molbio(args.base_url, args.model, args.output_dir, seeds, max_turns=args.molbio_max_turns, max_tokens=args.max_tokens, thinking_token_budget=args.thinking_token_budget, **kw)
     if "retrogen" in wanted:
-        combined["retrogen"] = eval_retrogen_heldout(args.base_url, args.model, args.output_dir, seeds, max_turns=args.molbio_max_turns, max_tokens=args.max_tokens, thinking_token_budget=args.thinking_token_budget)
+        kw = {"concurrency": args.concurrency} if args.concurrency > 0 else {}
+        combined["retrogen"] = eval_retrogen_heldout(args.base_url, args.model, args.output_dir, seeds, max_turns=args.molbio_max_turns, max_tokens=args.max_tokens, thinking_token_budget=args.thinking_token_budget, **kw)
     if "retrobench150" in wanted:
-        combined["retrobench150"] = eval_retrobench_150(args.base_url, args.model, args.output_dir, max_turns=args.retro_max_turns, max_tokens=args.max_tokens, thinking_token_budget=args.thinking_token_budget)
+        kw = {"concurrency": args.concurrency} if args.concurrency > 0 else {}
+        combined["retrobench150"] = eval_retrobench_150(args.base_url, args.model, args.output_dir, max_turns=args.retro_max_turns, max_tokens=args.max_tokens, thinking_token_budget=args.thinking_token_budget, **kw)
     if "bixbench59" in wanted:
         combined["bixbench59"] = eval_bixbench_local(args.base_url, args.model, args.output_dir, one_per_capsule=True, max_questions=59, max_tokens=args.max_tokens, thinking_token_budget=args.thinking_token_budget)
     if "bixbench205" in wanted:

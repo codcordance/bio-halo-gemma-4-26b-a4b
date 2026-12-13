@@ -67,38 +67,81 @@ def _chat(
     thinking_token_budget: int,
     seed: int,
 ) -> dict:
+    is_openai = "api.openai.com" in base_url
+    is_mistral = "api.mistral.ai" in base_url
+    clean_msgs = [{k: v for k, v in m.items() if k != "reasoning_content"} for m in messages] if (is_openai or is_mistral) else messages
+    if is_openai:
+        api_key = os.environ.get("OPENAI_API_KEY", "")
+        eff = "none" if reasoning_effort in ("off", "none", "") else reasoning_effort
+        if tools and eff != "none":
+            from bio_posttrain.eval.openai_responses_compat import responses_chat_completion
+            return responses_chat_completion(base_url, api_key, model, clean_msgs, tools, max_tokens, eff)
     payload: dict[str, Any] = {
         "model": model,
-        "messages": messages,
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-        "seed": seed,
+        "messages": clean_msgs,
+        ("max_completion_tokens" if is_openai else "max_tokens"): max_tokens,
+        ("random_seed" if is_mistral else "seed"): seed,
     }
     if tools is not None:
         payload["tools"] = tools
-    if reasoning_effort == "off":
-        payload["chat_template_kwargs"] = {"enable_thinking": False}
-    elif reasoning_effort:
-        payload["reasoning_effort"] = reasoning_effort
-        payload["chat_template_kwargs"] = {"enable_thinking": True, "reasoning_effort": reasoning_effort}
-        if thinking_token_budget > 0:
-            payload["thinking_token_budget"] = thinking_token_budget
+    if is_openai:
+        eff = "none" if reasoning_effort in ("off", "none", "") else reasoning_effort
+        payload["reasoning_effort"] = eff
+        if eff == "none":
+            payload["temperature"] = temperature
+    elif is_mistral:
+        payload["temperature"] = temperature
+        eff = "none" if reasoning_effort in ("off", "none") else reasoning_effort
+        if eff:
+            payload["reasoning_effort"] = eff
+    else:
+        payload["temperature"] = temperature
+        if reasoning_effort == "off":
+            payload["chat_template_kwargs"] = {"enable_thinking": False, "reasoning_effort": "off"}
+        elif reasoning_effort:
+            payload["reasoning_effort"] = reasoning_effort
+            payload["chat_template_kwargs"] = {"enable_thinking": True, "reasoning_effort": reasoning_effort}
+            if thinking_token_budget > 0:
+                payload["thinking_token_budget"] = thinking_token_budget
 
     data = json.dumps(payload).encode("utf-8")
     url = f"{base_url.rstrip('/')}/chat/completions"
+    headers = {"Content-Type": "application/json"}
+    if is_openai and os.environ.get("OPENAI_API_KEY"):
+        headers["Authorization"] = f"Bearer {os.environ['OPENAI_API_KEY']}"
+    elif is_mistral and os.environ.get("MISTRAL_API_KEY"):
+        headers["Authorization"] = f"Bearer {os.environ['MISTRAL_API_KEY']}"
     last_err = None
-    for attempt in range(4):
-        req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}, method="POST")
+    for attempt in range(8):
+        req = urllib.request.Request(url, data=data, headers=headers, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=360) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
             if "choices" in body and body["choices"]:
+                msg = body["choices"][0].get("message") or {}
+                if isinstance(msg.get("content"), list):
+                    txt_parts, think_parts = [], []
+                    for blk in msg["content"]:
+                        if isinstance(blk, dict):
+                            if blk.get("type") == "thinking":
+                                for t in (blk.get("thinking") or []):
+                                    if isinstance(t, dict) and t.get("text"):
+                                        think_parts.append(str(t["text"]))
+                                    elif isinstance(t, str):
+                                        think_parts.append(t)
+                            elif blk.get("text"):
+                                txt_parts.append(str(blk["text"]))
+                        elif isinstance(blk, str):
+                            txt_parts.append(blk)
+                    msg["content"] = "\n".join(txt_parts)
+                    if think_parts and not msg.get("reasoning_content"):
+                        msg["reasoning_content"] = "\n".join(think_parts)
                 return body
             last_err = f"Empty choices: {str(body)[:200]}"
             time.sleep(2 * (attempt + 1))
         except Exception as exc:
             last_err = f"{type(exc).__name__}: {str(exc)[:200]}"
-            time.sleep(min(12, 2 ** (attempt + 1)))
+            time.sleep(min(25, 1.5 * (2 ** attempt)))
     raise RuntimeError(f"Chat failed: {last_err}")
 
 

@@ -1,0 +1,22 @@
+{
+  "retrobench150": {
+    "suite": "retrobench_150",
+    "temperature": 0.6,
+    "max_turns": 25,
+    "max_tokens": 8192,
+    "pass": 81,
+    "total": 150,
+    "pct": 54.0,
+    "submitted": 85,
+    "submit_rate_pct": 56.67,
+    "emitted_precision_pct": 95.29,
+    "cumulative_pass_pct_by_turn": {
+      "le_10": 52.0,
+      "le_12": 52.67,
+      "le_16": 54.0,
+      "le_20": 54.0,
+      "le_25": 54.0
+    },
+    "elapsed_sec": 246.8
+  }
+}

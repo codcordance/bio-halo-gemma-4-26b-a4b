@@ -125,7 +125,7 @@ def eval_one(
     else:
         payload["temperature"] = temperature
         if reasoning_effort == "off":
-            payload["chat_template_kwargs"] = {"enable_thinking": False}
+            payload["chat_template_kwargs"] = {"enable_thinking": False, "reasoning_effort": "off"}
         elif reasoning_effort:
             payload["reasoning_effort"] = reasoning_effort
             payload["chat_template_kwargs"] = {"enable_thinking": True, "reasoning_effort": reasoning_effort}

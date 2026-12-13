@@ -220,6 +220,14 @@ if has_suite "biolab"; then
   upload_results "biolab"
 fi
 
+if has_suite "retroenv_official"; then
+  echo "=== [5b/7] Running Official LiteFold/RetroEnv-Curated 150/150 (09-retroenv 4 tools, low + medium, 30t) ==="
+  python3 -u /workspace/bio_posttrain/training/brev/run_stage7_eval_suite.py \
+    retroenv-official --base-url http://127.0.0.1:8000/v1 --model "${SERVED_NAME}" \
+    --output-dir "${OUT_DIR}/retroenv_official_150" --efforts low,medium --max-tasks 150 --concurrency 48
+  upload_results "retroenv_official"
+fi
+
 echo "=== [6/7] Core suites complete & uploaded! ==="
 
 if [ "${BIX_SUITE}" != "none" ]; then
