@@ -101,32 +101,52 @@ print("UPLOADED ${RUN_TAG} (${tag})", flush=True)
 PY
 }
 
-echo "=== [4/7] LAB-Bench 1,460 Qs (effort=off / no-CoT, T=0.0) ==="
-python3 -u /workspace/bio_posttrain/eval/run_labbench_eval.py \
-  --model "${SERVED_NAME}" --base-url http://127.0.0.1:8000/v1 --api-key-env "" \
-  --reasoning-effort off --max-tokens 2048 --temperature 0.0 --concurrency 128 \
-  --output-dir "${OUT_DIR}/labbench_off"
-upload_results "labbench_off"
+QWEN4_SUITES="${QWEN4_SUITES:-labbench_off,biolab,molbio_retrogen_retrobench150,retroenv_official}"
+has_suite() { [[ ",${QWEN4_SUITES}," == *",$1,"* ]]; }
 
-echo "=== [5/7] BioLab Held-Out (Primary, 54 eps, 3 seeds, 20t, low) ==="
-python3 -u /workspace/bio_posttrain/eval/run_heldout_eval.py \
-  --model "${SERVED_NAME}" --base-url http://127.0.0.1:8000/v1 --backend local \
-  --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --reasoning-effort low --concurrency 18 \
-  --output-dir "${OUT_DIR}/biolab_local"
-upload_results "biolab"
+if has_suite "labbench_off"; then
+  echo "=== [4/7] LAB-Bench 1,460 Qs (effort=off / no-CoT, T=0.0) ==="
+  python3 -u /workspace/bio_posttrain/eval/run_labbench_eval.py \
+    --model "${SERVED_NAME}" --base-url http://127.0.0.1:8000/v1 --api-key-env "" \
+    --reasoning-effort off --max-tokens 2048 --temperature 0.0 --concurrency 128 \
+    --output-dir "${OUT_DIR}/labbench_off"
+  upload_results "labbench_off"
+fi
 
-echo "=== [6/7] MolBio (54) + RetroGen (54) + RetroBench-150 RDKit-cut (25t, low) ==="
-python3 -u /workspace/bio_posttrain/training/hf_jobs/run_all_evals_local.py \
-  --base-url http://127.0.0.1:8000/v1 --model "${SERVED_NAME}" \
-  --output-dir "${OUT_DIR}/other_suites" --suites molbio,retrogen,retrobench150 \
-  --seeds 42,43,44 --molbio-max-turns 20 --retro-max-turns 25 \
-  --max-tokens 8192 --thinking-token-budget 0 --reasoning-effort low
-upload_results "molbio_retrogen_retrobench150"
+if has_suite "biolab"; then
+  echo "=== [5/7] BioLab Held-Out (Primary, 54 eps, 3 seeds, 20t, low) ==="
+  python3 -u /workspace/bio_posttrain/eval/run_heldout_eval.py \
+    --model "${SERVED_NAME}" --base-url http://127.0.0.1:8000/v1 --backend local \
+    --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --reasoning-effort low --concurrency 18 \
+    --output-dir "${OUT_DIR}/biolab_local"
+  upload_results "biolab"
+fi
 
-echo "=== [7/7] Official LiteFold/RetroEnv-Curated 150/150 (09-retroenv 4 tools, low, 30t) ==="
-python3 -u /workspace/bio_posttrain/training/brev/run_stage7_eval_suite.py \
-  retroenv-official --base-url http://127.0.0.1:8000/v1 --model "${SERVED_NAME}" \
-  --output-dir "${OUT_DIR}/retroenv_official_150" --efforts low --max-tasks 150 --concurrency 48
-upload_results "retroenv_official_150"
+if has_suite "molbio_retrogen_retrobench150"; then
+  echo "=== [6/7] MolBio (54) + RetroGen (54) + RetroBench-150 RDKit-cut (25t, low) ==="
+  python3 -u /workspace/bio_posttrain/training/hf_jobs/run_all_evals_local.py \
+    --base-url http://127.0.0.1:8000/v1 --model "${SERVED_NAME}" \
+    --output-dir "${OUT_DIR}/other_suites" --suites molbio,retrogen,retrobench150 \
+    --seeds 42,43,44 --molbio-max-turns 20 --retro-max-turns 25 \
+    --max-tokens 8192 --thinking-token-budget 0 --reasoning-effort low
+  upload_results "molbio_retrogen_retrobench150"
+fi
+
+if has_suite "retrobench150"; then
+  echo "=== [6b/7] RetroBench-150 RDKit-cut ONLY (25t, low) ==="
+  python3 -u /workspace/bio_posttrain/training/hf_jobs/run_all_evals_local.py \
+    --base-url http://127.0.0.1:8000/v1 --model "${SERVED_NAME}" \
+    --output-dir "${OUT_DIR}/other_suites" --suites retrobench150 \
+    --retro-max-turns 25 --max-tokens 8192 --thinking-token-budget 0 --reasoning-effort low
+  upload_results "retrobench150"
+fi
+
+if has_suite "retroenv_official"; then
+  echo "=== [7/7] Official LiteFold/RetroEnv-Curated 150/150 (09-retroenv 4 tools, low, 30t) ==="
+  python3 -u /workspace/bio_posttrain/training/brev/run_stage7_eval_suite.py \
+    retroenv-official --base-url http://127.0.0.1:8000/v1 --model "${SERVED_NAME}" \
+    --output-dir "${OUT_DIR}/retroenv_official_150" --efforts low --max-tasks 150 --concurrency 48
+  upload_results "retroenv_official_150"
+fi
 
 echo "QWEN4_35B_A3B_ALL_DONE"
