@@ -25,7 +25,7 @@ python3 bio_posttrain/eval/run_heldout_eval.py --backend selftest
 Serve the model locally on port 8000 with vLLM 0.32.0:
 
 ```bash
-vllm serve hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 \
+vllm serve hackhalogemmabio/bio-halo-gemma-4-26b-a4b \
   --dtype bfloat16 --tensor-parallel-size 2 --max-model-len 65536 \
   --enable-auto-tool-choice --tool-call-parser gemma4 --reasoning-parser gemma4 \
   --chat-template jinja-templates/gemma4/gemma4-reasoning-effort.jinja
@@ -43,7 +43,7 @@ python3 bio_posttrain/eval/run_heldout_eval.py \
 
 # Final Champion (Bio-Halo 26B-A4B, main = stage7-step55):
 python3 bio_posttrain/eval/run_heldout_eval.py \
-  --model hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 \
+  --model hackhalogemmabio/bio-halo-gemma-4-26b-a4b \
   --backend local \
   --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --concurrency 27 \
   --output-dir /tmp/halo-bio-eval/bio_halo

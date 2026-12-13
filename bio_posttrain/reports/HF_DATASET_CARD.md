@@ -15,7 +15,7 @@ tags:
 > **Built for the White Circle Halo Competition (`ft-gemma` track).**  
 > Team: `@codcordance` (lead), `@ludocomito`, `@thecolorblue`, `@Just1777`.
 
-This dataset repository holds the audited SFT trajectories, White-Circle-scored Offline-GRPO groups, and `pass@8`-calibrated multi-turn Online Env-GRPO curricula used to post-train `google/gemma-4-26B-A4B-it` with **Halo 1.3.0** into our final champion **`hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage7-step55`**.
+This dataset repository holds the audited SFT trajectories, White-Circle-scored Offline-GRPO groups, and `pass@8`-calibrated multi-turn Online Env-GRPO curricula used to post-train `google/gemma-4-26B-A4B-it` with **Halo 1.3.0** into our final champion **`hackhalogemmabio/bio-halo-gemma-4-26b-a4b@stage7-step55`**.
 
 ## Contents
 

@@ -9,7 +9,7 @@
 - Best-use tracks: `modal`, `nebius`, `openrouter`, `white-circle`
 - Team lead: `@codcordance` (with `@ludocomito`, `@thecolorblue`, `@Just1777`)
 - Branch of the public fork that holds the final code: `work`
-- Champion checkpoint: `hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3` (`main` / `stage7-step55`, full `51.64 GB` `bf16` safetensors, `150` cumulative online RL steps)
+- Champion checkpoint: `hackhalogemmabio/bio-halo-gemma-4-26b-a4b` (`main` / `stage7-step55`, full `51.64 GB` `bf16` safetensors, `150` cumulative online RL steps)
 
 ## What changed and why
 
@@ -37,10 +37,10 @@ On BioLab Held-Out, Bio-Halo 26B also beats `GPT-6.1-Terra (low)` (`79.63%`) and
 
 ```bash
 # 1) Launch vLLM 0.32.0 server (swap model ID for google/gemma-4-26B-A4B-it to reproduce Base):
-vllm serve hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 --dtype bfloat16 --tensor-parallel-size 2 --max-model-len 65536 --enable-auto-tool-choice --tool-call-parser gemma4 --reasoning-parser gemma4 --chat-template jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+vllm serve hackhalogemmabio/bio-halo-gemma-4-26b-a4b --dtype bfloat16 --tensor-parallel-size 2 --max-model-len 65536 --enable-auto-tool-choice --tool-call-parser gemma4 --reasoning-parser gemma4 --chat-template jinja-templates/gemma4/gemma4-reasoning-effort.jinja
 
 # 2) Run 1-command, 3-seed zero-contamination held-out eval (honors VLLM_SERVER_URL automatically):
-python3 bio_posttrain/eval/run_heldout_eval.py --model hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 --backend local --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --concurrency 27 --output-dir /tmp/halo_biolab_eval
+python3 bio_posttrain/eval/run_heldout_eval.py --model hackhalogemmabio/bio-halo-gemma-4-26b-a4b --backend local --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --concurrency 27 --output-dir /tmp/halo_biolab_eval
 ```
 
 ## What it builds on

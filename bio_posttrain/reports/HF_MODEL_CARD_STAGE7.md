@@ -50,7 +50,7 @@ The **`main`** branch holds our final champion (**`stage7-step55`**, full `51.64
 ## Serving with vLLM
 
 ```bash
-vllm serve hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 \
+vllm serve hackhalogemmabio/bio-halo-gemma-4-26b-a4b \
   --dtype bfloat16 \
   --tensor-parallel-size 2 \
   --max-model-len 65536 \
