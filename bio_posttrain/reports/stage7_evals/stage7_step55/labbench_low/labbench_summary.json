@@ -1,0 +1,45 @@
+{
+  "model": "stage7-step55",
+  "seed": 42,
+  "total_items": 1460,
+  "overall_accuracy_pct": 39.73,
+  "macro_accuracy_pct": 39.97,
+  "elapsed_sec": 1786.9,
+  "by_subset": {
+    "CloningScenarios": {
+      "n": 33,
+      "accuracy_pct": 15.15,
+      "precision_pct": 15.62,
+      "coverage_pct": 96.97,
+      "errors": 0
+    },
+    "ProtocolQA": {
+      "n": 108,
+      "accuracy_pct": 71.3,
+      "precision_pct": 75.49,
+      "coverage_pct": 94.44,
+      "errors": 0
+    },
+    "SeqQA": {
+      "n": 600,
+      "accuracy_pct": 42.67,
+      "precision_pct": 43.84,
+      "coverage_pct": 97.33,
+      "errors": 0
+    },
+    "LitQA2": {
+      "n": 199,
+      "accuracy_pct": 39.2,
+      "precision_pct": 40.0,
+      "coverage_pct": 97.99,
+      "errors": 0
+    },
+    "DbQA": {
+      "n": 520,
+      "accuracy_pct": 31.54,
+      "precision_pct": 32.35,
+      "coverage_pct": 97.5,
+      "errors": 0
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "benchmark": "LiteFold/RetroEnv-Curated (official test split, 150 tasks)",
+  "model": "stage7-step55",
+  "effort": "low",
+  "thinking_token_budget": 6144,
+  "max_tokens": 8192,
+  "max_turns": 30,
+  "pass": 15,
+  "total": 150,
+  "pct": 10.0,
+  "submit_rate_pct": 100.0,
+  "avg_turns": 12.19,
+  "by_tier": {
+    "easy": {
+      "pass": 9,
+      "total": 50,
+      "pct": 18.0
+    },
+    "medium": {
+      "pass": 4,
+      "total": 50,
+      "pct": 8.0
+    },
+    "hard": {
+      "pass": 2,
+      "total": 50,
+      "pct": 4.0
+    }
+  },
+  "fail_reasons": {
+    "pass": 15,
+    "root_mismatch": 102,
+    "invalid_step": 26,
+    "non_stock_leaf": 5,
+    "invalid_prec_smiles": 2
+  },
+  "elapsed_sec": 1211.3
+}

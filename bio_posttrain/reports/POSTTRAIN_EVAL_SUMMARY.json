@@ -9,7 +9,14 @@
     "main_branch_stage1_sft_bf16_sha": "aa3b345f26e32083e6a204da69cb442d9a758054",
     "stage2b_kl_lora_branch": "stage2b-offline-grpo-kl-lora",
     "stage3_online_env_grpo_repo": "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3",
-    "stage3_online_env_grpo_tags": ["step-10", "step-20", "step-30", "step-40", "step-50", "step-55"],
+    "stage3_online_env_grpo_tags": [
+      "step-10",
+      "step-20",
+      "step-30",
+      "step-40",
+      "step-50",
+      "step-55"
+    ],
     "stage3_online_env_grpo_gated_manual": true,
     "private": true
   },
@@ -57,7 +64,7 @@
       "dataset": "curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_BLENDED.jsonl (1,002 groups, 7,219 completions)",
       "kl_beta": 0.0,
       "min_log_prob": -3.0,
-      "lr": 2e-6,
+      "lr": 2e-06,
       "steps": 108,
       "wall_min": 49.34,
       "outcome": "COLLAPSED_MULTI_TURN_GENERATION (0/54 BioLab on ckpt-55 & ckpt-108; root cause: off-policy shift with kl_beta=0.0, grad_norm spikes to 128.8)"
@@ -70,7 +77,7 @@
       "initial_min_log_prob": -0.8,
       "min_log_prob": -1.6,
       "max_grad_norm": 0.5,
-      "lr": 5e-6,
+      "lr": 5e-06,
       "steps": 32,
       "eval_loss": -0.001518,
       "eval_pos_logps_vs_ref": "-0.6425 vs -0.8328 (+0.1903 nats)",
@@ -84,7 +91,7 @@
       "initial_min_log_prob": -0.6,
       "min_log_prob": -1.5,
       "max_grad_norm": 0.5,
-      "lr": 1e-6,
+      "lr": 1e-06,
       "epochs": 1.0,
       "steps": 59,
       "unmasked_tokens": 37898201,
@@ -102,108 +109,1128 @@
       "total_live_episodes": 1920,
       "nccl_weight_sync_parity_nats": 0.017,
       "wall_min": 135,
-      "hf_jobs_cost_usd": 90.00,
+      "hf_jobs_cost_usd": 90.0,
       "uploaded_checkpoint": "Codcordance/gemma-4-26b-a4b-bio-halo-stage3@e7460cd2b2 (checkpoint-10, 48.10 GB)",
       "rolling_train_deciles": {
-        "steps_1_10": {"reward": 0.637, "verified_pass": 0.423, "submitted_via_tool": 0.602, "truncation_rate": 0.398, "biolab": 0.877, "molbio": 0.075, "retrogen": 1.049, "entropy": 0.2039},
-        "steps_11_20": {"reward": 0.725, "verified_pass": 0.453, "submitted_via_tool": 0.642, "truncation_rate": 0.358, "biolab": 0.933, "molbio": 0.178, "retrogen": 1.104, "entropy": 0.1902},
-        "steps_21_30": {"reward": 0.788, "verified_pass": 0.483, "submitted_via_tool": 0.688, "truncation_rate": 0.312, "biolab": 1.097, "molbio": 0.204, "retrogen": 1.172, "entropy": 0.1701}
+        "steps_1_10": {
+          "reward": 0.637,
+          "verified_pass": 0.423,
+          "submitted_via_tool": 0.602,
+          "truncation_rate": 0.398,
+          "biolab": 0.877,
+          "molbio": 0.075,
+          "retrogen": 1.049,
+          "entropy": 0.2039
+        },
+        "steps_11_20": {
+          "reward": 0.725,
+          "verified_pass": 0.453,
+          "submitted_via_tool": 0.642,
+          "truncation_rate": 0.358,
+          "biolab": 0.933,
+          "molbio": 0.178,
+          "retrogen": 1.104,
+          "entropy": 0.1902
+        },
+        "steps_21_30": {
+          "reward": 0.788,
+          "verified_pass": 0.483,
+          "submitted_via_tool": 0.688,
+          "truncation_rate": 0.312,
+          "biolab": 1.097,
+          "molbio": 0.204,
+          "retrogen": 1.172,
+          "entropy": 0.1701
+        }
       }
     }
   },
   "benchmarks": {
     "biolab_heldout_primary_3seed": {
       "conditions": "backend=local, tasks=18 (seeds 90000..90017), seeds=[42,43,44], temp=0.7, max_turns=10, reasoning_effort=low, 0 errors",
-      "base": {"mean_pct": 35.19, "std_pct": 8.49, "per_seed": {"42": 27.78, "43": 44.44, "44": 33.33}, "by_family": {"flow_audit": 91.67, "methyl_audit": 0.0, "hic_audit": 11.11, "paired_splicing": 66.67, "scrna_de_audit": 8.33}},
-      "stage1_sft": {"mean_pct": 53.70, "std_pct": 3.21, "delta_vs_base_pp": 18.52, "per_seed": {"42": 50.0, "43": 55.56, "44": 55.56}, "by_family": {"flow_audit": 83.33, "methyl_audit": 41.67, "hic_audit": 22.22, "paired_splicing": 100.0, "scrna_de_audit": 25.0}},
-      "stage2a_kl0_ablation": {"mean_pct": 0.0, "std_pct": 0.0, "note": "Collapsed without KL"},
-      "stage2b_kl_lora": {"mean_pct": 55.56, "std_pct": 9.62, "delta_vs_base_pp": 20.37, "delta_vs_s1_pp": 1.85, "per_seed": {"42": 61.11, "43": 61.11, "44": 44.44}, "by_family": {"flow_audit": 91.67, "methyl_audit": 58.33, "hic_audit": 0.0, "paired_splicing": 55.56, "scrna_de_audit": 58.33}},
-      "stage2c_kl_fullparam_ep8": {"mean_pct": 53.70, "std_pct": 12.83, "delta_vs_base_pp": 18.52, "per_seed": {"42": 61.11, "43": 61.11, "44": 38.89}, "by_family": {"flow_audit": 66.67, "methyl_audit": 83.33, "hic_audit": 11.11, "paired_splicing": 55.56, "scrna_de_audit": 41.67}},
-      "stage3_online_env_grpo_step10": {"mean_pct": 61.11, "std_pct": 16.67, "delta_vs_base_pp": 25.93, "delta_vs_s1_pp": 7.41, "per_seed": {"42": 77.78, "43": 61.11, "44": 44.44}, "by_family": {"flow_audit": 66.67, "methyl_audit": 66.67, "hic_audit": 22.22, "paired_splicing": 77.78, "scrna_de_audit": 66.67}, "errors": 0},
-      "stage3_online_env_grpo_step30": {"mean_pct": 53.70, "std_pct": 11.56, "delta_vs_base_pp": 18.52, "delta_vs_s1_pp": 0.0, "by_family": {"flow_audit": 58.33, "methyl_audit": 50.0, "hic_audit": 11.11, "paired_splicing": 100.0, "scrna_de_audit": 50.0}, "errors": 0},
-      "stage3_online_env_grpo_step50": {"mean_pct": 57.41, "std_pct": 19.51, "delta_vs_base_pp": 22.22, "delta_vs_s1_pp": 3.70, "per_seed": {"42": 77.78, "43": 38.89, "44": 55.56}, "by_family": {"flow_audit": 66.67, "methyl_audit": 50.0, "hic_audit": 22.22, "paired_splicing": 77.78, "scrna_de_audit": 66.67}, "errors": 0},
-      "stage3_online_env_grpo_step55": {"mean_pct": 62.96, "std_pct": 17.86, "delta_vs_base_pp": 27.78, "delta_vs_s1_pp": 9.26, "per_seed": {"42": 83.33, "43": 50.0, "44": 55.56}, "by_family": {"flow_audit": 58.33, "methyl_audit": 50.0, "hic_audit": 11.11, "paired_splicing": 100.0, "scrna_de_audit": 91.67}, "errors": 0}
+      "base": {
+        "mean_pct": 35.19,
+        "std_pct": 8.49,
+        "per_seed": {
+          "42": 27.78,
+          "43": 44.44,
+          "44": 33.33
+        },
+        "by_family": {
+          "flow_audit": 91.67,
+          "methyl_audit": 0.0,
+          "hic_audit": 11.11,
+          "paired_splicing": 66.67,
+          "scrna_de_audit": 8.33
+        }
+      },
+      "stage1_sft": {
+        "mean_pct": 53.7,
+        "std_pct": 3.21,
+        "delta_vs_base_pp": 18.52,
+        "per_seed": {
+          "42": 50.0,
+          "43": 55.56,
+          "44": 55.56
+        },
+        "by_family": {
+          "flow_audit": 83.33,
+          "methyl_audit": 41.67,
+          "hic_audit": 22.22,
+          "paired_splicing": 100.0,
+          "scrna_de_audit": 25.0
+        }
+      },
+      "stage2a_kl0_ablation": {
+        "mean_pct": 0.0,
+        "std_pct": 0.0,
+        "note": "Collapsed without KL"
+      },
+      "stage2b_kl_lora": {
+        "mean_pct": 55.56,
+        "std_pct": 9.62,
+        "delta_vs_base_pp": 20.37,
+        "delta_vs_s1_pp": 1.85,
+        "per_seed": {
+          "42": 61.11,
+          "43": 61.11,
+          "44": 44.44
+        },
+        "by_family": {
+          "flow_audit": 91.67,
+          "methyl_audit": 58.33,
+          "hic_audit": 0.0,
+          "paired_splicing": 55.56,
+          "scrna_de_audit": 58.33
+        }
+      },
+      "stage2c_kl_fullparam_ep8": {
+        "mean_pct": 53.7,
+        "std_pct": 12.83,
+        "delta_vs_base_pp": 18.52,
+        "per_seed": {
+          "42": 61.11,
+          "43": 61.11,
+          "44": 38.89
+        },
+        "by_family": {
+          "flow_audit": 66.67,
+          "methyl_audit": 83.33,
+          "hic_audit": 11.11,
+          "paired_splicing": 55.56,
+          "scrna_de_audit": 41.67
+        }
+      },
+      "stage3_online_env_grpo_step10": {
+        "mean_pct": 61.11,
+        "std_pct": 16.67,
+        "delta_vs_base_pp": 25.93,
+        "delta_vs_s1_pp": 7.41,
+        "per_seed": {
+          "42": 77.78,
+          "43": 61.11,
+          "44": 44.44
+        },
+        "by_family": {
+          "flow_audit": 66.67,
+          "methyl_audit": 66.67,
+          "hic_audit": 22.22,
+          "paired_splicing": 77.78,
+          "scrna_de_audit": 66.67
+        },
+        "errors": 0
+      },
+      "stage3_online_env_grpo_step30": {
+        "mean_pct": 53.7,
+        "std_pct": 11.56,
+        "delta_vs_base_pp": 18.52,
+        "delta_vs_s1_pp": 0.0,
+        "by_family": {
+          "flow_audit": 58.33,
+          "methyl_audit": 50.0,
+          "hic_audit": 11.11,
+          "paired_splicing": 100.0,
+          "scrna_de_audit": 50.0
+        },
+        "errors": 0
+      },
+      "stage3_online_env_grpo_step50": {
+        "mean_pct": 57.41,
+        "std_pct": 19.51,
+        "delta_vs_base_pp": 22.22,
+        "delta_vs_s1_pp": 3.7,
+        "per_seed": {
+          "42": 77.78,
+          "43": 38.89,
+          "44": 55.56
+        },
+        "by_family": {
+          "flow_audit": 66.67,
+          "methyl_audit": 50.0,
+          "hic_audit": 22.22,
+          "paired_splicing": 77.78,
+          "scrna_de_audit": 66.67
+        },
+        "errors": 0
+      },
+      "stage3_online_env_grpo_step55": {
+        "mean_pct": 62.96,
+        "std_pct": 17.86,
+        "delta_vs_base_pp": 27.78,
+        "delta_vs_s1_pp": 9.26,
+        "per_seed": {
+          "42": 83.33,
+          "43": 50.0,
+          "44": 55.56
+        },
+        "by_family": {
+          "flow_audit": 58.33,
+          "methyl_audit": 50.0,
+          "hic_audit": 11.11,
+          "paired_splicing": 100.0,
+          "scrna_de_audit": 91.67
+        },
+        "errors": 0
+      }
     },
     "molbio_heldout_18x3": {
-      "base": {"pass": 20, "total": 54, "pct": 37.04, "d1_pct": 11.11, "d2_pct": 55.56, "d3_pct": 44.44},
-      "stage1_sft": {"pass": 24, "total": 54, "pct": 44.44, "delta_vs_base_pp": 7.41, "d1_pct": 22.22, "d2_pct": 61.11, "d3_pct": 50.0},
-      "stage2b_kl_lora": {"pass": 22, "total": 54, "pct": 40.74, "delta_vs_base_pp": 3.70, "d1_pct": 11.11, "d2_pct": 61.11, "d3_pct": 50.0},
-      "stage2c_kl_fullparam_ep8": {"pass": 23, "total": 54, "pct": 42.59, "delta_vs_base_pp": 5.56, "d1_pct": 11.11, "d2_pct": 83.33, "d3_pct": 33.33},
-      "stage3_online_env_grpo_step50": {"pass": 23, "total": 54, "pct": 42.59, "delta_vs_base_pp": 5.56, "submit_rate_pct": 51.85, "d1_pct": 22.22, "d2_pct": 88.89, "d3_pct": 16.67},
-      "stage3_online_env_grpo_step55": {"pass": 29, "total": 54, "pct": 53.70, "delta_vs_base_pp": 16.67, "delta_vs_s1_pp": 9.26, "submit_rate_pct": 72.22, "d1_pct": 44.44, "d2_pct": 94.44, "d3_pct": 22.22}
+      "base": {
+        "pass": 20,
+        "total": 54,
+        "pct": 37.04,
+        "d1_pct": 11.11,
+        "d2_pct": 55.56,
+        "d3_pct": 44.44
+      },
+      "stage1_sft": {
+        "pass": 24,
+        "total": 54,
+        "pct": 44.44,
+        "delta_vs_base_pp": 7.41,
+        "d1_pct": 22.22,
+        "d2_pct": 61.11,
+        "d3_pct": 50.0
+      },
+      "stage2b_kl_lora": {
+        "pass": 22,
+        "total": 54,
+        "pct": 40.74,
+        "delta_vs_base_pp": 3.7,
+        "d1_pct": 11.11,
+        "d2_pct": 61.11,
+        "d3_pct": 50.0
+      },
+      "stage2c_kl_fullparam_ep8": {
+        "pass": 23,
+        "total": 54,
+        "pct": 42.59,
+        "delta_vs_base_pp": 5.56,
+        "d1_pct": 11.11,
+        "d2_pct": 83.33,
+        "d3_pct": 33.33
+      },
+      "stage3_online_env_grpo_step50": {
+        "pass": 23,
+        "total": 54,
+        "pct": 42.59,
+        "delta_vs_base_pp": 5.56,
+        "submit_rate_pct": 51.85,
+        "d1_pct": 22.22,
+        "d2_pct": 88.89,
+        "d3_pct": 16.67
+      },
+      "stage3_online_env_grpo_step55": {
+        "pass": 29,
+        "total": 54,
+        "pct": 53.7,
+        "delta_vs_base_pp": 16.67,
+        "delta_vs_s1_pp": 9.26,
+        "submit_rate_pct": 72.22,
+        "d1_pct": 44.44,
+        "d2_pct": 94.44,
+        "d3_pct": 22.22
+      }
     },
     "retrogen_heldout_18x3": {
-      "base": {"pass": 29, "total": 54, "pct": 53.70, "by_sub": {"green": 50.0, "partner_hard": 83.3, "green_multi_excl_hard": 33.3, "reagent_partner": 88.9, "route_repair": 11.1}},
-      "stage1_sft": {"pass": 43, "total": 54, "pct": 79.63, "delta_vs_base_pp": 25.93, "by_sub": {"green": 91.7, "partner_hard": 75.0, "green_multi_excl_hard": 83.3, "reagent_partner": 100.0, "route_repair": 44.4}},
-      "stage2b_kl_lora": {"pass": 43, "total": 54, "pct": 79.63, "delta_vs_base_pp": 25.93, "by_sub": {"green": 100.0, "partner_hard": 50.0, "green_multi_excl_hard": 75.0, "reagent_partner": 100.0, "route_repair": 77.8}},
-      "stage2c_kl_fullparam_ep8": {"pass": 42, "total": 54, "pct": 77.78, "delta_vs_base_pp": 24.07, "by_sub": {"green": 100.0, "partner_hard": 75.0, "green_multi_excl_hard": 66.7, "reagent_partner": 77.8, "route_repair": 66.7}},
-      "stage3_online_env_grpo_step10": {"pass": 44, "total": 54, "pct": 81.48, "delta_vs_base_pp": 27.78, "delta_vs_s1_pp": 1.85, "submit_rate_pct": 94.44, "by_sub": {"green": 100.0, "partner_hard": 66.67, "green_multi_excl_hard": 91.67, "reagent_partner": 100.0, "route_repair": 44.44}},
-      "stage3_online_env_grpo_step50": {"pass": 43, "total": 54, "pct": 79.63, "delta_vs_base_pp": 25.93, "delta_vs_s1_pp": 0.0, "submit_rate_pct": 96.30, "by_sub": {"green": 100.0, "partner_hard": 66.67, "green_multi_excl_hard": 91.67, "reagent_partner": 88.89, "route_repair": 44.44}},
-      "stage3_online_env_grpo_step55": {"pass": 45, "total": 54, "pct": 83.33, "delta_vs_base_pp": 29.63, "delta_vs_s1_pp": 3.70, "submit_rate_pct": 100.0, "by_sub": {"green": 100.0, "partner_hard": 66.67, "green_multi_excl_hard": 100.0, "reagent_partner": 100.0, "route_repair": 44.44}}
+      "base": {
+        "pass": 29,
+        "total": 54,
+        "pct": 53.7,
+        "by_sub": {
+          "green": 50.0,
+          "partner_hard": 83.3,
+          "green_multi_excl_hard": 33.3,
+          "reagent_partner": 88.9,
+          "route_repair": 11.1
+        }
+      },
+      "stage1_sft": {
+        "pass": 43,
+        "total": 54,
+        "pct": 79.63,
+        "delta_vs_base_pp": 25.93,
+        "by_sub": {
+          "green": 91.7,
+          "partner_hard": 75.0,
+          "green_multi_excl_hard": 83.3,
+          "reagent_partner": 100.0,
+          "route_repair": 44.4
+        }
+      },
+      "stage2b_kl_lora": {
+        "pass": 43,
+        "total": 54,
+        "pct": 79.63,
+        "delta_vs_base_pp": 25.93,
+        "by_sub": {
+          "green": 100.0,
+          "partner_hard": 50.0,
+          "green_multi_excl_hard": 75.0,
+          "reagent_partner": 100.0,
+          "route_repair": 77.8
+        }
+      },
+      "stage2c_kl_fullparam_ep8": {
+        "pass": 42,
+        "total": 54,
+        "pct": 77.78,
+        "delta_vs_base_pp": 24.07,
+        "by_sub": {
+          "green": 100.0,
+          "partner_hard": 75.0,
+          "green_multi_excl_hard": 66.7,
+          "reagent_partner": 77.8,
+          "route_repair": 66.7
+        }
+      },
+      "stage3_online_env_grpo_step10": {
+        "pass": 44,
+        "total": 54,
+        "pct": 81.48,
+        "delta_vs_base_pp": 27.78,
+        "delta_vs_s1_pp": 1.85,
+        "submit_rate_pct": 94.44,
+        "by_sub": {
+          "green": 100.0,
+          "partner_hard": 66.67,
+          "green_multi_excl_hard": 91.67,
+          "reagent_partner": 100.0,
+          "route_repair": 44.44
+        }
+      },
+      "stage3_online_env_grpo_step50": {
+        "pass": 43,
+        "total": 54,
+        "pct": 79.63,
+        "delta_vs_base_pp": 25.93,
+        "delta_vs_s1_pp": 0.0,
+        "submit_rate_pct": 96.3,
+        "by_sub": {
+          "green": 100.0,
+          "partner_hard": 66.67,
+          "green_multi_excl_hard": 91.67,
+          "reagent_partner": 88.89,
+          "route_repair": 44.44
+        }
+      },
+      "stage3_online_env_grpo_step55": {
+        "pass": 45,
+        "total": 54,
+        "pct": 83.33,
+        "delta_vs_base_pp": 29.63,
+        "delta_vs_s1_pp": 3.7,
+        "submit_rate_pct": 100.0,
+        "by_sub": {
+          "green": 100.0,
+          "partner_hard": 66.67,
+          "green_multi_excl_hard": 100.0,
+          "reagent_partner": 100.0,
+          "route_repair": 44.44
+        }
+      }
     },
     "chemopt_v3_heldout_18x3": {
-      "base": {"pass": 28, "total": 54, "pct": 51.85, "submit_precision_pct": 56.0, "oracle_b_agree_pct": 78.6},
-      "stage1_sft": {"pass": 24, "total": 54, "pct": 44.44, "delta_vs_base_pp": -7.41, "submit_precision_pct": 58.5, "oracle_b_agree_pct": 79.2, "note": "Dip driven entirely by no_submit increasing 4->13/54"},
-      "stage2b_kl_lora": {"pass": 22, "total": 54, "pct": 40.74, "delta_vs_base_pp": -11.11}
+      "base": {
+        "pass": 28,
+        "total": 54,
+        "pct": 51.85,
+        "submit_precision_pct": 56.0,
+        "oracle_b_agree_pct": 78.6
+      },
+      "stage1_sft": {
+        "pass": 24,
+        "total": 54,
+        "pct": 44.44,
+        "delta_vs_base_pp": -7.41,
+        "submit_precision_pct": 58.5,
+        "oracle_b_agree_pct": 79.2,
+        "note": "Dip driven entirely by no_submit increasing 4->13/54"
+      },
+      "stage2b_kl_lora": {
+        "pass": 22,
+        "total": 54,
+        "pct": 40.74,
+        "delta_vs_base_pp": -11.11
+      }
     },
     "labbench_ood_1460": {
       "conditions": "text-only 5 subsets (1,460 Qs), reasoning_effort=off, temp=0.0, seed=42, 0 errors",
-      "base": {"overall_pct": 37.95, "macro_pct": 36.11, "CloningScenarios": 9.09, "ProtocolQA": 59.26, "SeqQA": 40.67, "LitQA2": 40.20, "DbQA": 31.35},
-      "stage1_sft": {"overall_pct": 39.45, "macro_pct": 38.45, "delta_overall_pp": 1.50, "delta_macro_pp": 2.34, "CloningScenarios": 18.18, "ProtocolQA": 60.19, "SeqQA": 44.33, "LitQA2": 38.19, "DbQA": 31.35},
-      "stage2b_kl_lora": {"overall_pct": 38.15, "macro_pct": 37.91, "delta_overall_pp": 0.20, "delta_macro_pp": 1.80, "CloningScenarios": 18.18, "ProtocolQA": 60.19, "SeqQA": 42.00, "LitQA2": 39.20, "DbQA": 30.00},
-      "stage2c_kl_fullparam_ep8": {"overall_pct": 37.74, "macro_pct": 38.04, "delta_overall_pp": -0.21, "delta_macro_pp": 1.93, "CloningScenarios": 21.21, "ProtocolQA": 59.26, "SeqQA": 41.83, "LitQA2": 38.69, "DbQA": 29.23},
-      "stage3_online_env_grpo_step10": {"overall_pct": 40.00, "macro_pct": 37.40, "delta_overall_pp": 2.05, "delta_vs_s1_overall_pp": 0.55, "CloningScenarios": 12.12, "ProtocolQA": 58.33, "SeqQA": 43.83, "LitQA2": 38.69, "DbQA": 34.04, "errors": 0},
-      "stage3_online_env_grpo_step30": {"overall_pct": 40.21, "macro_pct": 38.34, "delta_overall_pp": 2.26, "delta_vs_s1_overall_pp": 0.76, "errors": 0},
-      "stage3_online_env_grpo_step50": {"overall_pct": 39.52, "macro_pct": 37.41, "delta_overall_pp": 1.57, "delta_vs_s1_overall_pp": 0.07, "CloningScenarios": 12.12, "ProtocolQA": 59.26, "SeqQA": 43.83, "LitQA2": 39.70, "DbQA": 32.12, "errors": 0},
-      "stage3_online_env_grpo_step55": {"overall_pct": 38.97, "macro_pct": 37.74, "delta_overall_pp": 1.02, "delta_vs_s1_overall_pp": -0.48, "CloningScenarios": 15.15, "ProtocolQA": 59.26, "SeqQA": 43.33, "LitQA2": 40.20, "DbQA": 30.77, "errors": 0}
+      "base": {
+        "overall_pct": 37.95,
+        "macro_pct": 36.11,
+        "CloningScenarios": 9.09,
+        "ProtocolQA": 59.26,
+        "SeqQA": 40.67,
+        "LitQA2": 40.2,
+        "DbQA": 31.35
+      },
+      "stage1_sft": {
+        "overall_pct": 39.45,
+        "macro_pct": 38.45,
+        "delta_overall_pp": 1.5,
+        "delta_macro_pp": 2.34,
+        "CloningScenarios": 18.18,
+        "ProtocolQA": 60.19,
+        "SeqQA": 44.33,
+        "LitQA2": 38.19,
+        "DbQA": 31.35
+      },
+      "stage2b_kl_lora": {
+        "overall_pct": 38.15,
+        "macro_pct": 37.91,
+        "delta_overall_pp": 0.2,
+        "delta_macro_pp": 1.8,
+        "CloningScenarios": 18.18,
+        "ProtocolQA": 60.19,
+        "SeqQA": 42.0,
+        "LitQA2": 39.2,
+        "DbQA": 30.0
+      },
+      "stage2c_kl_fullparam_ep8": {
+        "overall_pct": 37.74,
+        "macro_pct": 38.04,
+        "delta_overall_pp": -0.21,
+        "delta_macro_pp": 1.93,
+        "CloningScenarios": 21.21,
+        "ProtocolQA": 59.26,
+        "SeqQA": 41.83,
+        "LitQA2": 38.69,
+        "DbQA": 29.23
+      },
+      "stage3_online_env_grpo_step10": {
+        "overall_pct": 40.0,
+        "macro_pct": 37.4,
+        "delta_overall_pp": 2.05,
+        "delta_vs_s1_overall_pp": 0.55,
+        "CloningScenarios": 12.12,
+        "ProtocolQA": 58.33,
+        "SeqQA": 43.83,
+        "LitQA2": 38.69,
+        "DbQA": 34.04,
+        "errors": 0
+      },
+      "stage3_online_env_grpo_step30": {
+        "overall_pct": 40.21,
+        "macro_pct": 38.34,
+        "delta_overall_pp": 2.26,
+        "delta_vs_s1_overall_pp": 0.76,
+        "errors": 0
+      },
+      "stage3_online_env_grpo_step50": {
+        "overall_pct": 39.52,
+        "macro_pct": 37.41,
+        "delta_overall_pp": 1.57,
+        "delta_vs_s1_overall_pp": 0.07,
+        "CloningScenarios": 12.12,
+        "ProtocolQA": 59.26,
+        "SeqQA": 43.83,
+        "LitQA2": 39.7,
+        "DbQA": 32.12,
+        "errors": 0
+      },
+      "stage3_online_env_grpo_step55": {
+        "overall_pct": 38.97,
+        "macro_pct": 37.74,
+        "delta_overall_pp": 1.02,
+        "delta_vs_s1_overall_pp": -0.48,
+        "CloningScenarios": 15.15,
+        "ProtocolQA": 59.26,
+        "SeqQA": 43.33,
+        "LitQA2": 40.2,
+        "DbQA": 30.77,
+        "errors": 0
+      }
     },
     "retrobench_150_official_test_targets": {
       "conditions": "LiteFold/RetroEnv-Curated tasks-private/test.jsonl (150 targets), evaluated in RDKit/PaRoutes 600-template workbench, max_turns=10, temp=0.2, reasoning_effort=low",
-      "base": {"pass": 3, "total": 150, "pct": 2.00, "errors": 11},
-      "stage1_sft": {"pass": 16, "total": 150, "pct": 10.67, "multiplier": 5.33, "errors": 0},
-      "stage2b_kl_lora": {"pass": 17, "total": 150, "pct": 11.33, "multiplier": 5.67, "errors": 0},
-      "stage2c_kl_fullparam_ep8": {"pass": 14, "total": 150, "pct": 9.33, "multiplier": 4.67, "errors": 0},
-      "stage3_online_env_grpo_step10": {"pass": 29, "total": 150, "pct": 19.33, "multiplier": 9.67, "delta_vs_s1_pp": 8.66, "submit_rate_pct": 64.67, "errors": 0, "note": "Evaluated with strict 600-template RDKit verifier (no reference-step fallback) on exact LiteFold/RetroEnv-Curated tasks-private/test.jsonl"},
-      "stage3_online_env_grpo_step50": {"pass": 32, "total": 150, "pct": 21.33, "multiplier": 10.67, "delta_vs_s1_pp": 10.66, "submit_rate_pct": 59.33, "errors": 0},
-      "stage3_online_env_grpo_step55": {"pass": 28, "total": 150, "pct": 18.67, "multiplier": 9.33, "delta_vs_s1_pp": 8.00, "submit_rate_pct": 58.00, "errors": 0}
+      "base": {
+        "pass": 3,
+        "total": 150,
+        "pct": 2.0,
+        "errors": 11
+      },
+      "stage1_sft": {
+        "pass": 16,
+        "total": 150,
+        "pct": 10.67,
+        "multiplier": 5.33,
+        "errors": 0
+      },
+      "stage2b_kl_lora": {
+        "pass": 17,
+        "total": 150,
+        "pct": 11.33,
+        "multiplier": 5.67,
+        "errors": 0
+      },
+      "stage2c_kl_fullparam_ep8": {
+        "pass": 14,
+        "total": 150,
+        "pct": 9.33,
+        "multiplier": 4.67,
+        "errors": 0
+      },
+      "stage3_online_env_grpo_step10": {
+        "pass": 29,
+        "total": 150,
+        "pct": 19.33,
+        "multiplier": 9.67,
+        "delta_vs_s1_pp": 8.66,
+        "submit_rate_pct": 64.67,
+        "errors": 0,
+        "note": "Evaluated with strict 600-template RDKit verifier (no reference-step fallback) on exact LiteFold/RetroEnv-Curated tasks-private/test.jsonl"
+      },
+      "stage3_online_env_grpo_step50": {
+        "pass": 32,
+        "total": 150,
+        "pct": 21.33,
+        "multiplier": 10.67,
+        "delta_vs_s1_pp": 10.66,
+        "submit_rate_pct": 59.33,
+        "errors": 0
+      },
+      "stage3_online_env_grpo_step55": {
+        "pass": 28,
+        "total": 150,
+        "pct": 18.67,
+        "multiplier": 9.33,
+        "delta_vs_s1_pp": 8.0,
+        "submit_rate_pct": 58.0,
+        "errors": 0
+      }
     },
     "bixbench_ood": {
-      "base_raw_205": {"correct": 62, "total": 205, "pct": 30.24, "submit_correct": 50, "submit_total": 98, "submit_precision_pct": 51.02, "submit_rate_pct": 47.80, "non_timeout_correct": 60, "non_timeout_total": 190, "non_timeout_pct": 31.58, "timeouts": 15},
-      "base_clean_205": {"correct": 64, "total": 205, "pct": 31.22, "submit_correct": 52, "submit_total": 105, "submit_precision_pct": 49.52, "submit_rate_pct": 51.22, "non_timeout_correct": 63, "non_timeout_total": 201, "non_timeout_pct": 31.34, "timeouts_remaining": 4, "note": "14/15 Dec-3 Base timeouts rerun at episode_timeout=900s (+2 correct: 2/14 -> 4/14); bix-3-q4 OOMed 6GiB CPU worker"},
-      "stage2b_paired_59_capsules": {"correct": 12, "total": 59, "pct": 20.34, "base_paired_pct": 23.73, "submit_precision_pct": 60.0, "base_submit_precision_pct": 42.31, "note": "Pre-fix extraction thinking bug (1/37 non-empty) and 360s timeout under conc=20"},
-      "stage1_sft_59_unique_capsules": {"correct": 14, "total": 59, "pct": 23.73, "base_paired_clean_pct": 23.73, "submit_rate_pct": 50.85, "base_paired_submit_rate_pct": 45.76, "mean_turns": 18.9, "base_paired_mean_turns": 21.2, "head_to_head_vs_base_clean": {"both_correct": 12, "base_only": 2, "stage1_only": 2, "both_wrong": 43}, "note": "Exact tie with Base clean on 59 unique capsules with higher submit rate (+5.09 pp) and fewer turns, proving zero OOD regression from Stage 1 SFT and isolating the no_submit drop to off-policy Stage 2c Offline-GRPO"},
-      "stage2c_full_205": {"correct": 55, "total": 205, "pct": 26.83, "delta_vs_base_raw_pp": -3.41, "delta_vs_base_clean_pp": -4.39, "submit_correct": 42, "submit_total": 72, "submit_precision_pct": 58.33, "submit_rate_pct": 35.12, "non_timeout_correct": 43, "non_timeout_total": 126, "non_timeout_pct": 34.13, "paired_non_timeout_base_pct": 38.10, "paired_both_submitted_n": 53, "paired_both_submitted_s2c_pct": 62.26, "paired_both_submitted_base_pct": 60.38, "head_to_head_vs_base_clean": {"both_correct": 47, "base_only": 17, "stage2c_only": 8, "both_wrong": 133}, "timeouts": 75, "context_400_errors": 4, "note": "Full 205/205 sweep with bf16_fp8_kv + episode_timeout=900s + Nebius gemma-3-27b-it judge; higher submit precision (+8.81 pp vs Base clean) offset by lower submit rate (35.1% vs 51.2%)"},
+      "base_raw_205": {
+        "correct": 62,
+        "total": 205,
+        "pct": 30.24,
+        "submit_correct": 50,
+        "submit_total": 98,
+        "submit_precision_pct": 51.02,
+        "submit_rate_pct": 47.8,
+        "non_timeout_correct": 60,
+        "non_timeout_total": 190,
+        "non_timeout_pct": 31.58,
+        "timeouts": 15
+      },
+      "base_clean_205": {
+        "correct": 64,
+        "total": 205,
+        "pct": 31.22,
+        "submit_correct": 52,
+        "submit_total": 105,
+        "submit_precision_pct": 49.52,
+        "submit_rate_pct": 51.22,
+        "non_timeout_correct": 63,
+        "non_timeout_total": 201,
+        "non_timeout_pct": 31.34,
+        "timeouts_remaining": 4,
+        "note": "14/15 Dec-3 Base timeouts rerun at episode_timeout=900s (+2 correct: 2/14 -> 4/14); bix-3-q4 OOMed 6GiB CPU worker"
+      },
+      "stage2b_paired_59_capsules": {
+        "correct": 12,
+        "total": 59,
+        "pct": 20.34,
+        "base_paired_pct": 23.73,
+        "submit_precision_pct": 60.0,
+        "base_submit_precision_pct": 42.31,
+        "note": "Pre-fix extraction thinking bug (1/37 non-empty) and 360s timeout under conc=20"
+      },
+      "stage1_sft_59_unique_capsules": {
+        "correct": 14,
+        "total": 59,
+        "pct": 23.73,
+        "base_paired_clean_pct": 23.73,
+        "submit_rate_pct": 50.85,
+        "base_paired_submit_rate_pct": 45.76,
+        "mean_turns": 18.9,
+        "base_paired_mean_turns": 21.2,
+        "head_to_head_vs_base_clean": {
+          "both_correct": 12,
+          "base_only": 2,
+          "stage1_only": 2,
+          "both_wrong": 43
+        },
+        "note": "Exact tie with Base clean on 59 unique capsules with higher submit rate (+5.09 pp) and fewer turns, proving zero OOD regression from Stage 1 SFT and isolating the no_submit drop to off-policy Stage 2c Offline-GRPO"
+      },
+      "stage2c_full_205": {
+        "correct": 55,
+        "total": 205,
+        "pct": 26.83,
+        "delta_vs_base_raw_pp": -3.41,
+        "delta_vs_base_clean_pp": -4.39,
+        "submit_correct": 42,
+        "submit_total": 72,
+        "submit_precision_pct": 58.33,
+        "submit_rate_pct": 35.12,
+        "non_timeout_correct": 43,
+        "non_timeout_total": 126,
+        "non_timeout_pct": 34.13,
+        "paired_non_timeout_base_pct": 38.1,
+        "paired_both_submitted_n": 53,
+        "paired_both_submitted_s2c_pct": 62.26,
+        "paired_both_submitted_base_pct": 60.38,
+        "head_to_head_vs_base_clean": {
+          "both_correct": 47,
+          "base_only": 17,
+          "stage2c_only": 8,
+          "both_wrong": 133
+        },
+        "timeouts": 75,
+        "context_400_errors": 4,
+        "note": "Full 205/205 sweep with bf16_fp8_kv + episode_timeout=900s + Nebius gemma-3-27b-it judge; higher submit precision (+8.81 pp vs Base clean) offset by lower submit rate (35.1% vs 51.2%)"
+      },
       "official_aviary_notebook_env_205": {
         "conditions": "Official Future-House/BixBench v1.5 (205 Qs / 59 capsules), exact fhda/Dockerfile.pinned (aviary-notebook-env amd64) on Modal 4 vCPU / 8 GiB, max_steps=20, temp=0.7, max_tokens=8192, avoid_images=True, task_timeout_sec=900, judge=google/gemma-3-27b-it via Nebius Token Factory (100% matched to Ludo Hetzner protocol)",
-        "qwen3_30b_a3b_ludo": {"completed": 182, "open_pct": 11.71, "open_n": 24, "mcq_with_refusal_pct": 13.17, "mcq_with_refusal_n": 27, "mcq_without_refusal_pct": 22.44, "mcq_without_refusal_n": 46},
-        "gpt_oss_120b_ludo": {"completed": 195, "open_pct": 13.66, "open_n": 28, "mcq_with_refusal_pct": 25.85, "mcq_with_refusal_n": 53, "mcq_without_refusal_pct": 47.80, "mcq_without_refusal_n": 98},
-        "base_gemma4_26b": {"completed": 143, "submitted_nonempty": 72, "open_pct": 16.10, "open_n": 33, "mcq_with_refusal_pct": 34.63, "mcq_with_refusal_n": 71, "mcq_without_refusal_pct": 39.02, "mcq_without_refusal_n": 80, "report_file": "bio_posttrain/reports/bixbench_official_gemma4_base.json"},
-        "stage3_step55": {"completed": 163, "submitted_nonempty": 66, "open_pct": 12.20, "open_n": 25, "mcq_with_refusal_pct": 33.17, "mcq_with_refusal_n": 68, "mcq_without_refusal_pct": 37.56, "mcq_without_refusal_n": 77, "delta_vs_base_mcq_ref_pp": -1.46, "delta_vs_gpt120b_mcq_ref_pp": 7.32, "delta_vs_qwen30b_mcq_ref_pp": 20.00, "report_file": "bio_posttrain/reports/bixbench_official_stage3_step55.json"},
+        "qwen3_30b_a3b_ludo": {
+          "completed": 182,
+          "open_pct": 11.71,
+          "open_n": 24,
+          "mcq_with_refusal_pct": 13.17,
+          "mcq_with_refusal_n": 27,
+          "mcq_without_refusal_pct": 22.44,
+          "mcq_without_refusal_n": 46
+        },
+        "gpt_oss_120b_ludo": {
+          "completed": 195,
+          "open_pct": 13.66,
+          "open_n": 28,
+          "mcq_with_refusal_pct": 25.85,
+          "mcq_with_refusal_n": 53,
+          "mcq_without_refusal_pct": 47.8,
+          "mcq_without_refusal_n": 98
+        },
+        "base_gemma4_26b": {
+          "completed": 143,
+          "submitted_nonempty": 72,
+          "open_pct": 16.1,
+          "open_n": 33,
+          "mcq_with_refusal_pct": 34.63,
+          "mcq_with_refusal_n": 71,
+          "mcq_without_refusal_pct": 39.02,
+          "mcq_without_refusal_n": 80,
+          "report_file": "bio_posttrain/reports/bixbench_official_gemma4_base.json"
+        },
+        "stage3_step55": {
+          "completed": 163,
+          "submitted_nonempty": 66,
+          "open_pct": 12.2,
+          "open_n": 25,
+          "mcq_with_refusal_pct": 33.17,
+          "mcq_with_refusal_n": 68,
+          "mcq_without_refusal_pct": 37.56,
+          "mcq_without_refusal_n": 77,
+          "delta_vs_base_mcq_ref_pp": -1.46,
+          "delta_vs_gpt120b_mcq_ref_pp": 7.32,
+          "delta_vs_qwen30b_mcq_ref_pp": 20.0,
+          "report_file": "bio_posttrain/reports/bixbench_official_stage3_step55.json"
+        },
         "paired_all4_n111": {
           "n": 111,
-          "qwen3_30b_a3b": {"open_pct": 18.02, "mcq_with_refusal_pct": 23.42, "mcq_without_refusal_pct": 33.33},
-          "gpt_oss_120b": {"open_pct": 19.82, "mcq_with_refusal_pct": 38.74, "mcq_without_refusal_pct": 61.26},
-          "base_gemma4_26b": {"open_pct": 26.13, "mcq_with_refusal_pct": 53.15, "mcq_without_refusal_pct": 60.36},
-          "stage3_step55": {"open_pct": 17.12, "mcq_with_refusal_pct": 49.55, "mcq_without_refusal_pct": 55.86}
+          "qwen3_30b_a3b": {
+            "open_pct": 18.02,
+            "mcq_with_refusal_pct": 23.42,
+            "mcq_without_refusal_pct": 33.33
+          },
+          "gpt_oss_120b": {
+            "open_pct": 19.82,
+            "mcq_with_refusal_pct": 38.74,
+            "mcq_without_refusal_pct": 61.26
+          },
+          "base_gemma4_26b": {
+            "open_pct": 26.13,
+            "mcq_with_refusal_pct": 53.15,
+            "mcq_without_refusal_pct": 60.36
+          },
+          "stage3_step55": {
+            "open_pct": 17.12,
+            "mcq_with_refusal_pct": 49.55,
+            "mcq_without_refusal_pct": 55.86
+          }
         }
       }
     },
     "stage3_online_env_grpo_stratified_eval": {
       "conditions": "36 stratified tasks (BioLab, MolBio, RetroGen) evaluated live inside Halo 1.3.0 BioChemEnvironment (vLLM 0.32.0 bf16, NCCL weight-sync parity 0.017 nats)",
-      "step_0_sft": {"verified_pass_pct": 57.58, "submitted_via_tool_pct": 72.73, "truncation_rate_pct": 23.08, "eval_reward": 0.8676, "biolab_reward": 0.848, "molbio_reward": 0.060, "retrogen_reward": 1.302, "gen_tokens": 7206},
-      "step_10_uploaded_hf": {"verified_pass_pct": 64.10, "delta_vs_sft_pp": 6.52, "submitted_via_tool_pct": 79.49, "truncation_rate_pct": 20.51, "eval_reward": 0.9926, "biolab_reward": 1.029, "molbio_reward": 0.345, "retrogen_reward": 1.253, "gen_tokens": 4527},
-      "step_20_peak": {"verified_pass_pct": 66.67, "delta_vs_sft_pp": 9.09, "submitted_via_tool_pct": 79.49, "truncation_rate_pct": 20.51, "eval_reward": 1.0240, "biolab_reward": 1.174, "molbio_reward": 0.242, "retrogen_reward": 1.152, "gen_tokens": 4847},
-      "step_30": {"verified_pass_pct": 58.97, "delta_vs_sft_pp": 1.39, "submitted_via_tool_pct": 79.49, "truncation_rate_pct": 20.51, "eval_reward": 0.9326, "biolab_reward": 0.908, "molbio_reward": 0.338, "retrogen_reward": 1.272, "gen_tokens": 4344}
+      "step_0_sft": {
+        "verified_pass_pct": 57.58,
+        "submitted_via_tool_pct": 72.73,
+        "truncation_rate_pct": 23.08,
+        "eval_reward": 0.8676,
+        "biolab_reward": 0.848,
+        "molbio_reward": 0.06,
+        "retrogen_reward": 1.302,
+        "gen_tokens": 7206
+      },
+      "step_10_uploaded_hf": {
+        "verified_pass_pct": 64.1,
+        "delta_vs_sft_pp": 6.52,
+        "submitted_via_tool_pct": 79.49,
+        "truncation_rate_pct": 20.51,
+        "eval_reward": 0.9926,
+        "biolab_reward": 1.029,
+        "molbio_reward": 0.345,
+        "retrogen_reward": 1.253,
+        "gen_tokens": 4527
+      },
+      "step_20_peak": {
+        "verified_pass_pct": 66.67,
+        "delta_vs_sft_pp": 9.09,
+        "submitted_via_tool_pct": 79.49,
+        "truncation_rate_pct": 20.51,
+        "eval_reward": 1.024,
+        "biolab_reward": 1.174,
+        "molbio_reward": 0.242,
+        "retrogen_reward": 1.152,
+        "gen_tokens": 4847
+      },
+      "step_30": {
+        "verified_pass_pct": 58.97,
+        "delta_vs_sft_pp": 1.39,
+        "submitted_via_tool_pct": 79.49,
+        "truncation_rate_pct": 20.51,
+        "eval_reward": 0.9326,
+        "biolab_reward": 0.908,
+        "molbio_reward": 0.338,
+        "retrogen_reward": 1.272,
+        "gen_tokens": 4344
+      }
     }
   },
   "hf_jobs_spend_usd": {
     "remy_codcordance_estimated_total": 137.85,
-    "remy_codcordance_cap": 150.00,
-    "main_30step_run_v2": 90.00
+    "remy_codcordance_cap": 150.0,
+    "main_30step_run_v2": 90.0
   },
   "modal_spend_usd": {
     "remy_concordance_workspace_delta": 132.24,
     "ludo_ludocomito_workspace_total_dec8": 53.35,
-    "billed_cost_both_accounts": 0.00
+    "billed_cost_both_accounts": 0.0
+  },
+  "champion_checkpoint": "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage7-step55",
+  "stage7_step55": {
+    "checkpoint": "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage7-step55",
+    "cumulative_rl_step": 150,
+    "heldout_3suite_20t": {
+      "biolab": {
+        "model": "stage7-step55",
+        "backend": "local",
+        "metric": "held-out task pass rate",
+        "unit": "%",
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "repeats": 3,
+        "conditions": "backend=local, tasks=18, seeds=[42, 43, 44], temp=0.7, max_turns=20, reasoning_effort=low",
+        "overall_mean_pct": 81.4815,
+        "overall_std_pct": 12.83,
+        "per_seed_pct": {
+          "42": 88.8889,
+          "43": 88.8889,
+          "44": 66.6667
+        },
+        "by_suite": {
+          "biolab": {
+            "mean_pct": 81.4815,
+            "std_pct": 12.83,
+            "tasks_per_seed": 18
+          }
+        },
+        "by_family": {
+          "remy_v5_flow_audit": {
+            "mean_pct": 100.0,
+            "std_pct": 0.0
+          },
+          "remy_v5_methyl_audit": {
+            "mean_pct": 58.3333,
+            "std_pct": 52.0416
+          },
+          "remy_v6_hic_audit": {
+            "mean_pct": 44.4444,
+            "std_pct": 19.245
+          },
+          "remy_v6_paired_splicing": {
+            "mean_pct": 100.0,
+            "std_pct": 0.0
+          },
+          "remy_v7_scrna_de_audit": {
+            "mean_pct": 100.0,
+            "std_pct": 0.0
+          }
+        },
+        "total_episodes": 54,
+        "total_errors": 0
+      },
+      "molbio": {
+        "suite": "molbio_heldout",
+        "pass": 31,
+        "total": 54,
+        "pct": 57.41,
+        "submit_rate_pct": 94.44,
+        "d1_pct": 38.89,
+        "d2_pct": 100.0,
+        "d3_pct": 33.33
+      },
+      "retrogen": {
+        "suite": "retrogen_heldout",
+        "max_turns": 20,
+        "max_tokens": 8192,
+        "pass": 46,
+        "total": 54,
+        "pct": 85.19,
+        "submit_rate_pct": 100.0,
+        "by_family": {
+          "retro_green_constrained": 100.0,
+          "retro_green_multi_excl_hard": 100.0,
+          "retro_partner_blind_hard": 75.0,
+          "retro_reagent_partner": 100.0,
+          "retro_route_repair": 44.44
+        },
+        "elapsed_sec": 260.6
+      },
+      "combined_pass": 121,
+      "combined_total": 162,
+      "combined_pct": 74.69
+    },
+    "retrobench_150_rdkit_25t": {
+      "suite": "retrobench_150",
+      "temperature": 0.6,
+      "max_turns": 25,
+      "max_tokens": 8192,
+      "pass": 45,
+      "total": 150,
+      "pct": 30.0,
+      "submitted": 150,
+      "submit_rate_pct": 100.0,
+      "emitted_precision_pct": 30.0,
+      "cumulative_pass_pct_by_turn": {
+        "le_10": 28.67,
+        "le_12": 30.0,
+        "le_16": 30.0,
+        "le_20": 30.0,
+        "le_25": 30.0
+      },
+      "elapsed_sec": 812.7
+    },
+    "official_retroenv_curated_150_low": {
+      "benchmark": "LiteFold/RetroEnv-Curated (official test split, 150 tasks)",
+      "model": "stage7-step55",
+      "effort": "low",
+      "thinking_token_budget": 6144,
+      "max_tokens": 8192,
+      "max_turns": 30,
+      "pass": 15,
+      "total": 150,
+      "pct": 10.0,
+      "submit_rate_pct": 100.0,
+      "avg_turns": 12.19,
+      "by_tier": {
+        "easy": {
+          "pass": 9,
+          "total": 50,
+          "pct": 18.0
+        },
+        "medium": {
+          "pass": 4,
+          "total": 50,
+          "pct": 8.0
+        },
+        "hard": {
+          "pass": 2,
+          "total": 50,
+          "pct": 4.0
+        }
+      },
+      "fail_reasons": {
+        "pass": 15,
+        "root_mismatch": 102,
+        "invalid_step": 26,
+        "non_stock_leaf": 5,
+        "invalid_prec_smiles": 2
+      },
+      "elapsed_sec": 1211.3
+    },
+    "official_retroenv_curated_150_medium": {
+      "benchmark": "LiteFold/RetroEnv-Curated (official test split, 150 tasks)",
+      "model": "stage7-step55",
+      "effort": "medium",
+      "thinking_token_budget": 8192,
+      "max_tokens": 10240,
+      "max_turns": 30,
+      "pass": 17,
+      "total": 150,
+      "pct": 11.33,
+      "submit_rate_pct": 100.0,
+      "avg_turns": 11.79,
+      "by_tier": {
+        "easy": {
+          "pass": 10,
+          "total": 50,
+          "pct": 20.0
+        },
+        "medium": {
+          "pass": 4,
+          "total": 50,
+          "pct": 8.0
+        },
+        "hard": {
+          "pass": 3,
+          "total": 50,
+          "pct": 6.0
+        }
+      },
+      "fail_reasons": {
+        "pass": 17,
+        "root_mismatch": 105,
+        "invalid_prec_smiles": 3,
+        "invalid_step": 22,
+        "non_stock_leaf": 3
+      },
+      "elapsed_sec": 1726.6
+    },
+    "labbench_1460_off": {
+      "model": "stage7-step55",
+      "seed": 42,
+      "total_items": 1460,
+      "overall_accuracy_pct": 41.85,
+      "macro_accuracy_pct": 42.39,
+      "elapsed_sec": 351.3,
+      "by_subset": {
+        "CloningScenarios": {
+          "n": 33,
+          "accuracy_pct": 27.27,
+          "precision_pct": 27.27,
+          "coverage_pct": 100.0,
+          "errors": 0
+        },
+        "ProtocolQA": {
+          "n": 108,
+          "accuracy_pct": 62.96,
+          "precision_pct": 70.1,
+          "coverage_pct": 89.81,
+          "errors": 0
+        },
+        "SeqQA": {
+          "n": 600,
+          "accuracy_pct": 47.67,
+          "precision_pct": 48.31,
+          "coverage_pct": 98.67,
+          "errors": 0
+        },
+        "LitQA2": {
+          "n": 199,
+          "accuracy_pct": 42.71,
+          "precision_pct": 43.59,
+          "coverage_pct": 97.99,
+          "errors": 0
+        },
+        "DbQA": {
+          "n": 520,
+          "accuracy_pct": 31.35,
+          "precision_pct": 32.41,
+          "coverage_pct": 96.73,
+          "errors": 0
+        }
+      }
+    },
+    "labbench_1460_low": {
+      "model": "stage7-step55",
+      "seed": 42,
+      "total_items": 1460,
+      "overall_accuracy_pct": 39.73,
+      "macro_accuracy_pct": 39.97,
+      "elapsed_sec": 1786.9,
+      "by_subset": {
+        "CloningScenarios": {
+          "n": 33,
+          "accuracy_pct": 15.15,
+          "precision_pct": 15.62,
+          "coverage_pct": 96.97,
+          "errors": 0
+        },
+        "ProtocolQA": {
+          "n": 108,
+          "accuracy_pct": 71.3,
+          "precision_pct": 75.49,
+          "coverage_pct": 94.44,
+          "errors": 0
+        },
+        "SeqQA": {
+          "n": 600,
+          "accuracy_pct": 42.67,
+          "precision_pct": 43.84,
+          "coverage_pct": 97.33,
+          "errors": 0
+        },
+        "LitQA2": {
+          "n": 199,
+          "accuracy_pct": 39.2,
+          "precision_pct": 40.0,
+          "coverage_pct": 97.99,
+          "errors": 0
+        },
+        "DbQA": {
+          "n": 520,
+          "accuracy_pct": 31.54,
+          "precision_pct": 32.35,
+          "coverage_pct": 97.5,
+          "errors": 0
+        }
+      }
+    },
+    "labbench_1460_high": {
+      "model": "stage7-step55",
+      "seed": 42,
+      "total_items": 1460,
+      "overall_accuracy_pct": 40.14,
+      "macro_accuracy_pct": 39.54,
+      "elapsed_sec": 4434.9,
+      "by_subset": {
+        "CloningScenarios": {
+          "n": 33,
+          "accuracy_pct": 12.12,
+          "precision_pct": 12.12,
+          "coverage_pct": 100.0,
+          "errors": 0
+        },
+        "ProtocolQA": {
+          "n": 108,
+          "accuracy_pct": 70.37,
+          "precision_pct": 73.79,
+          "coverage_pct": 95.37,
+          "errors": 0
+        },
+        "SeqQA": {
+          "n": 600,
+          "accuracy_pct": 44.83,
+          "precision_pct": 45.44,
+          "coverage_pct": 98.67,
+          "errors": 0
+        },
+        "LitQA2": {
+          "n": 199,
+          "accuracy_pct": 40.2,
+          "precision_pct": 40.61,
+          "coverage_pct": 98.99,
+          "errors": 0
+        },
+        "DbQA": {
+          "n": 520,
+          "accuracy_pct": 30.19,
+          "precision_pct": 31.03,
+          "coverage_pct": 97.31,
+          "errors": 0
+        }
+      }
+    }
+  },
+  "stage7_step40": {
+    "checkpoint": "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage7-step40",
+    "cumulative_rl_step": 135,
+    "heldout_3suite_20t": {
+      "biolab": {
+        "model": "stage7-step40",
+        "backend": "local",
+        "metric": "held-out task pass rate",
+        "unit": "%",
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "repeats": 3,
+        "conditions": "backend=local, tasks=18, seeds=[42, 43, 44], temp=0.7, max_turns=20, reasoning_effort=low",
+        "overall_mean_pct": 74.0741,
+        "overall_std_pct": 16.0375,
+        "per_seed_pct": {
+          "42": 83.3333,
+          "43": 83.3333,
+          "44": 55.5556
+        },
+        "by_suite": {
+          "biolab": {
+            "mean_pct": 74.0741,
+            "std_pct": 16.0375,
+            "tasks_per_seed": 18
+          }
+        },
+        "by_family": {
+          "remy_v5_flow_audit": {
+            "mean_pct": 100.0,
+            "std_pct": 0.0
+          },
+          "remy_v5_methyl_audit": {
+            "mean_pct": 66.6667,
+            "std_pct": 57.735
+          },
+          "remy_v6_hic_audit": {
+            "mean_pct": 0.0,
+            "std_pct": 0.0
+          },
+          "remy_v6_paired_splicing": {
+            "mean_pct": 100.0,
+            "std_pct": 0.0
+          },
+          "remy_v7_scrna_de_audit": {
+            "mean_pct": 91.6667,
+            "std_pct": 14.4338
+          }
+        },
+        "total_episodes": 54,
+        "total_errors": 0
+      },
+      "molbio": {
+        "suite": "molbio_heldout",
+        "pass": 28,
+        "total": 54,
+        "pct": 51.85,
+        "submit_rate_pct": 83.33,
+        "d1_pct": 38.89,
+        "d2_pct": 77.78,
+        "d3_pct": 38.89
+      },
+      "retrogen": {
+        "suite": "retrogen_heldout",
+        "max_turns": 20,
+        "max_tokens": 8192,
+        "pass": 45,
+        "total": 54,
+        "pct": 83.33,
+        "submit_rate_pct": 100.0,
+        "by_family": {
+          "retro_green_constrained": 100.0,
+          "retro_green_multi_excl_hard": 100.0,
+          "retro_partner_blind_hard": 58.33,
+          "retro_reagent_partner": 100.0,
+          "retro_route_repair": 55.56
+        },
+        "elapsed_sec": 180.4
+      },
+      "combined_pass": 113,
+      "combined_total": 162,
+      "combined_pct": 69.75
+    }
   }
 }

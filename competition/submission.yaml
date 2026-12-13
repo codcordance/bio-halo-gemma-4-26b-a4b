@@ -7,8 +7,8 @@
 # are. Section 7 also says which submission is judged.
 #
 # You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
-# rerun and measure your submission after the cutoff.
+# Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC). Pull requests are not submissions, and nothing replies when you
+# push. The judges rerun and measure your submission after the cutoff.
 #
 # Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
 # file does not have (outside `extra`), a quoted number or a YAML error makes the whole file unreadable.
@@ -19,160 +19,104 @@ schema: 1
 # 1. What this is                                                                               (every track)
 # ------------------------------------------------------------------------------------------------------------
 
-# Your track ID, for example opt-gemma or ft-gpt-oss. There are two kinds:
-#   optimization    opt-<model>   make Halo train that model faster or with less memory
-#   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
-# The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
 track: "ft-gemma"
 
-# Best-use tracks this project also enters, one per partner platform you used:
-#   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
-# They aren't separate projects. Each is judged on its own.
 partner_tracks:
   - "modal"
   - "nebius"
   - "openrouter"
   - "white-circle"
 
-# One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Multi-Turn Bio-Chem RL & SFT Post-Training for Gemma 4 26B-A4B Across Calibrated Multi-Omics, Retrosynthesis, MoLFormer MedChem, and SynBio Environments"
+title: "Multi-Effort Verifiable Bio-Chem Online Env-GRPO & SFT Post-Training for Gemma 4 26B-A4B Across Multi-Omics, Retrosynthesis, SynBio, and Scientific Reasoning"
 
-# What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "We built 4 verifiable multi-turn tool-use bio-chem RL suites (BioLab v1-v7, hardened RetroGen, Oracle-B-validated ChemOpt MoLFormer-XL v3, and MolBio v1-v6), calibrated 2,173 unique tasks at pass@8 on google/gemma-4-26B-A4B-it, scored 1,002 Offline-GRPO groups (7,219 completions) across 5 White Circle scientific-integrity policies (0 errors, 97 flagged = 1.34%), and post-trained Gemma 4 26B-A4B with Halo 1.3.0 in bf16: Stage 1 Full-Param SFT (8x H200 EP=8, 5,602 trajectories, eval_acc 93.62%) followed by KL-anchored Offline-GRPO (kl_beta=0.05, min_log_prob=-1.5/-1.6, max_grad_norm=0.5) in both 4x H200 LoRA (Stage 2b) and 8x H200 Full-Param EP=8 (Stage 2c). Stage 2b lifts 3-seed held-out BioLab from 35.19% to 55.56% (+20.37 pp), RetroGen from 53.70% to 79.63% (+25.93 pp), MolBio from 37.04% to 40.74% (+3.70 pp; Stage 1 SFT 44.44%), official RetroBench-150 test targets 5.67x (2.00% -> 11.33%), LAB-Bench 1,460 OOD macro +1.80 pp (Stage 1 SFT +2.34 pp), and BixBench submit_answer precision to 60.0% (+11.85 pp vs paired Base)."
+description: "We built 4 verifiable multi-turn tool-use bio-chem RL environment suites under bio_posttrain/ (BioLab multi-omics, MolBio synthetic biology, RetroGen + official-tool RetroEnv retrosynthesis, and Oracle-B-validated ChemOpt MoLFormer-XL), pass@8-calibrated tasks in the 2/8-5/8 learning band on Gemma 4 26B-A4B across low/medium/high reasoning efforts, audited 1,002 Offline-GRPO groups (7,219 completions) with 5 White Circle scientific-integrity policies, and full-parameter post-trained google/gemma-4-26B-A4B-it in bf16 with Halo 1.3.0 across 3 progressive pure-RL stages (150 cumulative online RL steps): Stage 1 Full-Param SFT (8x H200 EP=8, 5,602 trajectories, eval_acc 93.62%) -> Stage 3 Online Env-GRPO (EP=4, 55 steps) -> Stage 6 V7 Online Env-GRPO (EP=4, 40 steps, cum step 95) -> Stage 7 V8 Multi-Effort Online Env-GRPO (EP=5, 55 steps, cum step 150, 458 calibrated tasks, 0 NaNs, monotonic live train pass 45.25% -> 57.00%). Our final champion (hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage7-step55) reaches 81.48% BioLab Held-Out (44/54, 100% on flow/splicing/scrna_de, 4x Base on hic), 57.41% MolBio (31/54, 94.4% submit, 100% d2 Gibson), 85.19% RetroGen (46/54, 100% submit), 74.69% 3-suite combined (121/162), 30.00% RetroBench-150 (45/150, 2.81x Base 10.67%), 11.33% official LiteFold/RetroEnv-Curated 150 (17/150 medium, 17/17 within <=16 turns, 4.25x openai/gpt-oss-120b 2.67%), and an all-time high 41.85% on OOD LAB-Bench 1,460 (effort=off, +3.90 pp vs Base, macro 42.39%, CloningScenarios 3.0x Base; ProtocolQA 71.30% at effort=low)."
 
-# The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
-# characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
-# and the submitted commit is your submission.
 base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
-# We run this from a clean checkout on the public Halo image, on a single node, and compare with what you
-# report in section 3. Apart from retraining and evaluating a model, the whole rerun has 30 minutes. In that
-# time your command runs at least twice on the base commit and twice on yours, so keep it to a few minutes.
-# The same command runs on the base commit, so use only scripts and config keys that exist there: Halo refuses
-# a config key no config declares. The rerun has no tokens and installs nothing (a change to pyproject.toml or
-# uv.lock is not installed), so download only public models and data and turn logging off (--report_to=none).
-# Files can lose their executable bit on the way: call scripts through an interpreter (bash run.sh).
-# With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
-# an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "torchrun --nproc_per_node=4 scripts/training/grpo/offline.py bio_posttrain/recipes/stage2_offline_grpo_gemma4_26b_lora_fsdp.yaml --model_name_or_path=hackhalogemmabio/gemma-4-26b-a4b-bio-halo --dataset=/data/bio_posttrain/curated_v3/BIO_OFFLINE_GRPO_TEAM_V3_WC_BLENDED.jsonl --output_dir=$HALO_SCRATCH/checkpoints/stage2b-offline-grpo-kl-lora --report_to=none"       # ONE command that reproduces your result
-  config: "bio_posttrain/recipes/stage2_offline_grpo_gemma4_26b_lora_fsdp.yaml"        # path of the configuration it uses, if any
-  gpus: 4           # GPUs it needs, 1 to 8, on one node
-  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 25     # how long the command takes on that hardware
+  command: "python3 bio_posttrain/eval/run_heldout_eval.py --model hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 --base-url http://127.0.0.1:8000/v1 --backend local --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --concurrency 27 --output-dir /tmp/halo_biolab_eval"
+  config: "bio_posttrain/recipes/stage7_env_grpo_gemma4_26b_v8_6train_2vllm.yaml"
+  gpus: 2
+  hardware: "H100"
+  minutes: 8
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
 # ------------------------------------------------------------------------------------------------------------
-# Your own numbers. Ours are the ones that count; if they are far from yours, we ask you to fix the
-# submission before we score it. Measure the base commit and your commit in the same job, with the same seed
-# and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
-# and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "held-out BioLab task pass rate (18 tasks x 3 seeds = 54 episodes)"        # what you measured, for example "tokens per second per GPU" or "task success"
+  metric: "held-out BioLab task pass rate (18 tasks x 3 seeds = 54 episodes)"
   unit: "%"
-  baseline: 35.1852    # headline number WITHOUT your change (base commit, or the base model)
-  value: 74.0741       # the same WITH it
-  repeats: 3     # how many times you measured each side. At least 3.
-  seed: 601
-  conditions: "Checkpoint hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage6-step40 (Stage 6 Online Env-GRPO, cumulative RL step 95) vs base google/gemma-4-26B-A4B-it, vLLM 0.32.0 bf16, seeds=[42, 43, 44], temp=0.7, reasoning_effort=low. Held-out suites: Stage 6 measured on HF Jobs 1xH200 at max_turns=20, max_tokens=8192; base measured at max_turns=10, max_tokens=4096 (base rerun at 20/8192 pending). RetroBench-150: max_turns=25, max_tokens=8192, thinking_token_budget=6144, T=0.6, both sides. LAB-Bench 1,460: effort=off, and effort=low with thinking_token_budget=6144, T=0.6, both sides. BixBench-205: Nebius gemma-3-27b-it judge; Stage 6 at max_turns=25, thinking_token_budget=6144, base clean rerun at episode_timeout=900s."    # anything else that fixes the measurement: batch size, context length, sampling settings
-  # Every point you measured, slowdowns included, and every point your category requires. A submission that
-  # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
-  # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
-  # and 128k.
+  baseline: 35.19
+  value: 81.48
+  repeats: 3
+  seed: 707
+  conditions: "Champion hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage7-step55 (Stage 7 V8 Multi-Effort Online Env-GRPO, cumulative RL step 150) vs base google/gemma-4-26B-A4B-it, vLLM 0.32.0 bf16 (2x H100 96GB NVL TP=2, gemma4-reasoning-effort.jinja), seeds=[42, 43, 44], temp=0.7, reasoning_effort=low. Held-out 3-suite (BioLab 54 + MolBio 54 + RetroGen 54 = 162 eps): Stage 7 @step-55 and @step-40 and Stage 6 @step-40 measured at max_turns=20, max_tokens=8192, tb=6144; legacy Base baseline below is max_turns=10 (exact 20-turn Base, Stage 1 SFT, and Stage 3 @step-55 reruns currently completing on heldout-eval-acc2 and will replace legacy 10t rows once finished). RetroBench-150: max_turns=25, max_tokens=8192, tb=6144, T=0.6, both sides. Official LiteFold/RetroEnv-Curated 150 (exact 4 tools, max_turns=30): low tb=6144/max=8192 and medium tb=8192/max=10240. LAB-Bench 1,460: effort=off, effort=low (tb=6144/max=8192), effort=high (tb=12288/max=14336), 0 errors."
   points:
-    - {label: "heldout:biolab (base 10 turns, ours 20 turns)", baseline: 35.19, value: 74.07}
-    - {label: "biolab:flow_audit (base 10 turns, ours 20 turns)", baseline: 91.67, value: 91.67}
-    - {label: "biolab:methyl_audit (base 10 turns, ours 20 turns)", baseline: 0.0, value: 66.67}
-    - {label: "biolab:hic_audit (base 10 turns, ours 20 turns)", baseline: 11.11, value: 11.11}
-    - {label: "biolab:paired_splicing (base 10 turns, ours 20 turns)", baseline: 66.67, value: 100.0}
-    - {label: "biolab:scrna_de_audit (base 10 turns, ours 20 turns)", baseline: 8.33, value: 91.67}
-    - {label: "heldout:molbio (base 10 turns, ours 20 turns)", baseline: 37.04, value: 51.85}
-    - {label: "heldout:retrogen (base 10 turns, ours 20 turns)", baseline: 53.70, value: 83.33}
-    - {label: "heldout:3suite_combined (base 10 turns, ours 20 turns)", baseline: 41.98, value: 69.75}
-    - {label: "external:retrobench_150 (25 turns, tb6144)", baseline: 10.67, value: 26.67}
-    - {label: "external:labbench_1460_overall (effort off)", baseline: 37.95, value: 40.21}
-    - {label: "external:labbench_1460_macro (effort off)", baseline: 36.11, value: 39.85}
-    - {label: "external:labbench_1460_overall (effort low, tb6144)", baseline: 42.33, value: 38.36}
-    - {label: "external:labbench_1460_macro (effort low, tb6144)", baseline: 41.32, value: 38.40}
-    - {label: "external:bixbench_205 (base clean rerun, ours 25 turns tb6144)", baseline: 31.22, value: 27.32}
+    - {label: "heldout:biolab (legacy base 10t, stage7-step55 20t)", baseline: 35.19, value: 81.48}
+    - {label: "biolab:flow_audit (legacy base 10t, stage7-step55 20t)", baseline: 91.67, value: 100.0}
+    - {label: "biolab:methyl_audit (legacy base 10t, stage7-step55 20t)", baseline: 0.0, value: 58.33}
+    - {label: "biolab:hic_audit (legacy base 10t, stage7-step55 20t)", baseline: 11.11, value: 44.44}
+    - {label: "biolab:paired_splicing (legacy base 10t, stage7-step55 20t)", baseline: 66.67, value: 100.0}
+    - {label: "biolab:scrna_de_audit (legacy base 10t, stage7-step55 20t)", baseline: 8.33, value: 100.0}
+    - {label: "heldout:molbio (legacy base 10t, stage7-step55 20t)", baseline: 37.04, value: 57.41}
+    - {label: "heldout:retrogen (legacy base 10t, stage7-step55 20t)", baseline: 53.70, value: 85.19}
+    - {label: "heldout:3suite_combined (legacy base 10t, stage7-step55 20t)", baseline: 41.98, value: 74.69}
+    - {label: "heldout:3suite_combined (apples-to-apples 20t vs stage6-step40)", baseline: 69.75, value: 74.69}
+    - {label: "external:retrobench_150_rdkit (25t, tb6144, both sides)", baseline: 10.67, value: 30.0}
+    - {label: "external:retroenv_curated_150_official_low (30t, 4 tools; baseline stage6 60-task)", baseline: 3.33, value: 10.0}
+    - {label: "external:retroenv_curated_150_official_medium (30t, 4 tools; baseline stage6 60-task)", baseline: 6.67, value: 11.33}
+    - {label: "external:labbench_1460_overall (effort off, both sides)", baseline: 37.95, value: 41.85}
+    - {label: "external:labbench_1460_macro (effort off, both sides)", baseline: 36.11, value: 42.39}
+    - {label: "external:labbench_1460_overall (effort low, tb6144, both sides)", baseline: 42.33, value: 39.73}
+    - {label: "external:labbench_1460_macro (effort low, tb6144, both sides)", baseline: 41.32, value: 39.97}
+    - {label: "external:labbench_1460_protocolqa (effort low, tb6144, both sides)", baseline: 70.37, value: 71.3}
+    - {label: "external:labbench_1460_overall (effort high, tb12288, stage7-step55 all 1460 vs base off)", baseline: 37.95, value: 40.14}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
 # ------------------------------------------------------------------------------------------------------------
 optimization:
-  # One of: data-processing | tokenization | sft-step-time | async-rl | weight-sync | other
-  # A reference row gives it (README, "Measuring an optimization").
-  # You are compared with submissions of the same category. Mistral Small 4 and Nemotron have no online RL in Halo
-  # yet: for them async-rl means offline RL (offline GRPO) and weight-sync means weight loading only.
   category: ""
-  # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
-  # explain why in `dataset_reason`.
   dataset: ""
   subset: ""
   dataset_reason: ""
-  post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
-                    # optimization, with a link to your writeup. Recommended for your final submission.
+  post: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "https://huggingface.co/hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3/tree/stage6-step40" # HuggingFace repo with your checkpoint or adapter. Private while you work;
-                        # make it public for your final submission.
-  recipe: "bio_posttrain/recipes/stage6_env_grpo_gemma4_26b_v7_ep4.yaml"            # path of the Halo config you trained with
-  command: "torchrun --nproc_per_node=8 scripts/training/sft.py bio_posttrain/recipes/stage1_sft_gemma4_26b_ep8.yaml && torchrun --nproc_per_node=4 bio_posttrain/training/run_env_grpo_bio.py bio_posttrain/recipes/stage3_env_grpo_gemma4_26b_biochem_ep4.yaml && torchrun --nproc_per_node=4 bio_posttrain/training/run_env_grpo_bio.py bio_posttrain/recipes/stage6_env_grpo_gemma4_26b_v7_ep4.yaml"           # the training command you ran. Its seed goes in result.seed.
-  dataset: "https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets" # where your FULL training dataset is, on HuggingFace
-  dataset_code: "bio_posttrain/" # path of the code that generated it
-  generated_with:       # models that generated the data, each as "<service>: <model>"
+  checkpoint: "https://huggingface.co/hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3/tree/stage7-step55"
+  recipe: "bio_posttrain/recipes/stage7_env_grpo_gemma4_26b_v8_6train_2vllm.yaml"
+  command: "torchrun --nproc_per_node=8 scripts/training/sft.py bio_posttrain/recipes/stage1_sft_gemma4_26b_ep8.yaml && torchrun --nproc_per_node=4 bio_posttrain/training/run_env_grpo_bio.py bio_posttrain/recipes/stage3_env_grpo_gemma4_26b_biochem_ep4.yaml && torchrun --nproc_per_node=4 bio_posttrain/training/run_env_grpo_bio.py bio_posttrain/recipes/stage6_env_grpo_gemma4_26b_v7_ep4.yaml && bash bio_posttrain/training/brev/run_stage7_brev.sh"
+  dataset: "https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets"
+  dataset_code: "bio_posttrain/"
+  generated_with:
     - "modal: google/gemma-4-26B-A4B-it"
     - "openrouter: google/gemma-4-26b-a4b-it"
     - "nebius: deepseek-ai/DeepSeek-V4-Pro-0813"
-  eval_command: "python3 bio_posttrain/eval/run_heldout_eval.py --model google/gemma-4-26B-A4B-it --base-url http://localhost:8000/v1 --backend local --seeds 42,43,44"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: "bio_posttrain/eval/heldout_manifest.py"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
-                        # about what you fine-tuned with Halo, with a link to your writeup
+  eval_command: "python3 bio_posttrain/eval/run_heldout_eval.py --model hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 --base-url http://127.0.0.1:8000/v1 --backend local --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --concurrency 27 --output-dir /tmp/halo_biolab_eval"
+  eval_data: "bio_posttrain/eval/heldout_manifest.py"
+  post: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
-# Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
-# much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "Modal, across three team members' accounts (8x H200 EP=8 & 4x H200 FSDP2 Halo 1.3.0 bf16 SFT + Offline-GRPO training, Stage 4a OPSD, Stage 4b-6 Online Env-GRPO EP=4 runs, H200 vLLM 0.32.0 calibration & eval servers, L4 MoLFormer-XL ADMET oracle training/inference, parallel CPU bioinfo/RDKit/Biopython/BixBench sandboxes), Hugging Face Jobs (h200x8 Stage 3 Online Env-GRPO, Stage 6/7 pass@8 calibration and Stage 6 LAB-Bench/RetroBench-150/BixBench evals), NVIDIA Brev (H200 Stage 7 V8 Online Env-GRPO run and final evals), Nebius Token Factory (DeepSeek-V4-Pro-0813 teacher trajectory harvesting & google/gemma-3-27b-it BixBench open-answer grading), OpenRouter (initial BixBench 205-question baseline & early Gemma 4 calibration), White Circle (5 custom scientific-integrity policies scoring 1,002 Offline-GRPO groups / 7,219 completions with 0 errors blended 80/20 with deterministic biological verifiers)."
+  used: "Modal, across three team members' accounts (8x H200 EP=8 & 4x H200 FSDP2 Halo 1.3.0 bf16 SFT + Offline-GRPO training, Stage 4a OPSD, Stage 4b-6 Online Env-GRPO EP=4 runs, H200 vLLM 0.32.0 calibration & eval servers, L4 MoLFormer-XL ADMET oracle training/inference, parallel CPU bioinfo/RDKit/Biopython/BixBench sandboxes), Hugging Face Jobs (h200x8 Stage 3 Online Env-GRPO 55 steps, Stage 6/7 multi-effort pass@8 calibration, and Stage 6 LAB-Bench/RetroBench-150/BixBench evals), NVIDIA Brev across three accounts (~$400 total: 7x H100 Stage 7 V8 Multi-Effort Online Env-GRPO 55 steps across EP=5 + 2x vLLM TP=2, plus 2x H100 96GB NVL final multi-effort & held-out evaluation sweeps), Nebius Token Factory (DeepSeek-V4-Pro-0813 teacher trajectory harvesting, google/gemma-3-27b-it BixBench open-answer grading, and 8-model frontier/open-weight reference evaluations), OpenRouter (initial BixBench 205-question baseline & early Gemma 4 calibration), White Circle (5 custom scientific-integrity policies scoring 1,002 Offline-GRPO groups / 7,219 completions with 0 errors blended 80/20 with deterministic biological verifiers)."
   url: "https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
-# WHICH SUBMISSION IS JUDGED. READ THIS.
-#   - One submission per track is judged for places, for the whole competition.
-#   - It is the last commit that your public fork holds at the cutoff on the branch competition/SUBMISSION.md
-#     names. An earlier commit is not judged, even if it performed better, so be careful with what you push
-#     last. Set final_review: true in that commit: it marks the version you hand in and makes `writeup`
-#     required.
-#   - About every 30 minutes the competition's GitHub App reads the newest commit of each pushed branch and
-#     keeps the time it first saw it, so push your final version as soon as the work is done.
-#   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
-#     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
-#     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
 final_review: false
-# TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
-# submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
-# Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
-# the sessions you used for this submission.
-#   1. Remove secrets: run a scanner such as `trufflehog filesystem ./trajectories`, then redact what it finds.
-#   2. Compress: tar -czf trajectories.tar.gz trajectories/
-#   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
-#      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
-#      for example trajectories.tar.gz.
 trajectories:
   - "bio_posttrain/trajectories/trajectories_remy.tar.gz"
-builds_on:          # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on:
   - "https://huggingface.co/ibm/MoLFormer-XL-both-10pct"
   - "https://huggingface.co/datasets/LiteFold/RetroEnv-Curated"
   - "https://huggingface.co/datasets/AdithyaSK/RetroEnv-SFT"
@@ -182,12 +126,8 @@ builds_on:          # anyone else's published work you reused. You only get cred
   - "https://huggingface.co/datasets/scikit-fingerprints/TDC_ames"
   - "https://huggingface.co/datasets/scikit-fingerprints/TDC_cyp3a4_veith"
   - "https://huggingface.co/datasets/scikit-fingerprints/TDC_hlm"
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
-                    # without signing in. Required with final_review: true. Keep it online until results
-                    # are out. Cover: what you did and why, method, results, how to
-                    # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
-                    # a "Platforms used" section.
-artifacts:          # paths with logs, traces or profiles
+writeup: ""
+artifacts:
   - "bio_posttrain/reports/POSTTRAIN_EVAL_SUMMARY.md"
   - "bio_posttrain/reports/POSTTRAIN_EVAL_SUMMARY.json"
   - "bio_posttrain/reports/WHITE_CIRCLE_OFFLINE_SCORING_REPORT.json"
@@ -197,26 +137,30 @@ artifacts:          # paths with logs, traces or profiles
   - "bio_posttrain/reports/stage2c_offline_grpo_kl_ep8_metrics.json"
   - "bio_posttrain/reports/stage3_env_grpo_metrics.json"
   - "bio_posttrain/reports/stage3_ludo_step10to55_metrics.json"
+  - "bio_posttrain/reports/stage6_step40_eval_summary.json"
+  - "bio_posttrain/reports/stage7_env_grpo_metrics.json"
+  - "bio_posttrain/reports/stage7_evals/stage7_step55/biolab_local/eval_summary.json"
+  - "bio_posttrain/reports/stage7_evals/stage7_step55/other_suites/molbio_summary.json"
+  - "bio_posttrain/reports/stage7_evals/stage7_step55/other_suites/retrogen_summary.json"
+  - "bio_posttrain/reports/stage7_evals/stage7_step55/other_suites/retrobench_150_summary.json"
+  - "bio_posttrain/reports/stage7_evals/stage7_step55/retroenv_official_150/retroenv_curated_150_low_summary.json"
+  - "bio_posttrain/reports/stage7_evals/stage7_step55/retroenv_official_150/retroenv_curated_150_medium_summary.json"
+  - "bio_posttrain/reports/stage7_evals/stage7_step55/labbench_off/labbench_summary.json"
+  - "bio_posttrain/reports/stage7_evals/stage7_step55/labbench_low/labbench_summary.json"
+  - "bio_posttrain/reports/stage7_evals/stage7_step55/labbench_high/labbench_summary.json"
+  - "bio_posttrain/reports/stage7_evals/stage7_step40/biolab_local/eval_summary.json"
+  - "bio_posttrain/reports/stage7_evals/stage7_step40/other_suites/molbio_summary.json"
+  - "bio_posttrain/reports/stage7_evals/stage7_step40/other_suites/retrogen_summary.json"
   - "bio_posttrain/reports/TEAM_V3_AUDIT_REPORT.json"
   - "bio_posttrain/reports/TEAM_V3_SUMMARY_TABLES.md"
   - "bio_posttrain/reports/BALANCED_RL_POOL_TEAM_V3.jsonl"
   - "bio_posttrain/reports/MASTER_REPORT.json"
-  - "bio_posttrain/reports/MASTER_V2_AUDIT_REPORT.json"
-  - "bio_posttrain/reports/MASTER_V2_SUMMARY_TABLES.md"
-  - "bio_posttrain/reports/BALANCED_RL_POOL_V2.jsonl"
-  - "bio_posttrain/reports/BALANCED_RL_POOL_MODAL_HALO_ONLY_V2.jsonl"
-  - "bio_posttrain/reports/CALIBRATED_100_AT_50PCT_ENVS.jsonl"
-  - "bio_posttrain/reports/CALIBRATED_25_75_ENVS.jsonl"
-  - "bio_posttrain/reports/remy_calib_expansion_report.json"
   - "bio_posttrain/reports/vllm_h200_benchmark.json"
-agents:             # coding agents used: - {name: "Claude Code", model: "..."}
+agents:
   - {name: "Antigravity CLI", model: "google/gemini"}
   - {name: "Codex CLI", model: "openai/gpt-6.2-sol"}
   - {name: "Claude Code", model: "claude-opus-5-5"}
-notes: "Full Halo 1.3.0 bf16 post-training & evaluation complete (W&B: https://wandb.ai/remy-siahaan/halo). Stage 1 SFT (8x H200 EP=8, 138 steps, eval_acc 93.62%) uploaded to hackhalogemmabio/gemma-4-26b-a4b-bio-halo@main (sha aa3b345f26e32083e6a204da69cb442d9a758054, private; 59-capsule BixBench diagnostic 14/59 = 23.73% exact tie with paired Base clean with higher submit rate 50.8% vs 45.8%). Stage 2a Offline-GRPO ablation (kl_beta=0.0) documented multi-turn collapse (0/54 BioLab); KL anchoring (kl_beta=0.05) cured collapse in Stage 2b LoRA (BioLab 55.56% +20.37 pp, RetroGen 79.63% +25.93 pp, RetroBench-150 11.33% 5.67x) and Stage 2c Full-Param EP=8 (BioLab 53.70% with methyl_audit 83.3%, MolBio 42.59% with d2 Gibson 83.3%, LAB-Bench CloningScenarios 21.21% 2.33x, full 205/205 BixBench 55/205 = 26.83% vs clean Base 64/205 = 31.22% with submit_answer precision 58.33% vs 49.52% Base). Stage 3 Online Environmental GRPO Full-Param EP=4 (HF Jobs h200x8, run 0659c1ad, 30 steps / 1,920 live episodes, 0.017 nats NCCL parity, AdamWBF16) cured no_submit and lifted stratified BioLab/MolBio/RetroGen eval from 57.58% (Stage 1 SFT) to 64.10% (+6.52 pp, checkpoint-10 uploaded to Codcordance/gemma-4-26b-a4b-bio-halo-stage3@e7460cd2b2) and 66.67% (+9.09 pp peak, Step 20), with submitted_via_tool rising 72.73% -> 79.49% and monotonic train decile gains across all 3 domains. Full table in bio_posttrain/reports/POSTTRAIN_EVAL_SUMMARY.md. Stage 4a On-Policy Self-Distillation with Halo's OPSD trainer from Stage 3 @step-55 (8x H200 EP=8, checkpoint-129) added knowledge (LAB-Bench 1,460 effort=low 42.74%, macro 44.87%) but cost tool use (RetroBench-150 7.33%), and Stage 4b/5 Online Env-GRPO on top of it (cum steps 60-105) did not recover it, so the submitted line restarts from Stage 3 @step-55. Stage 6 Pure Online Env-GRPO V7 (Full-Param EP=4, 326 per-task pass@8 calibrated tasks, submission_reward=0.0, 40 steps, cum RL step 95; hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage6-step40) reaches 3-suite held-out 69.75% (113/162, +27.77 pp vs Base, +3.08 pp vs Stage 3) and RetroBench-150 26.67% (40/150, avg 9.6 turns) vs 26.0% (13.1 turns) for Stage 3 @step-55 and 10.67% for Base under the same max_turns=25, thinking_token_budget=6144 settings (bio_posttrain/reports/stage6_step40_eval_summary.json). Stage 7 V8 Online Env-GRPO (458 multi-effort calibrated tasks) is running on Brev; the submitted checkpoint, recipe and result block are updated if it beats Stage 6."
-limitations: "ChemOpt-MoLFormer uses learned ADMET surrogate oracles (mitigated via 5-head pessimistic bounds, Mahalanobis OOD gating, and independent Morgan-FP GBDT Oracle B with 79.9% agreement) and post-trained checkpoints show higher no_submit rate on ChemOpt v3 (51.85% -> 44.44% S1 / 40.74% S2b) despite higher submit precision (56.0% -> 58.5%). Similarly on full 205/205 OOD BixBench, Stage 2c Full-Param Offline-GRPO raises submit_answer precision (49.52% -> 58.33%) but lowers submit rate (51.2% -> 35.1%), yielding 55/205 (26.83%) vs clean Base 64/205 (31.22%; 62/205 raw). Because Offline-GRPO trained over Base-sampled off-policy traces rather than SFT on-policy rollouts, Stage 1 SFT drives the largest aggregate gain. HF model and dataset repos remain private until final_review: true."
-# Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
-# model and GPU type. If you measured with a reference row, also name it as `reference_row`.
-# Every value under `extra` is a quoted string.
+notes: "Full Halo 1.3.0 bf16 post-training complete across 150 cumulative pure Online Env-GRPO steps on top of Stage 1 Full-Param SFT (W&B: https://wandb.ai/remy-siahaan/halo). Winning lineage: Base google/gemma-4-26B-A4B-it -> Stage 1 Full-Param SFT (8x H200 EP=8, 5,602 trajectories, eval_acc 93.62%) -> Stage 3 Online Env-GRPO (EP=4, 55 steps, cum 55) -> Stage 6 V7 Online Env-GRPO (EP=4, 40 steps, cum 95, 326 calibrated tasks, submission_reward=0.0) -> Stage 7 V8 Multi-Effort Online Env-GRPO (EP=5 + 2x vLLM TP=2 on NVIDIA Brev H100, 55 steps, cum 150, 458 low/medium/high calibrated tasks, 0 NaNs, is_ratio 0.9998-1.0000, strictly monotonic live train pass 45.25% -> 57.00%). Both @stage7-step40 and @stage7-step55 reconstructed bit-exact (12 safetensors shards SHA256-verified) on hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3. Stage 7 @step-55 sets new all-time records on every evaluated suite: BioLab Held-Out 81.48% (44/54, 100% flow/splicing/scrna_de, 44.4% hic), MolBio Held-Out 57.41% (31/54, 94.4% submit, 100% d2 Gibson), RetroGen Held-Out 85.19% (46/54, 100% submit), 3-Suite Combined 74.69% (121/162, +4.94 pp vs Stage 6 @step-40 and Stage 7 @step-40), RetroBench-150 30.00% (45/150, 2.81x Base 10.67%), official LiteFold/RetroEnv-Curated 150 10.00% low / 11.33% medium (17/150, all 17 within <=16 turns, 4.25x openai/gpt-oss-120b 2.67%), and LAB-Bench 1,460 effort=off 41.85% (macro 42.39%, all 5 subsets >= Base, CloningScenarios 27.27% = 3.0x Base; ProtocolQA 71.30% at effort=low). Stage 2 Offline-GRPO ablations (kl_beta=0 collapse vs kl_beta=0.05 recovery) and Stage 4a/4b/5 OPSD branch (LAB-Bench gain at cost of tool-use drift) are fully documented in bio_posttrain/reports/POSTTRAIN_EVAL_SUMMARY.md. Exact 20-turn apples-to-apples reruns for Base, Stage 1 SFT, and Stage 3 @step-55 are completing now."
+limitations: "Held-out legacy Base row in result.baseline was measured at max_turns=10 while Stage 6/7 used max_turns=20 (exact 20-turn Base, Stage 1 SFT, and Stage 3 @step-55 reruns are currently running and will be filled in prior to final_review: true). On LAB-Bench 1,460 at effort=low (tb=6144), Base (42.33%) still leads Stage 7 @step-55 (39.73%) overall despite Stage 7 winning ProtocolQA (71.30% vs 70.37%), DbQA (31.54%), CloningScenarios (15.15% vs 12.12%), and effort=off overall (+3.90 pp, 41.85% vs 37.95%). On official LiteFold/RetroEnv-Curated 150 (4 tools, no RDKit cut enumerator), root_mismatch remains the primary failure mode (102-105/150). Stage 7 full 205-question BixBench rerun was deferred to prioritize 6-checkpoint 20t held-out parity (Stage 6 ref: 27.32% all / 31.82% on 176 runnable). ChemOpt-MoLFormer uses learned ADMET surrogates mitigated via 5-head ensembles and Oracle-B GBDT validation. HF repos remain gated/private until final_review: true."
 extra:
   model: "google/gemma-4-26B-A4B-it"

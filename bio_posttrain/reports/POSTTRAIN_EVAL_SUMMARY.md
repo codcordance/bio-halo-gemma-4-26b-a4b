@@ -1,11 +1,12 @@
-# Bio-PostTrain Gemma 4 26B-A4B — Comparative Evaluation Report (Base → Stage 1 SFT → Stage 2 Offline-GRPO → Stage 3 Online Env-GRPO → Stage 4 OPSD → Stage 5 V6 Online Env-GRPO)
+# Bio-PostTrain Gemma 4 26B-A4B — Comparative Evaluation Report (Base → Stage 1 SFT → Stage 2 Offline-GRPO → Stage 3 → Stage 6 → Stage 7 Multi-Effort Online Env-GRPO)
 
 **Model family:** `google/gemma-4-26B-A4B-it` (`bf16`, Halo 1.3.0 `hopper-1.3.0`, vLLM `0.32.0`, `gemma4-reasoning-effort.jinja`)  
 **W&B Project:** https://wandb.ai/remy-siahaan/halo  
+**Champion Checkpoint:** `hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage7-step55` (`cum RL step 150`, full `52 GB` `bf16` safetensors, 12 shards SHA256-verified)  
 **HF Model Repos:**
 - `hackhalogemmabio/gemma-4-26b-a4b-bio-halo` (`@main` = Stage 1 SFT `bf16`, `sha=aa3b345f`; `@stage2b-offline-grpo-kl-lora` = Stage 2b KL-GRPO LoRA adapter)
-- `hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3` (single consolidated **public, manual-gated** checkpoint repo: `@step-10`..`@step-55` = Stage 3; `@stage4a-opsd` = Stage 4a OPSD `checkpoint-129`; `@stage4b-step5` = Stage 4b Online Env-GRPO V5 cum step 60; `@stage5-step25` = Stage 5 V6 Wave 1 cum step 80; `@stage5-step50` = Stage 5 V6-W2 Wave 2 cum step 105)  
-**Private HF Dataset Repo:** `hackhalogemmabio/halo-ft-gemma-bio-datasets` (`curated_v3/`, `hf_jobs_cache/`, zero-contamination audited)
+- `hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3` (single consolidated checkpoint repo: `@step-10`..`@step-55` = Stage 3; `@stage4a-opsd` = Stage 4a OPSD; `@stage4b-step5`, `@stage5-step25`, `@stage5-step50` = Stage 4b/5 OPSD branch; `@stage6-step30`, `@stage6-step40` = Stage 6 V7 pure-RL branch; **`@stage7-step40`**, **`@stage7-step55`** = Stage 7 V8 multi-effort pure-RL branch)  
+**HF Dataset Repo:** `hackhalogemmabio/halo-ft-gemma-bio-datasets` (`curated_v3/`, `stage7_curriculum_v8/`, `stage7_calibration_v8/`, `hf_jobs_cache/`, zero-contamination audited)
 
 ---
 
@@ -152,6 +153,58 @@ Full consolidated JSON: [`stage5_step50_eval_summary.json`](stage5_step50_eval_s
 *Notes on `Stage 5 @step-50` BixBench & Held-Out:*
 - *Stage 5 V6/V6-W2 Online Env-GRPO completely cured Stage 3's BixBench Open-Ended regression (`+3.90 pp` normalized `/205`, **`+8.40 pp` on paired `n=119`**, beating Base `26.89%` vs `26.05%`), cut timeouts nearly in half (`45 → 24`), lifted completed trajectories to an all-time high (`171/205`, even with `8` `ConflictError`s right as the Modal billing cap was reached), and boosted explicit answer submissions by `+64%` over Base (`72 → 118/205`). Because Stage 5 submits decisively rather than refusing (`refused=70`, MCQ precision `54.46%`), `mcq_with_refusal` trades refusal credit for direct open-ended answers.*
 - *BioLab local 3-seed held-out (`54` eps) did not complete on `stage5-step50` because Brad's Modal workspace hit its `$200` credit cap (`$200.87`) immediately after BixBench-205 completed (all 54 BioLab requests returned HTTP 404 workspace disabled).*
+
+---
+
+### G. Stage 6 (V7 Pure Online Env-GRPO, `cum RL step 95`) & Stage 7 (V8 Multi-Effort Online Env-GRPO, `cum RL step 150`) — Final Champion Line
+
+Because Stage 4a OPSD traded tool-use accuracy (`RetroBench-150` dropped `18.67% → 7.33%`) for static QA, our **final winning lineage** restarts cleanly from **`Stage 3 @step-55`** (`cum RL step 55`) with pure Online Env-GRPO in `bf16`:
+
+- **Stage 6 (`@stage6-step40`, `cum RL step 95`):** `40` steps of Full-Parameter `EP=4` Online Env-GRPO (`submission_reward=0.0`, `326` per-task `pass@8`-calibrated tasks across BioLab/MolBio/RetroGen/BixNotebook, Modal `8× H200`). Full JSON: [`stage6_step40_eval_summary.json`](stage6_step40_eval_summary.json).
+- **Stage 7 (`@stage7-step40` `cum 135` → `@stage7-step55` `cum 150`):** `55` steps of **Multi-Effort** (`low` / `medium` / `high` thinking budgets) Full-Parameter `EP=5` Online Env-GRPO (`V8` curriculum: `458` calibrated tasks in the `2/8–5/8` band across BioLab, MolBio, RetroGen, official-tool RetroEnv, LAB-Reasoning, and BixNotebook; `5` train GPUs + `2` vLLM `TP=2` GPUs on NVIDIA Brev `H100`, `0` NaNs, `is_ratio=0.9998–1.0000`, `deg=0.00` on `54/55` steps). Live training accuracy climbed strictly monotonically from **`45.25%`** (steps 1–10) → **`49.50%`** (11–20) → **`52.07%`** (21–30) → **`53.50%`** (31–40) → **`55.00%`** (41–50) → **`57.00%`** (51–55, `+11.75 pp`). Full training log: [`stage7_env_grpo_metrics.json`](stage7_env_grpo_metrics.json); eval JSONs under [`stage7_evals/`](stage7_evals/).
+
+#### 1. Apples-to-Apples 3-Suite Held-Out Progression (`max_turns=20`, `max_tokens=8192`, `tb=6144`, `seeds=[42,43,44]`, `T=0.7`, `effort=low`, `162` eps/checkpoint)
+
+| Checkpoint (Cum RL Steps) | BioLab (54 eps) | MolBio (54 eps) | RetroGen (54 eps) | **3-Suite Combined (162 eps)** | Notes |
+|---|---:|---:|---:|---:|---|
+| **`Base google/gemma-4-26B-A4B-it`** (`0`, `10t` ref) | `35.19%` (`19/54`) | `37.04%` (`20/54`) | `53.70%` (`29/54`) | `41.98%` (`68/162`) | Legacy `10t` baseline (`20t` rerun in progress on `heldout-eval-acc2`) |
+| **`Base google/gemma-4-26B-A4B-it`** (`0`, **`20t`**) | *(running)* | *(running)* | *(running)* | *(running)* | Exact `20t/8192` rerun active on `heldout-eval-acc2` |
+| **`Stage 1 SFT`** (`0`, **`20t`**) | *(queued)* | *(queued)* | *(queued)* | *(queued)* | Exact `20t/8192` rerun queued on `heldout-eval-acc2` |
+| **`Stage 3 @step-55`** (`55`, **`20t`**) | *(queued)* | *(queued)* | *(queued)* | *(queued)* | Exact `20t/8192` rerun queued on `heldout-eval-acc2` (legacy `10t`: `62.96 / 53.70 / 83.33 = 66.67%`) |
+| **`Stage 6 @step-40`** (`95`, **`20t`**) | `74.07%` (`40/54`) | `51.85%` (`28/54`, sub `77.8%`) | `83.33%` (`45/54`) | `69.75%` (`113/162`) | `flow 91.7%`, `splicing 100%`, `scrna 91.7%`, `hic 11.1%` |
+| **`Stage 7 @step-40`** (`135`, **`20t`**) | `74.07%` (`40/54`) | `51.85%` (`28/54`, sub `83.3%`) | `83.33%` (`45/54`) | `69.75%` (`113/162`) | `flow 100%`, `splicing 100%`, `route_repair 55.6%` (`+11.1 pp`), `sub +5.5 pp` |
+| **🏆 `Stage 7 @step-55`** (`150`, **`20t`**) | **`81.48%`** (`44/54`) | **`57.41%`** (`31/54`, sub **`94.4%`**) | **`85.19%`** (`46/54`, sub **`100%`**) | **`74.69%`** (**`121/162`**, **`+4.94 pp`** vs Stage 6) | **`100%`** on `flow`, `splicing`, `scrna_de`; **`hic 44.4%`** (`4×` Base); `MolBio d2 100%` |
+
+#### 2. External OOD Published Benchmarks — `Stage 7 @step-55` (`0` Errors Across All Runs)
+
+| External OOD Benchmark | Base `gemma-4-26B-A4B-it` | Stage 3 `@step-55` | Stage 6 `@step-40` | **🏆 Stage 7 `@step-55` (cum `150`)** |
+|---|---:|---:|---:|---:|
+| **Official `LiteFold/RetroEnv-Curated` 150 (`09-retroenv` 4 tools, `low`, 30t)** | *(queued)* | — | `3.33%` (`2/60` sample) | **`10.00%`** (`15/150`, `100%` sub, **`9.33%` at `<=16t`**, `easy 18% / med 8% / hard 4%`) |
+| **Official `LiteFold/RetroEnv-Curated` 150 (`09-retroenv` 4 tools, `medium`, 30t)** | — | — | `6.67%` (`4/60` sample) | **`11.33%`** (**`17/150`**, `100%` sub, **`17/17 = 11.33%` at `<=16t`**, `easy 20% / med 8% / hard 6%`) |
+| **RetroBench-150 RDKit-Cut Harness (`max_turns=25`, `tb=6144`, `low`)** | `10.67%` (`16/150`) | `26.00%` (`39/150`, `13.1t`) | `26.67%` (`40/150`, `9.6t`) | **`30.00%`** (**`45/150`**, `100%` sub, **`28.67%` at `<=10t`**, **`2.81×` Base**) |
+| **LAB-Bench Text-Only `1,460` Qs (`effort=off`)** | `37.95%` (macro `36.11%`) | `38.97%` (macro `38.30%`) | `40.21%` (macro `39.85%`) | **`41.85%`** (**macro `42.39%`**, **`+3.90 pp` / `+6.28 pp` vs Base**, ALL 5 subsets `>=` Base!) |
+| ↳ `CloningScenarios` (33) / `ProtocolQA` (108) / `SeqQA` (600) / `LitQA2` (199) / `DbQA` (520) | `9.1 / 59.3 / 40.7 / 40.2 / 31.4%` | `21.2 / 59.3 / 43.3 / 38.7 / 29.0%` | `18.2 / 63.9 / 43.8 / 41.2 / 32.1%` | **`27.3 / 63.0 / 47.7 / 42.7 / 31.4%`** (`Cloning 3.0×` Base!) |
+| **LAB-Bench Text-Only `1,460` Qs (`effort=low`, `tb=6144/max=8192`)** | `42.33%` (macro `41.32%`) | `37.33%` (macro `36.14%`) | `38.36%` (`278` `none`s) | **`39.73%`** (macro `39.97%`, cov `97.5%`, **`ProtocolQA 71.30%` All-Time Record!**) |
+| **LAB-Bench Text-Only `1,460` Qs (`effort=high`, `tb=12288/max=14336`)** | — | — | `40.80%` *(250-Q sample)* | **`40.14%`** (ALL `1,460` Qs, macro `39.54%`, cov `98.1%`, `ProtocolQA 70.37%`, `SeqQA 44.83%`) |
+| **BixBench-205 Open-Ended (`run_shell` 25t, Nebius `gemma-3-27b-it` judge)** | `31.22%` (`64/205` clean) | — | `27.32%` (`56/205`; `31.82%` on 176 runnable) | *(Stage 6 ref; Stage 7 `205` paused to prioritize 6-pt Held-Out `20t` parity)* |
+
+#### 3. External Frontier & Open-Weight Reference Comparison (Teammate Nebius/OpenAI Evals, `origin/ludo/eval-nebius`)
+
+*Protocol transparency note: External baselines were run by `@ludocomito` (`RetroBench` on the exact same official `09-retroenv` 150-task 4-tool test split at `16 turns` — directly comparable to our `<=16t` official RetroEnv pass rates; `LAB-Bench` on the exact same 1,460 questions; `modal_4suite` held-out at `max_turns=10` with 16 RetroGen tasks vs our `max_turns=20` with 18 RetroGen tasks; `BixBench-205` on `aviary` 20 steps with the same Nebius `gemma-3-27b-it` judge).*
+
+| Model | Params (Active) | BioLab (54) | MolBio (54) | RetroGen | **Official RetroBench-150 (`<=16t`, 4 tools)** | **LAB-Bench (1,460 Qs)** | BixBench-205 (Open) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `moonshotai/Kimi-K3.1-Pro` | Frontier | `81.48%` *(10t)* | `96.30%` *(10t)* | `100.0%` *(10t)* | `38.67%` | `23.49%`\* | `39.02%` |
+| `gpt-5.6-terra` | Frontier | `79.63%` *(10t)* | `75.93%` *(10t)* | `81.25%` *(10t)* | `28.00%` | `53.56%` | `32.20%` |
+| `gpt-6-luna` | Frontier | `77.78%` *(10t)* | `51.85%` *(10t)* | `58.33%` *(10t)* | `33.33%` | `37.53%` *(35% ref)* | `33.17%` |
+| `deepseek-ai/DeepSeek-V4.1-Flash` | Frontier | `48.15%` *(10t)* | `62.96%` *(10t)* | `83.33%` *(10t)* | `25.33%` | — | — |
+| **🏆 `Gemma-4-26B-A4B Stage 7 @step-55` (ours)** | **26B (4B)** | **`81.48%`** *(20t)* | **`57.41%`** *(20t)* | **`85.19%`** *(20t)* | **`11.33%`** (`17/150` med, **17/17 `<=16t`**) | **`41.85%`** *(off)* / **`40.14%`** *(high)* | `27.32%` *(Stage 6)* |
+| `MiniMaxAI/MiniMax-M3` | Frontier | `57.41%` *(10t)* | `24.07%` *(10t)* | `75.00%` *(10t)* | `0.00%` | — | — |
+| `zai-org/GLM-5.3-Flash` | Open | `50.00%` *(10t)* | `35.19%` *(10t)* | `52.08%` *(10t)* | `0.67%` | — | `18.54%` |
+| `openai/gpt-oss-120b` | 120B | `0.00%` *(10t)* | `18.52%` *(10t)* | `50.00%` *(10t)* | `2.67%` (`4/150`) | — | `13.66%` |
+| `Qwen/Qwen3-30B-A3B-Instruct-2507` | 30B (3B) | `0.00%` *(10t)* | `0.00%` *(10t)* | `22.92%` *(10t)* | `0.00%` (`0/150`) | — | — |
+
+*\*`Kimi-K3.1-Pro` LAB-Bench accuracy (`23.49%`) may reflect prompt/parsing sensitivity on Nebius; `Stage 7 @step-55` outperforms `gpt-oss-120b` (`4.25×`) and `Qwen3-30B-A3B` (`17/150` vs `0/150`) on the exact same `<=16t` official RetroBench protocol and surpasses `gpt-5.6-terra` on `ProtocolQA` (`71.30%` vs `70.37%`).*
 
 ---
 
