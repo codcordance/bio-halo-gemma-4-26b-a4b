@@ -142,10 +142,10 @@ if has_suite "retrobench150"; then
 fi
 
 if has_suite "retroenv_official"; then
-  echo "=== [7/7] Official LiteFold/RetroEnv-Curated 150/150 (09-retroenv 4 tools, low, 30t) ==="
+  echo "=== [7/7] Official LiteFold/RetroEnv-Curated 150/150 (09-retroenv 4 tools, low, 30t, conc=96) ==="
   python3 -u /workspace/bio_posttrain/training/brev/run_stage7_eval_suite.py \
     retroenv-official --base-url http://127.0.0.1:8000/v1 --model "${SERVED_NAME}" \
-    --output-dir "${OUT_DIR}/retroenv_official_150" --efforts low --max-tasks 150 --concurrency 48
+    --output-dir "${OUT_DIR}/retroenv_official_150" --efforts low --max-tasks 150 --concurrency 96
   upload_results "retroenv_official_150"
 fi
 
