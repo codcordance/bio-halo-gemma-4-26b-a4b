@@ -1,0 +1,88 @@
+{
+  "benchmark": "RetroBench",
+  "split": "test",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "provider": "Nebius Token Factory (https://api.tokenfactory.nebius.com/v1)",
+  "generated_at": "2026-12-13T19:36:31.109622+00:00",
+  "summary": {
+    "episodes_graded": 150,
+    "episodes_expected": 150,
+    "pass_at_1": 0.2533,
+    "exact_route_rate": 0.0267,
+    "mean_reward": 0.394
+  },
+  "by_max_depth": {
+    "10": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.1929,
+      "mean_tool_calls": 14.2727,
+      "pass_at_1": 0.0909,
+      "tasks": 11
+    },
+    "4": {
+      "exact_route_rate": 0.125,
+      "mean_reward": 0.5408,
+      "mean_tool_calls": 14.1562,
+      "pass_at_1": 0.4688,
+      "tasks": 32
+    },
+    "5": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.4648,
+      "mean_tool_calls": 13.9091,
+      "pass_at_1": 0.3636,
+      "tasks": 33
+    },
+    "6": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.4236,
+      "mean_tool_calls": 12.5385,
+      "pass_at_1": 0.2308,
+      "tasks": 26
+    },
+    "7": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.2667,
+      "mean_tool_calls": 15.15,
+      "pass_at_1": 0.05,
+      "tasks": 20
+    },
+    "8": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.2332,
+      "mean_tool_calls": 13.8125,
+      "pass_at_1": 0.125,
+      "tasks": 16
+    },
+    "9": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.3548,
+      "mean_tool_calls": 12.5,
+      "pass_at_1": 0.0833,
+      "tasks": 12
+    }
+  },
+  "by_tier": {
+    "easy": {
+      "exact_route_rate": 0.08,
+      "mean_reward": 0.5561,
+      "mean_tool_calls": 14.34,
+      "pass_at_1": 0.5,
+      "tasks": 50
+    },
+    "hard": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.2829,
+      "mean_tool_calls": 12.36,
+      "pass_at_1": 0.1,
+      "tasks": 50
+    },
+    "medium": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.3431,
+      "mean_tool_calls": 14.68,
+      "pass_at_1": 0.16,
+      "tasks": 50
+    }
+  }
+}

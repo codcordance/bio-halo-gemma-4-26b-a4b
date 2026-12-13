@@ -1,0 +1,890 @@
+{
+  "benchmark": "MolBio",
+  "suite_group": "halo-private 4-domain held-out evaluation",
+  "source_summary_jsonl": "/Users/ludocomito/Documents/halo-private/bio_posttrain/envs/molbio/runs/molbio_eval_only_Qwen_Qwen3_30B_A3B_Instruct__molbio_summary.jsonl",
+  "heldout_split": "MolBio >= 91000",
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "provider": "Nebius Token Factory (https://api.tokenfactory.nebius.com/v1)",
+  "execution_backend": "Modal (bio_posttrain/eval/run_heldout_eval.py --backend modal)",
+  "generated_at": "2026-12-08T20:16:52.266623+00:00",
+  "settings": {
+    "n_rollouts": 3,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "temperature": 0.7,
+    "max_turns": 10
+  },
+  "summary": {
+    "tasks": 18,
+    "rollouts": 54,
+    "pass_rollouts": 0,
+    "pass_at_1": 0.0,
+    "pass_at_1_ci95": [
+      0.0,
+      0.0664
+    ],
+    "pass_tasks": 0,
+    "pass_at_3": 0.0,
+    "pass_at_3_ci95": [
+      0.0,
+      0.1759
+    ],
+    "avg_turns": 9.83,
+    "api_errors": 0,
+    "finish_reasons": {
+      "max_turns": 11,
+      "submit_design": 37,
+      "no_submit": 6
+    },
+    "prompt_tokens": 3622406,
+    "completion_tokens": 706122,
+    "est_modal_usd": 0.2613
+  },
+  "by_family": {
+    "amp_peptide_design": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 0,
+      "pass_at_1": 0.0,
+      "pass_tasks": 0,
+      "pass_at_3": 0.0
+    },
+    "codon_optimization_cloning": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 0,
+      "pass_at_1": 0.0,
+      "pass_tasks": 0,
+      "pass_at_3": 0.0
+    },
+    "crispr_grna_hdr_design": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 0,
+      "pass_at_1": 0.0,
+      "pass_tasks": 0,
+      "pass_at_3": 0.0
+    },
+    "gibson_four_fragment_remy_v3": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 0,
+      "pass_at_1": 0.0,
+      "pass_tasks": 0,
+      "pass_at_3": 0.0
+    },
+    "multiplex_pcr_remy_v5": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 0,
+      "pass_at_1": 0.0,
+      "pass_tasks": 0,
+      "pass_at_3": 0.0
+    },
+    "pcr_primer_design": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 0,
+      "pass_at_1": 0.0,
+      "pass_tasks": 0,
+      "pass_at_3": 0.0
+    }
+  },
+  "per_task": [
+    {
+      "task_id": "remy_gibson4_d3_s91300",
+      "family": "gibson_four_fragment_remy_v3",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0097,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 36200,
+          "completion_tokens": 7516,
+          "elapsed_sec": 134.11
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 71564,
+          "completion_tokens": 14557,
+          "elapsed_sec": 275.21
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 40696,
+          "completion_tokens": 6937,
+          "elapsed_sec": 129.52
+        }
+      ]
+    },
+    {
+      "task_id": "remy_gibson4_d3_s91301",
+      "family": "gibson_four_fragment_remy_v3",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0092,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 62536,
+          "completion_tokens": 13592,
+          "elapsed_sec": 263.01
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 24415,
+          "completion_tokens": 3276,
+          "elapsed_sec": 59.0
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 37779,
+          "completion_tokens": 6252,
+          "elapsed_sec": 97.17
+        }
+      ]
+    },
+    {
+      "task_id": "remy_gibson4_d3_s91302",
+      "family": "gibson_four_fragment_remy_v3",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0187,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 32710,
+          "completion_tokens": 5326,
+          "elapsed_sec": 96.6
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 6,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 12212,
+          "completion_tokens": 3147,
+          "elapsed_sec": 51.63
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 120873,
+          "completion_tokens": 27299,
+          "elapsed_sec": 532.42
+        }
+      ]
+    },
+    {
+      "task_id": "multiplex_pcr_remy_v5_d3_s92300",
+      "family": "multiplex_pcr_remy_v5",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0092,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 52871,
+          "completion_tokens": 9611,
+          "elapsed_sec": 178.65
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 60723,
+          "completion_tokens": 8499,
+          "elapsed_sec": 160.51
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 83890,
+          "completion_tokens": 14347,
+          "elapsed_sec": 263.24
+        }
+      ]
+    },
+    {
+      "task_id": "multiplex_pcr_remy_v5_d3_s92301",
+      "family": "multiplex_pcr_remy_v5",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0106,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 90781,
+          "completion_tokens": 15586,
+          "elapsed_sec": 300.34
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 68007,
+          "completion_tokens": 9982,
+          "elapsed_sec": 193.24
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 65474,
+          "completion_tokens": 10397,
+          "elapsed_sec": 154.76
+        }
+      ]
+    },
+    {
+      "task_id": "multiplex_pcr_remy_v5_d3_s92302",
+      "family": "multiplex_pcr_remy_v5",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0067,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 41805,
+          "completion_tokens": 7045,
+          "elapsed_sec": 124.4
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 67295,
+          "completion_tokens": 12232,
+          "elapsed_sec": 191.41
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 52263,
+          "completion_tokens": 7761,
+          "elapsed_sec": 137.58
+        }
+      ]
+    },
+    {
+      "task_id": "codon_d3_s93300",
+      "family": "codon_optimization_cloning",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0141,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 93129,
+          "completion_tokens": 16301,
+          "elapsed_sec": 402.76
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 63705,
+          "completion_tokens": 14466,
+          "elapsed_sec": 344.56
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "no_submit",
+          "error": null,
+          "prompt_tokens": 39126,
+          "completion_tokens": 11229,
+          "elapsed_sec": 304.93
+        }
+      ]
+    },
+    {
+      "task_id": "codon_d3_s93301",
+      "family": "codon_optimization_cloning",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0167,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 129882,
+          "completion_tokens": 23009,
+          "elapsed_sec": 476.73
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 94073,
+          "completion_tokens": 13906,
+          "elapsed_sec": 346.66
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 95969,
+          "completion_tokens": 17806,
+          "elapsed_sec": 458.83
+        }
+      ]
+    },
+    {
+      "task_id": "codon_d3_s93302",
+      "family": "codon_optimization_cloning",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0291,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 41621,
+          "completion_tokens": 9049,
+          "elapsed_sec": 257.82
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 71069,
+          "completion_tokens": 12135,
+          "elapsed_sec": 293.14
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "no_submit",
+          "error": null,
+          "prompt_tokens": 183243,
+          "completion_tokens": 38237,
+          "elapsed_sec": 828.53
+        }
+      ]
+    },
+    {
+      "task_id": "pcr_d3_s94300",
+      "family": "pcr_primer_design",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0226,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 90308,
+          "completion_tokens": 13996,
+          "elapsed_sec": 370.72
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.18,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 72677,
+          "completion_tokens": 9967,
+          "elapsed_sec": 278.23
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 143883,
+          "completion_tokens": 28928,
+          "elapsed_sec": 643.86
+        }
+      ]
+    },
+    {
+      "task_id": "pcr_d3_s94301",
+      "family": "pcr_primer_design",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0171,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.18,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 88956,
+          "completion_tokens": 11816,
+          "elapsed_sec": 312.3
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 100186,
+          "completion_tokens": 19458,
+          "elapsed_sec": 488.3
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 73056,
+          "completion_tokens": 9407,
+          "elapsed_sec": 265.74
+        }
+      ]
+    },
+    {
+      "task_id": "pcr_d3_s94302",
+      "family": "pcr_primer_design",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0183,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 57907,
+          "completion_tokens": 6331,
+          "elapsed_sec": 176.9
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 47415,
+          "completion_tokens": 9174,
+          "elapsed_sec": 256.97
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 99538,
+          "completion_tokens": 21248,
+          "elapsed_sec": 522.01
+        }
+      ]
+    },
+    {
+      "task_id": "amp_d3_s95300",
+      "family": "amp_peptide_design",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0144,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 45148,
+          "completion_tokens": 9166,
+          "elapsed_sec": 181.64
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "no_submit",
+          "error": null,
+          "prompt_tokens": 77691,
+          "completion_tokens": 16701,
+          "elapsed_sec": 411.39
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 59381,
+          "completion_tokens": 10493,
+          "elapsed_sec": 214.61
+        }
+      ]
+    },
+    {
+      "task_id": "amp_d3_s95301",
+      "family": "amp_peptide_design",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0122,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 78525,
+          "completion_tokens": 19883,
+          "elapsed_sec": 347.07
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 75956,
+          "completion_tokens": 13473,
+          "elapsed_sec": 266.6
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 68763,
+          "completion_tokens": 13736,
+          "elapsed_sec": 265.8
+        }
+      ]
+    },
+    {
+      "task_id": "amp_d3_s95302",
+      "family": "amp_peptide_design",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0088,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 28590,
+          "completion_tokens": 3824,
+          "elapsed_sec": 78.75
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.18,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 78941,
+          "completion_tokens": 13229,
+          "elapsed_sec": 252.04
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 44385,
+          "completion_tokens": 9945,
+          "elapsed_sec": 243.67
+        }
+      ]
+    },
+    {
+      "task_id": "crispr_d3_s96300",
+      "family": "crispr_grna_hdr_design",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0228,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "no_submit",
+          "error": null,
+          "prompt_tokens": 127888,
+          "completion_tokens": 33044,
+          "elapsed_sec": 651.46
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "no_submit",
+          "error": null,
+          "prompt_tokens": 22046,
+          "completion_tokens": 6449,
+          "elapsed_sec": 118.34
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "no_submit",
+          "error": null,
+          "prompt_tokens": 58542,
+          "completion_tokens": 21387,
+          "elapsed_sec": 401.73
+        }
+      ]
+    },
+    {
+      "task_id": "crispr_d3_s96301",
+      "family": "crispr_grna_hdr_design",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0097,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 46708,
+          "completion_tokens": 13277,
+          "elapsed_sec": 270.35
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 24234,
+          "completion_tokens": 5942,
+          "elapsed_sec": 127.79
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 69713,
+          "completion_tokens": 12697,
+          "elapsed_sec": 276.25
+        }
+      ]
+    },
+    {
+      "task_id": "crispr_d3_s96302",
+      "family": "crispr_grna_hdr_design",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0113,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 58331,
+          "completion_tokens": 17156,
+          "elapsed_sec": 321.3
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.15,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 26249,
+          "completion_tokens": 4988,
+          "elapsed_sec": 110.53
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 5,
+          "finish_reason": "submit_design",
+          "error": null,
+          "prompt_tokens": 23478,
+          "completion_tokens": 10907,
+          "elapsed_sec": 211.66
+        }
+      ]
+    }
+  ]
+}

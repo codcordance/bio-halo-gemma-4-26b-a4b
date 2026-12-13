@@ -1,0 +1,25 @@
+{
+  "benchmark": "BixBench",
+  "source_repo": "https://github.com/Future-House/BixBench",
+  "dataset": "futurehouse/BixBench (v1.5, 205 questions / 60 capsules)",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "provider": "Nebius Token Factory (https://api.tokenfactory.nebius.com/v1)",
+  "generated_at": "2026-12-13T19:36:31.109622+00:00",
+  "agentic": {
+    "total_questions": 205,
+    "completed_trajectories": 153,
+    "mean_actions": 12.52,
+    "metrics_normalized_205": {
+      "open": {
+        "graded": 153,
+        "denominator": 205,
+        "correct": 80,
+        "accuracy": 0.3902,
+        "ci95": [
+          0.3261,
+          0.4585
+        ]
+      }
+    }
+  }
+}

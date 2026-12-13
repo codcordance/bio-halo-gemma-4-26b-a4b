@@ -1,0 +1,400 @@
+{
+  "generated_at": "2026-12-08T20:12:24.084896+00:00",
+  "retro_split": "test",
+  "models": [
+    {
+      "slug": "qwen3-30b-a3b",
+      "display_name": "Qwen3-30B-A3B",
+      "model_id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "supports_vision": false,
+      "bixbench": {
+        "temperature": 0.7,
+        "max_tokens": 4096
+      },
+      "retrobench": {
+        "temperature": 0.0,
+        "max_tokens": 4096,
+        "thinking": "default",
+        "tool_choice": "auto"
+      }
+    }
+  ],
+  "bixbench_agentic": {
+    "judge": {
+      "provider": "nebius",
+      "model_id": "google/gemma-3-27b-it"
+    },
+    "models": {
+      "qwen3-30b-a3b": {
+        "display_name": "Qwen3-30B-A3B",
+        "model_id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+        "trajectories": 182,
+        "unique_questions": 182,
+        "replicas": [
+          0
+        ],
+        "mean_actions": 15.13,
+        "modes": {
+          "open": {
+            "graded": 182,
+            "denominator": 205,
+            "correct": 24,
+            "accuracy": 0.1171,
+            "ci95": [
+              0.0799,
+              0.1683
+            ]
+          },
+          "mcq_with_refusal": {
+            "graded": 182,
+            "denominator": 205,
+            "correct": 27,
+            "accuracy": 0.1317,
+            "ci95": [
+              0.0921,
+              0.1848
+            ],
+            "refused": 114,
+            "coverage": 0.3317,
+            "precision": 0.3971
+          },
+          "mcq_without_refusal": {
+            "graded": 182,
+            "denominator": 205,
+            "correct": 46,
+            "accuracy": 0.2244,
+            "ci95": [
+              0.1727,
+              0.2863
+            ]
+          }
+        }
+      }
+    }
+  },
+  "bixbench_zeroshot": {
+    "qwen3-30b-a3b": {
+      "openanswer": {
+        "accuracy": 0.06829268292682927,
+        "precision": 0.06829268292682927,
+        "coverage": 1.0,
+        "n_total": 205,
+        "n_correct": 14,
+        "n_sure": 205
+      },
+      "mcq_with_refusal": {
+        "accuracy": 0.14634146341463414,
+        "precision": 0.4918032786885246,
+        "coverage": 0.2975609756097561,
+        "n_total": 205,
+        "n_correct": 30,
+        "n_sure": 61
+      },
+      "mcq_without_refusal": {
+        "accuracy": 0.36585365853658536,
+        "precision": 0.36585365853658536,
+        "coverage": 1.0,
+        "n_total": 205,
+        "n_correct": 75,
+        "n_sure": 205
+      }
+    }
+  },
+  "retrobench": {
+    "qwen3-30b-a3b": {
+      "by_max_depth": {
+        "10": {
+          "exact_route_rate": 0.0,
+          "mean_reward": 0.0216,
+          "mean_tool_calls": 15.0909,
+          "pass_at_1": 0.0,
+          "tasks": 11
+        },
+        "4": {
+          "exact_route_rate": 0.0,
+          "mean_reward": 0.1021,
+          "mean_tool_calls": 15.0938,
+          "pass_at_1": 0.0,
+          "tasks": 32
+        },
+        "5": {
+          "exact_route_rate": 0.0,
+          "mean_reward": 0.1663,
+          "mean_tool_calls": 15.1515,
+          "pass_at_1": 0.0,
+          "tasks": 33
+        },
+        "6": {
+          "exact_route_rate": 0.0,
+          "mean_reward": 0.1163,
+          "mean_tool_calls": 14.8077,
+          "pass_at_1": 0.0,
+          "tasks": 26
+        },
+        "7": {
+          "exact_route_rate": 0.0,
+          "mean_reward": 0.0698,
+          "mean_tool_calls": 15.1,
+          "pass_at_1": 0.0,
+          "tasks": 20
+        },
+        "8": {
+          "exact_route_rate": 0.0,
+          "mean_reward": 0.1029,
+          "mean_tool_calls": 15.0,
+          "pass_at_1": 0.0,
+          "tasks": 16
+        },
+        "9": {
+          "exact_route_rate": 0.0,
+          "mean_reward": 0.1156,
+          "mean_tool_calls": 15.1667,
+          "pass_at_1": 0.0,
+          "tasks": 12
+        }
+      },
+      "by_tier": {
+        "easy": {
+          "exact_route_rate": 0.0,
+          "mean_reward": 0.135,
+          "mean_tool_calls": 15.18,
+          "pass_at_1": 0.0,
+          "tasks": 50
+        },
+        "hard": {
+          "exact_route_rate": 0.0,
+          "mean_reward": 0.0967,
+          "mean_tool_calls": 15.08,
+          "pass_at_1": 0.0,
+          "tasks": 50
+        },
+        "medium": {
+          "exact_route_rate": 0.0,
+          "mean_reward": 0.0974,
+          "mean_tool_calls": 14.9,
+          "pass_at_1": 0.0,
+          "tasks": 50
+        }
+      },
+      "by_variant": {
+        "standard": {
+          "exact_route_rate": 0.0,
+          "mean_reward": 0.1097,
+          "mean_tool_calls": 15.0533,
+          "pass_at_1": 0.0,
+          "tasks": 150
+        }
+      },
+      "coerced_submission_rate": 0.0,
+      "completion_tokens": 237051,
+      "components": {
+        "constraints": 0.2933,
+        "diversity": 0.0,
+        "efficiency": 0.0,
+        "parse": 0.3,
+        "reference_match": 0.0,
+        "reference_similarity": 0.0,
+        "steps": 0.0633,
+        "stock": 0.1928,
+        "structure": 0.2907
+      },
+      "cost_usd": null,
+      "coverage": 1.0,
+      "episodes_expected": 150,
+      "episodes_graded": 150,
+      "exact_route_rate": 0.0,
+      "label": "Qwen3-30B-A3B",
+      "mean_latency_seconds": 45.9659,
+      "mean_reward": 0.1097,
+      "mean_tool_calls": 15.0533,
+      "mean_turns": 15.8467,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "no_emit_rate": 0.7,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        0.0,
+        0.025
+      ],
+      "prompt_tokens": 14286517,
+      "refusal_rate": 0.0,
+      "tasks": 150,
+      "toolset": "full",
+      "identity": {
+        "agent_code_sha256": "cbb078598af9a547effaf87389fbdc4d7c425616695b25f146d9c6210362e023",
+        "attempts": 1,
+        "benchmark_public_sha256": "58b26cdc4d9b5ee51fef1f964ea4412ea9ab515d9bb44fd28dc3b4bbffe5c8fd",
+        "endpoint": "https://api.tokenfactory.nebius.com/v1",
+        "label": "Qwen3-30B-A3B",
+        "max_tool_calls": 32,
+        "max_turns": 16,
+        "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+        "provider": "custom",
+        "repair": true,
+        "sampling": {
+          "max_tokens": 4096,
+          "reasoning_effort": null,
+          "temperature": 0.0,
+          "thinking": "default",
+          "tool_choice": "auto"
+        },
+        "schema_version": "retro-eval-run-v2",
+        "server": "local",
+        "split": "test",
+        "task_ids": [
+          "retro_1ba7b351bd23db0e",
+          "retro_83e0303eb34232da",
+          "retro_e507ee9a9fc68a9a",
+          "retro_9c206ca51cfc9edd",
+          "retro_bc89daabe6f3a1cb",
+          "retro_17031e7672333731",
+          "retro_2c3155ee731884b1",
+          "retro_f6b703ccf57008da",
+          "retro_d24f2932c2fbcc9b",
+          "retro_a85ad0ec0831cdbf",
+          "retro_ac0c682f5c3fe14a",
+          "retro_eb581bcb2aaacf66",
+          "retro_66b6cff002d7eb56",
+          "retro_980b0360b1292438",
+          "retro_b7d952a96de74f76",
+          "retro_14602f5f96554500",
+          "retro_66953a5ef0520b19",
+          "retro_d6c00413abb4733c",
+          "retro_4b3deba41c5578d0",
+          "retro_60aa0fd2b9d1bbf5",
+          "retro_36b7ec0671579394",
+          "retro_9acf6323e734c848",
+          "retro_86ccb9e83e3e9e9e",
+          "retro_34e025851a243d29",
+          "retro_7710f159dfe6f6ca",
+          "retro_ef76e1f83b9ea580",
+          "retro_b4e2535f3749bf6f",
+          "retro_9a64ba4a5abccb72",
+          "retro_4b8132ec81e7c1c2",
+          "retro_25a7bbebb9a0e096",
+          "retro_8e846ab781ad49e8",
+          "retro_f9a506c7c77b3484",
+          "retro_b8e31cdf9cbf6c75",
+          "retro_e4780720c4e30393",
+          "retro_eb2098decfe08d9a",
+          "retro_8f6b26c4af726398",
+          "retro_e1c9685c02611279",
+          "retro_77d7dfba29cb6050",
+          "retro_1b6b11bb45aed26a",
+          "retro_f295968af0e2f27f",
+          "retro_01583f4ac0522fd0",
+          "retro_753dd86c90eba25d",
+          "retro_436e955405feb310",
+          "retro_d735e87a4090c05e",
+          "retro_6bd5b47f061a5bf6",
+          "retro_ecfc16bb24d8aa10",
+          "retro_00cd2ad59af42e85",
+          "retro_0db4832c30ee7b3c",
+          "retro_965813554d7d7f96",
+          "retro_f8e680ee09d05bc8",
+          "retro_4348e0ab7e26afa6",
+          "retro_f600819ff929d20d",
+          "retro_793f2c53dcb96e84",
+          "retro_4606cf7b9cc20734",
+          "retro_02f86c81b220a026",
+          "retro_777493f90f2d0313",
+          "retro_ac18cbb723173255",
+          "retro_1945b23373743dad",
+          "retro_7e505d3dfbb51850",
+          "retro_d6e4b14be6ac96ad",
+          "retro_5167a976267c4dfb",
+          "retro_3493c927611f71cc",
+          "retro_668b2e351bb88ff5",
+          "retro_fd4d8217214490d3",
+          "retro_2945030ec4e2219d",
+          "retro_9e8684ac9b2c60df",
+          "retro_47efd754d51cfc33",
+          "retro_9b54bfe658f9251f",
+          "retro_84d190b015d5fc10",
+          "retro_9a2af4cee027ada5",
+          "retro_9e8f0a12c2e0e253",
+          "retro_9e313f8e5f129ed2",
+          "retro_b399f8843b89aa9d",
+          "retro_35e4047fe05e770d",
+          "retro_3759517ab9bfd919",
+          "retro_0193338c0528efbf",
+          "retro_7e004ee1ff56dff1",
+          "retro_396a8ecbb4ba0445",
+          "retro_350aeceff04f43d5",
+          "retro_e9274d3dfd8e2795",
+          "retro_561935a5562093b1",
+          "retro_77be3c229bd4fb6a",
+          "retro_597beedad668cf5f",
+          "retro_98be9b16428baea9",
+          "retro_41018a56051e05ad",
+          "retro_45fd934666f32387",
+          "retro_9db764cf0c7c0346",
+          "retro_f8e308ffd1738ad8",
+          "retro_4aca34759867ca02",
+          "retro_898bd09818eec145",
+          "retro_623079b54a041c17",
+          "retro_33e03ce82e762775",
+          "retro_1855541e0ab079e9",
+          "retro_797b3f3aed6cfc0a",
+          "retro_db812163be86bebb",
+          "retro_791a783e31841fb7",
+          "retro_d6ed346dda94d6e1",
+          "retro_eb92052ed1d1b659",
+          "retro_648c8d2f3bb17fd6",
+          "retro_a132b58ffdbab871",
+          "retro_482ebe44de1603ab",
+          "retro_3bc1a32c2add9dec",
+          "retro_cd0d51cde3fdbf7d",
+          "retro_04556436e1409ec9",
+          "retro_e02328d81e93d225",
+          "retro_948e88b2a3324661",
+          "retro_aecb85e10b7b68e8",
+          "retro_addbe07246f2e2e5",
+          "retro_4fa328050caf4c41",
+          "retro_6725cd8830b13885",
+          "retro_595491e1a61bfc39",
+          "retro_16602b6ad7d61952",
+          "retro_1082ec4e8183ee8f",
+          "retro_2bd131d45f1c2b6a",
+          "retro_53f26ad6e4c97d46",
+          "retro_df0a80e7df6ecda8",
+          "retro_e19dfac971f1601a",
+          "retro_e26241b987d2061c",
+          "retro_15a668cf02e35e27",
+          "retro_0e009b6b7cf96352",
+          "retro_9bde80f91792169c",
+          "retro_8c53a362b7f589f5",
+          "retro_484f9fbf60d46fee",
+          "retro_8b62963afb568451",
+          "retro_f77ee5b890110b53",
+          "retro_87f27aa2f579acef",
+          "retro_a48bf09e5f66dc74",
+          "retro_5ccff97cf35eb148",
+          "retro_5da4de5c839b4485",
+          "retro_d93c70ce5b2e52f5",
+          "retro_db2419c952160abe",
+          "retro_5ae30e57ce49f8ab",
+          "retro_f27104984c7e3619",
+          "retro_4323c64f660dad51",
+          "retro_2547c35c6e9e738b",
+          "retro_9894652c94ee9def",
+          "retro_372ce4cd1e563a4d",
+          "retro_fad5fefdfde1fa26",
+          "retro_a7824aa1ffad15aa",
+          "retro_280ab22860a64cbf",
+          "retro_92b4a5370e164e51",
+          "retro_b36f8eb7210cc4c3",
+          "retro_f390c3bd61c5f9bb",
+          "retro_50a90b8413edbec7",
+          "retro_c9b13e8f284b0a10",
+          "retro_a87bccb3ee666a7d",
+          "retro_43662a7b17ab5b70",
+          "retro_978206229be0cf80",
+          "retro_53e16a9ed68d1c8c",
+          "retro_a0a0728779c44311"
+        ],
+        "tool_schema_sha256": "e42542b2fb71cea88846c7190d6c4b84bbf82f7f57f42fdff429d3ea3090c459",
+        "toolset": "full"
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "benchmark": "LAB-Bench (Text-Only)",
+  "dataset": "futurehouse/lab-bench (LitQA2, ProtocolQA, SeqQA, CloningScenarios, DbQA)",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "provider": "Nebius Token Factory (https://api.tokenfactory.nebius.com/v1)",
+  "generated_at": "2026-12-13T19:36:31.109622+00:00",
+  "overall": {
+    "n": 1460,
+    "correct": 343,
+    "refused": 2,
+    "errors": 0,
+    "accuracy": 0.2349,
+    "precision": 0.2353,
+    "coverage": 0.9986
+  },
+  "subsets": {
+    "LitQA2": {
+      "n": 199,
+      "correct": 45,
+      "refused": 2,
+      "errors": 0,
+      "accuracy": 0.2261,
+      "precision": 0.2284,
+      "coverage": 0.9899
+    },
+    "ProtocolQA": {
+      "n": 108,
+      "correct": 75,
+      "refused": 0,
+      "errors": 0,
+      "accuracy": 0.6944,
+      "precision": 0.6944,
+      "coverage": 1.0
+    },
+    "SeqQA": {
+      "n": 600,
+      "correct": 150,
+      "refused": 0,
+      "errors": 0,
+      "accuracy": 0.25,
+      "precision": 0.25,
+      "coverage": 1.0
+    },
+    "CloningScenarios": {
+      "n": 33,
+      "correct": 1,
+      "refused": 0,
+      "errors": 0,
+      "accuracy": 0.0303,
+      "precision": 0.0303,
+      "coverage": 1.0
+    },
+    "DbQA": {
+      "n": 520,
+      "correct": 72,
+      "refused": 0,
+      "errors": 0,
+      "accuracy": 0.1385,
+      "precision": 0.1385,
+      "coverage": 1.0
+    }
+  }
+}

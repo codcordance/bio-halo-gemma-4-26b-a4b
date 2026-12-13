@@ -1,0 +1,63 @@
+{
+  "benchmark": "LAB-Bench (Text-Only)",
+  "dataset": "futurehouse/lab-bench (LitQA2, ProtocolQA, SeqQA, CloningScenarios, DbQA)",
+  "model": "gpt-6-luna",
+  "provider": "OpenAI (https://api.openai.com/v1)",
+  "generated_at": "2026-12-13T19:36:31.109622+00:00",
+  "overall": {
+    "n": 1460,
+    "correct": 548,
+    "refused": 507,
+    "errors": 0,
+    "accuracy": 0.3753,
+    "precision": 0.575,
+    "coverage": 0.6527
+  },
+  "subsets": {
+    "LitQA2": {
+      "n": 199,
+      "correct": 72,
+      "refused": 40,
+      "errors": 0,
+      "accuracy": 0.3618,
+      "precision": 0.4528,
+      "coverage": 0.799
+    },
+    "ProtocolQA": {
+      "n": 108,
+      "correct": 50,
+      "refused": 34,
+      "errors": 0,
+      "accuracy": 0.463,
+      "precision": 0.6757,
+      "coverage": 0.6852
+    },
+    "SeqQA": {
+      "n": 600,
+      "correct": 255,
+      "refused": 258,
+      "errors": 0,
+      "accuracy": 0.425,
+      "precision": 0.7456,
+      "coverage": 0.57
+    },
+    "CloningScenarios": {
+      "n": 33,
+      "correct": 11,
+      "refused": 17,
+      "errors": 0,
+      "accuracy": 0.3333,
+      "precision": 0.6875,
+      "coverage": 0.4848
+    },
+    "DbQA": {
+      "n": 520,
+      "correct": 160,
+      "refused": 158,
+      "errors": 0,
+      "accuracy": 0.3077,
+      "precision": 0.442,
+      "coverage": 0.6962
+    }
+  }
+}

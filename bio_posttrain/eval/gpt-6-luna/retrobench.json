@@ -1,0 +1,88 @@
+{
+  "benchmark": "RetroBench",
+  "split": "test",
+  "model": "gpt-6-luna",
+  "provider": "OpenAI (https://api.openai.com/v1)",
+  "generated_at": "2026-12-13T19:36:31.109622+00:00",
+  "summary": {
+    "episodes_graded": 150,
+    "episodes_expected": 150,
+    "pass_at_1": 0.3333,
+    "exact_route_rate": 0.0533,
+    "mean_reward": 0.5813
+  },
+  "by_max_depth": {
+    "10": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.5081,
+      "mean_tool_calls": 15.2727,
+      "pass_at_1": 0.0,
+      "tasks": 11
+    },
+    "4": {
+      "exact_route_rate": 0.2188,
+      "mean_reward": 0.7554,
+      "mean_tool_calls": 13.625,
+      "pass_at_1": 0.7812,
+      "tasks": 32
+    },
+    "5": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.5685,
+      "mean_tool_calls": 14.697,
+      "pass_at_1": 0.3333,
+      "tasks": 33
+    },
+    "6": {
+      "exact_route_rate": 0.0385,
+      "mean_reward": 0.6037,
+      "mean_tool_calls": 14.8846,
+      "pass_at_1": 0.3462,
+      "tasks": 26
+    },
+    "7": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.4788,
+      "mean_tool_calls": 15.1,
+      "pass_at_1": 0.1,
+      "tasks": 20
+    },
+    "8": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.5303,
+      "mean_tool_calls": 14.8125,
+      "pass_at_1": 0.125,
+      "tasks": 16
+    },
+    "9": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.4095,
+      "mean_tool_calls": 15.5,
+      "pass_at_1": 0.0833,
+      "tasks": 12
+    }
+  },
+  "by_tier": {
+    "easy": {
+      "exact_route_rate": 0.12,
+      "mean_reward": 0.6685,
+      "mean_tool_calls": 14.26,
+      "pass_at_1": 0.58,
+      "tasks": 50
+    },
+    "hard": {
+      "exact_route_rate": 0.0,
+      "mean_reward": 0.5342,
+      "mean_tool_calls": 15.22,
+      "pass_at_1": 0.12,
+      "tasks": 50
+    },
+    "medium": {
+      "exact_route_rate": 0.04,
+      "mean_reward": 0.5412,
+      "mean_tool_calls": 14.54,
+      "pass_at_1": 0.3,
+      "tasks": 50
+    }
+  }
+}
