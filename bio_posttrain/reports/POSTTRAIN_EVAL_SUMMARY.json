@@ -1340,7 +1340,9 @@
       "molbio_pct": 59.26,
       "retrogen_pct": 88.89,
       "combined_pass": 121,
-      "combined_pct": 74.69
+      "combined_pct": 74.69,
+      "labbench_low_overall_pct": 53.7,
+      "labbench_low_macro_pct": 55.4
     },
     "deepseek_v41_flash_low": {
       "biolab_pct": 38.89,
@@ -1350,15 +1352,69 @@
       "combined_pass": 119,
       "combined_pct": 73.46,
       "labbench_none_overall_pct": 49.11,
-      "labbench_none_macro_pct": 49.88
+      "labbench_none_macro_pct": 49.88,
+      "labbench_low_overall_pct": 48.15,
+      "labbench_low_macro_pct": 47.69
     },
     "mistral_small_4_none": {
+      "biolab_pct": 42.59,
+      "biolab_le10t_pct": 20.37,
+      "molbio_pct": 18.52,
+      "retrogen_pct": 5.56,
+      "combined_pass": 36,
+      "combined_pct": 22.22,
       "labbench_none_overall_pct": 41.85,
       "labbench_none_macro_pct": 39.44
     },
     "zai_glm_53_flash_low": {
+      "biolab_pct": 24.07,
+      "biolab_le10t_pct": 24.07,
+      "molbio_pct": 62.96,
+      "retrogen_pct": 81.48,
+      "combined_pass": 91,
+      "combined_pct": 56.17,
       "labbench_low_overall_pct": 47.12,
       "labbench_low_macro_pct": 44.24
+    },
+    "gpt_56_terra_none": {
+      "biolab_pct": 90.74,
+      "biolab_le10t_pct": 90.74,
+      "molbio_pct": 83.33,
+      "retrogen_pct": 70.37,
+      "combined_pass": 132,
+      "combined_pct": 81.48,
+      "labbench_none_overall_pct": 52.88,
+      "labbench_none_macro_pct": 53.33
+    },
+    "gpt_56_terra_low": {
+      "biolab_pct": 96.3,
+      "biolab_le10t_pct": 96.3,
+      "molbio_pct": 79.63,
+      "retrogen_pct": 96.3,
+      "combined_pass": 147,
+      "combined_pct": 90.74
+    },
+    "gpt_61_terra_none": {
+      "biolab_pct": 72.22,
+      "biolab_le10t_pct": 72.22,
+      "molbio_pct": 94.44,
+      "retrogen_pct": 100.0,
+      "combined_pass": 144,
+      "combined_pct": 88.89,
+      "labbench_none_overall_pct": 54.86,
+      "labbench_none_macro_pct": 59.26
+    },
+    "gpt_61_terra_low": {
+      "biolab_pct": 79.63,
+      "biolab_le10t_pct": 79.63,
+      "molbio_pct": 94.44,
+      "retrogen_pct": 100.0,
+      "combined_pass": 148,
+      "combined_pct": 91.36
+    },
+    "zai_glm_54_low": {
+      "labbench_low_overall_pct": 48.9,
+      "labbench_low_macro_pct": 47.92
     }
   }
 }

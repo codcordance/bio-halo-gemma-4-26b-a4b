@@ -533,7 +533,7 @@ class _SharedCutService:
 
 
 def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[int], concurrency: int = 48, max_turns: int = 20, max_tokens: int = 8192, thinking_token_budget: int = 6144) -> dict:
-    data_dir = "/data/hf_jobs_cache/retrogen_v1"
+    data_dir = os.environ.get("RETROGEN_CACHE_DIR", "/data/hf_jobs_cache/retrogen_v1")
     rt = load_retrogen_runtime(data_dir)
     manifest = [t for t in build_heldout_manifest() if t.suite == "retrogen"]
     jobs = [(spec, s) for s in seeds for spec in manifest]
@@ -584,7 +584,7 @@ def eval_retrogen_heldout(base_url: str, model: str, out_dir: Path, seeds: list[
 
 
 def eval_retrobench_150(base_url: str, model: str, out_dir: Path, concurrency: int = 64, max_turns: int = 25, max_tokens: int = 8192, temperature: float = 0.6, thinking_token_budget: int = 6144) -> dict:
-    data_dir = "/data/hf_jobs_cache/retrogen_v1"
+    data_dir = os.environ.get("RETROGEN_CACHE_DIR", "/data/hf_jobs_cache/retrogen_v1")
     rt = load_retrogen_runtime(data_dir)
     local_rb = Path(f"{data_dir}/retrobench_official_test_150.jsonl")
     if local_rb.exists():

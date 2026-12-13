@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "heldout_tasks": 72,
+  "train_files_checked": [
+    "bio_posttrain/reports/BALANCED_RL_POOL_TEAM_V3.jsonl",
+    "bio_posttrain/reports/BALANCED_RL_POOL_V2.jsonl",
+    "bio_posttrain/reports/BALANCED_RL_POOL_MODAL_HALO_ONLY_V2.jsonl",
+    "bio_posttrain/reports/CALIBRATED_100_AT_50PCT_ENVS.jsonl",
+    "bio_posttrain/reports/CALIBRATED_25_75_ENVS.jsonl"
+  ],
+  "train_rows_checked": 2086,
+  "violations": []
+}

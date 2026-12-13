@@ -1,0 +1,45 @@
+{
+  "model": "gpt-6.1-terra",
+  "seed": 42,
+  "total_items": 1460,
+  "overall_accuracy_pct": 54.86,
+  "macro_accuracy_pct": 59.26,
+  "elapsed_sec": 71.7,
+  "by_subset": {
+    "CloningScenarios": {
+      "n": 33,
+      "accuracy_pct": 72.73,
+      "precision_pct": 72.73,
+      "coverage_pct": 100.0,
+      "errors": 0
+    },
+    "ProtocolQA": {
+      "n": 108,
+      "accuracy_pct": 72.22,
+      "precision_pct": 84.78,
+      "coverage_pct": 85.19,
+      "errors": 3
+    },
+    "SeqQA": {
+      "n": 600,
+      "accuracy_pct": 65.33,
+      "precision_pct": 73.82,
+      "coverage_pct": 88.5,
+      "errors": 0
+    },
+    "LitQA2": {
+      "n": 199,
+      "accuracy_pct": 43.72,
+      "precision_pct": 49.15,
+      "coverage_pct": 88.94,
+      "errors": 0
+    },
+    "DbQA": {
+      "n": 520,
+      "accuracy_pct": 42.31,
+      "precision_pct": 43.39,
+      "coverage_pct": 97.5,
+      "errors": 0
+    }
+  }
+}

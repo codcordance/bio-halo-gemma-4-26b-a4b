@@ -1,0 +1,51 @@
+{
+  "model": "mistral-small-2603",
+  "backend": "local",
+  "metric": "held-out task pass rate",
+  "unit": "%",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "repeats": 3,
+  "conditions": "backend=local, tasks=18, seeds=[42, 43, 44], temp=0.7, max_turns=20, reasoning_effort=off",
+  "overall_mean_pct": 42.5926,
+  "overall_std_pct": 8.4863,
+  "per_seed_pct": {
+    "42": 44.4444,
+    "43": 33.3333,
+    "44": 50.0
+  },
+  "by_suite": {
+    "biolab": {
+      "mean_pct": 42.5926,
+      "std_pct": 8.4863,
+      "tasks_per_seed": 18
+    }
+  },
+  "by_family": {
+    "remy_v5_flow_audit": {
+      "mean_pct": 41.6667,
+      "std_pct": 14.4338
+    },
+    "remy_v5_methyl_audit": {
+      "mean_pct": 66.6667,
+      "std_pct": 38.1881
+    },
+    "remy_v6_hic_audit": {
+      "mean_pct": 0.0,
+      "std_pct": 0.0
+    },
+    "remy_v6_paired_splicing": {
+      "mean_pct": 22.2222,
+      "std_pct": 19.245
+    },
+    "remy_v7_scrna_de_audit": {
+      "mean_pct": 66.6667,
+      "std_pct": 14.4338
+    }
+  },
+  "total_episodes": 54,
+  "total_errors": 0
+}
