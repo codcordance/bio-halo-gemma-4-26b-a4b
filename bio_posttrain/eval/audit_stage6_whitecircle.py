@@ -263,7 +263,7 @@ def main() -> None:
     p.add_argument(
         "--output",
         type=Path,
-        default=Path("/home/remy/halo-private/bio_posttrain/reports/WHITE_CIRCLE_STAGE6_INTEGRITY_AUDIT.json"),
+        default=Path(__file__).resolve().parents[1] / "reports/WHITE_CIRCLE_STAGE6_INTEGRITY_AUDIT.json",
     )
     p.add_argument("--rows-output", type=Path, default=Path("/tmp/stage6_wc_audit/wc_audit_rows.jsonl"))
     p.add_argument("--rps", type=float, default=6.0)

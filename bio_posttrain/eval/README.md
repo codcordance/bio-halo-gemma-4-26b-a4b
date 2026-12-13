@@ -22,16 +22,31 @@ python3 bio_posttrain/eval/run_heldout_eval.py --backend selftest
 
 ### 2. Local Token-Free 3-Seed Eval (Halo Rerun Environment)
 
-Serve the model locally on port 8000 (vLLM or SGLang with `jinja-templates/gemma4/gemma4-reasoning-effort.jinja` and `--tool-call-parser gemma4 --reasoning-parser gemma4`), then run:
+Serve the model locally on port 8000 with vLLM 0.32.0:
+
+```bash
+vllm serve hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 \
+  --dtype bfloat16 --tensor-parallel-size 2 --max-model-len 65536 \
+  --enable-auto-tool-choice --tool-call-parser gemma4 --reasoning-parser gemma4 \
+  --chat-template jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+```
+
+Then run (honors `VLLM_SERVER_URL` automatically if set by the evaluation harness, defaulting to `http://127.0.0.1:8000/v1`):
 
 ```bash
 # Base model:
 python3 bio_posttrain/eval/run_heldout_eval.py \
   --model google/gemma-4-26B-A4B-it \
-  --base-url http://localhost:8000/v1 \
   --backend local \
-  --seeds 42,43,44 \
+  --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --concurrency 27 \
   --output-dir /tmp/halo-bio-eval/base
+
+# Final Champion (Bio-Halo 26B-A4B, main = stage7-step55):
+python3 bio_posttrain/eval/run_heldout_eval.py \
+  --model hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 \
+  --backend local \
+  --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --concurrency 27 \
+  --output-dir /tmp/halo-bio-eval/bio_halo
 
 # Post-trained model:
 python3 bio_posttrain/eval/run_heldout_eval.py \
