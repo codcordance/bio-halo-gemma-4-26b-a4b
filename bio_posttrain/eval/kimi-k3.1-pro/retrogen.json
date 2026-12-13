@@ -1,0 +1,192 @@
+{
+  "benchmark": "RetroGen",
+  "suite_group": "halo-private 4-domain held-out evaluation",
+  "heldout_split": "RetroGen >= 180",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "provider": "Nebius Token Factory (https://api.tokenfactory.nebius.com/v1)",
+  "execution_backend": "Modal (bio_posttrain/eval/run_heldout_eval.py --backend modal)",
+  "generated_at": "2026-12-13T19:36:31.109622+00:00",
+  "settings": {
+    "n_rollouts": 3,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "temperature": 0.7,
+    "max_turns": 10,
+    "reasoning_effort": "default"
+  },
+  "summary": {
+    "tasks": 16,
+    "rollouts": 48,
+    "pass_rollouts": 48,
+    "pass_at_1": 1.0,
+    "pass_at_1_ci95": [
+      0.9259,
+      1.0
+    ],
+    "pass_tasks": 16,
+    "pass_at_3": 1.0,
+    "pass_at_3_ci95": [
+      0.8064,
+      1.0
+    ],
+    "avg_turns": 3.9,
+    "api_errors": 0,
+    "finish_reasons": {
+      "emit_route": 48
+    },
+    "prompt_tokens": 351230,
+    "completion_tokens": 99025,
+    "est_modal_usd": 0.0115
+  },
+  "by_family": {
+    "retro_green_multi_excl_hard": {
+      "tasks": 8,
+      "rollouts": 24,
+      "pass_rollouts": 24,
+      "pass_tasks": 8,
+      "pass_at_1": 1.0,
+      "pass_at_3": 1.0
+    },
+    "retro_partner_blind_hard": {
+      "tasks": 8,
+      "rollouts": 24,
+      "pass_rollouts": 24,
+      "pass_tasks": 8,
+      "pass_at_1": 1.0,
+      "pass_at_3": 1.0
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "greenh_0180_d2",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 2,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "greenh_0181_d2",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 2,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "greenh_0182_d2",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 2,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "greenh_0183_d2",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 2,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "greenh_0180_d3",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "greenh_0181_d3",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "greenh_0182_d3",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "greenh_0183_d3",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "partnerh_0180_d2",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 2,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "partnerh_0181_d2",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 2,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "partnerh_0182_d2",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 2,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "partnerh_0183_d2",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 2,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "partnerh_0180_d3",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "partnerh_0181_d3",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "partnerh_0182_d3",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "partnerh_0183_d3",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    }
+  ]
+}

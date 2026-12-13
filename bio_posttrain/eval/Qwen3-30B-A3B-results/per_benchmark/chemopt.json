@@ -1,0 +1,785 @@
+{
+  "benchmark": "ChemOpt",
+  "suite_group": "halo-private 4-domain held-out evaluation",
+  "source_summary_jsonl": "/Users/ludocomito/Documents/halo-private/bio_posttrain/envs/chemopt/runs/chemopt_eval_only_Qwen_Qwen3_30B_A3B_Instruct__chemopt_summary.jsonl",
+  "heldout_split": "ChemOpt >= 150",
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "provider": "Nebius Token Factory (https://api.tokenfactory.nebius.com/v1)",
+  "execution_backend": "Modal (bio_posttrain/eval/run_heldout_eval.py --backend modal)",
+  "generated_at": "2026-12-08T20:16:52.275666+00:00",
+  "settings": {
+    "n_rollouts": 3,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "temperature": 0.7,
+    "max_turns": 10
+  },
+  "summary": {
+    "tasks": 16,
+    "rollouts": 48,
+    "pass_rollouts": 5,
+    "pass_at_1": 0.1042,
+    "pass_at_1_ci95": [
+      0.0453,
+      0.2217
+    ],
+    "pass_tasks": 3,
+    "pass_at_3": 0.1875,
+    "pass_at_3_ci95": [
+      0.0659,
+      0.4301
+    ],
+    "avg_turns": 9.75,
+    "api_errors": 0,
+    "finish_reasons": {
+      "submit_candidate": 26,
+      "max_turns": 22
+    },
+    "prompt_tokens": 1593840,
+    "completion_tokens": 52807,
+    "est_modal_usd": 0.1681
+  },
+  "by_family": {
+    "cns_bbb_safety": {
+      "tasks": 4,
+      "rollouts": 12,
+      "pass_rollouts": 0,
+      "pass_at_1": 0.0,
+      "pass_tasks": 0,
+      "pass_at_3": 0.0
+    },
+    "cns_herg_bbb": {
+      "tasks": 4,
+      "rollouts": 12,
+      "pass_rollouts": 3,
+      "pass_at_1": 0.25,
+      "pass_tasks": 2,
+      "pass_at_3": 0.5
+    },
+    "detox_ames_cyp3a4": {
+      "tasks": 4,
+      "rollouts": 12,
+      "pass_rollouts": 0,
+      "pass_at_1": 0.0,
+      "pass_tasks": 0,
+      "pass_at_3": 0.0
+    },
+    "metab_shield_scaffoldhop": {
+      "tasks": 4,
+      "rollouts": 12,
+      "pass_rollouts": 2,
+      "pass_at_1": 0.1667,
+      "pass_tasks": 1,
+      "pass_at_3": 0.25
+    }
+  },
+  "per_task": [
+    {
+      "task_id": "cns_bbb_safety_d2_L150",
+      "family": "cns_bbb_safety",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0115,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 33568,
+          "completion_tokens": 992,
+          "elapsed_sec": 38.93
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 33568,
+          "completion_tokens": 970,
+          "elapsed_sec": 38.52
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 34538,
+          "completion_tokens": 1537,
+          "elapsed_sec": 51.76
+        }
+      ]
+    },
+    {
+      "task_id": "cns_bbb_safety_d2_L151",
+      "family": "cns_bbb_safety",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0076,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 30620,
+          "completion_tokens": 562,
+          "elapsed_sec": 29.69
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 31879,
+          "completion_tokens": 756,
+          "elapsed_sec": 34.03
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 30470,
+          "completion_tokens": 567,
+          "elapsed_sec": 28.2
+        }
+      ]
+    },
+    {
+      "task_id": "cns_bbb_safety_d2_L152",
+      "family": "cns_bbb_safety",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0178,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 39001,
+          "completion_tokens": 2982,
+          "elapsed_sec": 80.06
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 29544,
+          "completion_tokens": 805,
+          "elapsed_sec": 35.2
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 29544,
+          "completion_tokens": 851,
+          "elapsed_sec": 35.2
+        }
+      ]
+    },
+    {
+      "task_id": "cns_bbb_safety_d2_L153",
+      "family": "cns_bbb_safety",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.016,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 30945,
+          "completion_tokens": 758,
+          "elapsed_sec": 34.56
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 36835,
+          "completion_tokens": 2285,
+          "elapsed_sec": 71.99
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 31996,
+          "completion_tokens": 993,
+          "elapsed_sec": 40.05
+        }
+      ]
+    },
+    {
+      "task_id": "cns_herg_bbb_d2_L150",
+      "family": "cns_herg_bbb",
+      "difficulty": 2,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667,
+      "est_modal_usd": 0.0159,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 1,
+          "reward": 0.8714,
+          "turns": 6,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 17130,
+          "completion_tokens": 2047,
+          "elapsed_sec": 50.77
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 42078,
+          "completion_tokens": 2478,
+          "elapsed_sec": 71.75
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 1,
+          "reward": 0.8714,
+          "turns": 7,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 19720,
+          "completion_tokens": 1850,
+          "elapsed_sec": 59.47
+        }
+      ]
+    },
+    {
+      "task_id": "cns_herg_bbb_d2_L151",
+      "family": "cns_herg_bbb",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0243,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 31550,
+          "completion_tokens": 524,
+          "elapsed_sec": 17.79
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 35625,
+          "completion_tokens": 3882,
+          "elapsed_sec": 109.61
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 31550,
+          "completion_tokens": 524,
+          "elapsed_sec": 26.5
+        }
+      ]
+    },
+    {
+      "task_id": "cns_herg_bbb_d2_L152",
+      "family": "cns_herg_bbb",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0077,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 33303,
+          "completion_tokens": 963,
+          "elapsed_sec": 34.51
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 36258,
+          "completion_tokens": 659,
+          "elapsed_sec": 17.34
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 33303,
+          "completion_tokens": 778,
+          "elapsed_sec": 21.08
+        }
+      ]
+    },
+    {
+      "task_id": "cns_herg_bbb_d2_L153",
+      "family": "cns_herg_bbb",
+      "difficulty": 2,
+      "n_pass": 1,
+      "n_rollouts": 3,
+      "pass_rate": 0.3333,
+      "est_modal_usd": 0.0244,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 45638,
+          "completion_tokens": 4992,
+          "elapsed_sec": 109.76
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 40837,
+          "completion_tokens": 2725,
+          "elapsed_sec": 66.78
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 1,
+          "reward": 0.9429,
+          "turns": 9,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 27926,
+          "completion_tokens": 703,
+          "elapsed_sec": 25.87
+        }
+      ]
+    },
+    {
+      "task_id": "metab_shield_scaffoldhop_d2_L150",
+      "family": "metab_shield_scaffoldhop",
+      "difficulty": 2,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667,
+      "est_modal_usd": 0.0051,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 1,
+          "reward": 0.95,
+          "turns": 8,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 24311,
+          "completion_tokens": 532,
+          "elapsed_sec": 15.69
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 1,
+          "reward": 0.85,
+          "turns": 8,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 24314,
+          "completion_tokens": 576,
+          "elapsed_sec": 15.91
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 34828,
+          "completion_tokens": 704,
+          "elapsed_sec": 22.78
+        }
+      ]
+    },
+    {
+      "task_id": "metab_shield_scaffoldhop_d2_L151",
+      "family": "metab_shield_scaffoldhop",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.005,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 33938,
+          "completion_tokens": 552,
+          "elapsed_sec": 20.93
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 33938,
+          "completion_tokens": 552,
+          "elapsed_sec": 22.66
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 33938,
+          "completion_tokens": 552,
+          "elapsed_sec": 21.73
+        }
+      ]
+    },
+    {
+      "task_id": "metab_shield_scaffoldhop_d2_L152",
+      "family": "metab_shield_scaffoldhop",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0066,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 38410,
+          "completion_tokens": 790,
+          "elapsed_sec": 29.02
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 38410,
+          "completion_tokens": 768,
+          "elapsed_sec": 29.72
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 38410,
+          "completion_tokens": 773,
+          "elapsed_sec": 23.56
+        }
+      ]
+    },
+    {
+      "task_id": "metab_shield_scaffoldhop_d2_L153",
+      "family": "metab_shield_scaffoldhop",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0067,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 39855,
+          "completion_tokens": 826,
+          "elapsed_sec": 30.25
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 39855,
+          "completion_tokens": 776,
+          "elapsed_sec": 25.87
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 40213,
+          "completion_tokens": 675,
+          "elapsed_sec": 27.37
+        }
+      ]
+    },
+    {
+      "task_id": "detox_ames_cyp3a4_d2_L150",
+      "family": "detox_ames_cyp3a4",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0047,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 33200,
+          "completion_tokens": 708,
+          "elapsed_sec": 19.15
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 33223,
+          "completion_tokens": 757,
+          "elapsed_sec": 21.26
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 31806,
+          "completion_tokens": 583,
+          "elapsed_sec": 17.98
+        }
+      ]
+    },
+    {
+      "task_id": "detox_ames_cyp3a4_d2_L151",
+      "family": "detox_ames_cyp3a4",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0045,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.25,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 34433,
+          "completion_tokens": 854,
+          "elapsed_sec": 19.37
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 33343,
+          "completion_tokens": 758,
+          "elapsed_sec": 19.34
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 34534,
+          "completion_tokens": 924,
+          "elapsed_sec": 20.42
+        }
+      ]
+    },
+    {
+      "task_id": "detox_ames_cyp3a4_d2_L152",
+      "family": "detox_ames_cyp3a4",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0035,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 30059,
+          "completion_tokens": 458,
+          "elapsed_sec": 15.21
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 30102,
+          "completion_tokens": 463,
+          "elapsed_sec": 15.43
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 30885,
+          "completion_tokens": 474,
+          "elapsed_sec": 15.73
+        }
+      ]
+    },
+    {
+      "task_id": "detox_ames_cyp3a4_d2_L153",
+      "family": "detox_ames_cyp3a4",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0068,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 32243,
+          "completion_tokens": 888,
+          "elapsed_sec": 21.82
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 10,
+          "finish_reason": "submit_candidate",
+          "error": null,
+          "prompt_tokens": 33701,
+          "completion_tokens": 1049,
+          "elapsed_sec": 30.77
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 10,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 28465,
+          "completion_tokens": 632,
+          "elapsed_sec": 17.45
+        }
+      ]
+    }
+  ]
+}

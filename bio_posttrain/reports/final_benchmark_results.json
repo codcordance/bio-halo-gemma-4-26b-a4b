@@ -1,0 +1,622 @@
+{
+  "generated_at": "2026-12-13",
+  "note": "Locked-in completed benchmark results only. Partial or in-progress runs are omitted (null).",
+  "benchmarks": {
+    "modal_4suite": {
+      "tasks": 68,
+      "rollouts_per_task": 3,
+      "total_rollouts": 204
+    },
+    "retrobench": {
+      "split": "test",
+      "tasks": 150
+    },
+    "bixbench_agentic": {
+      "tasks": 205,
+      "max_steps": 20
+    },
+    "labbench_text_only": {
+      "subsets": [
+        "LitQA2",
+        "ProtocolQA",
+        "SeqQA",
+        "CloningScenarios",
+        "DbQA"
+      ],
+      "tasks": 1460
+    }
+  },
+  "models": {
+    "kimi-k3.1-pro": {
+      "model_id": "moonshotai/Kimi-K3.1-Pro",
+      "provider": "nebius",
+      "modal_4suite": {
+        "biolab": {
+          "tasks": 18,
+          "pass": 44,
+          "rollouts": 54,
+          "pass_at_1": 0.8148,
+          "pass_at_3": 0.9444
+        },
+        "molbio": {
+          "tasks": 18,
+          "pass": 52,
+          "rollouts": 54,
+          "pass_at_1": 0.963,
+          "pass_at_3": 1.0
+        },
+        "retrogen": {
+          "tasks": 16,
+          "pass": 48,
+          "rollouts": 48,
+          "pass_at_1": 1.0,
+          "pass_at_3": 1.0
+        },
+        "chemopt": {
+          "tasks": 16,
+          "pass": 29,
+          "rollouts": 48,
+          "pass_at_1": 0.6042,
+          "pass_at_3": 0.8125
+        },
+        "total": {
+          "tasks": 68,
+          "pass": 173,
+          "rollouts": 204,
+          "pass_at_1": 0.848,
+          "pass_at_3": 0.9412
+        }
+      },
+      "retrobench": {
+        "episodes_graded": 150,
+        "episodes_expected": 150,
+        "pass_at_1": 0.3867,
+        "exact_route_rate": 0.0867,
+        "mean_reward": 0.5484
+      },
+      "bixbench_agentic": {
+        "trajectories_graded": 153,
+        "denominator": 205,
+        "correct": 80,
+        "open_accuracy": 0.3902,
+        "open_ci95": [
+          0.3261,
+          0.4585
+        ],
+        "mean_actions": 12.52
+      },
+      "labbench_text_only": {
+        "overall": {
+          "n": 1460,
+          "correct": 343,
+          "refused": 2,
+          "errors": 0,
+          "accuracy": 0.2349,
+          "precision": 0.2353,
+          "coverage": 0.9986
+        },
+        "subsets": {
+          "LitQA2": {
+            "accuracy": 0.2261,
+            "precision": 0.2284,
+            "coverage": 0.9899,
+            "correct": 45,
+            "n": 199
+          },
+          "ProtocolQA": {
+            "accuracy": 0.6944,
+            "precision": 0.6944,
+            "coverage": 1.0,
+            "correct": 75,
+            "n": 108
+          },
+          "SeqQA": {
+            "accuracy": 0.25,
+            "precision": 0.25,
+            "coverage": 1.0,
+            "correct": 150,
+            "n": 600
+          },
+          "CloningScenarios": {
+            "accuracy": 0.0303,
+            "precision": 0.0303,
+            "coverage": 1.0,
+            "correct": 1,
+            "n": 33
+          },
+          "DbQA": {
+            "accuracy": 0.1385,
+            "precision": 0.1385,
+            "coverage": 1.0,
+            "correct": 72,
+            "n": 520
+          }
+        }
+      }
+    },
+    "gpt-5.6-terra": {
+      "model_id": "gpt-5.6-terra",
+      "provider": "openai",
+      "modal_4suite": {
+        "biolab": {
+          "tasks": 18,
+          "pass": 43,
+          "rollouts": 54,
+          "pass_at_1": 0.7963,
+          "pass_at_3": 0.9444
+        },
+        "molbio": {
+          "tasks": 18,
+          "pass": 41,
+          "rollouts": 54,
+          "pass_at_1": 0.7593,
+          "pass_at_3": 0.8889
+        },
+        "retrogen": {
+          "tasks": 16,
+          "pass": 39,
+          "rollouts": 48,
+          "pass_at_1": 0.8125,
+          "pass_at_3": 0.875
+        },
+        "chemopt": {
+          "tasks": 16,
+          "pass": 12,
+          "rollouts": 48,
+          "pass_at_1": 0.25,
+          "pass_at_3": 0.4375
+        },
+        "total": {
+          "tasks": 68,
+          "pass": 135,
+          "rollouts": 204,
+          "pass_at_1": 0.6618,
+          "pass_at_3": 0.7941
+        }
+      },
+      "retrobench": {
+        "episodes_graded": 150,
+        "episodes_expected": 150,
+        "pass_at_1": 0.28,
+        "exact_route_rate": 0.0333,
+        "mean_reward": 0.6025
+      },
+      "bixbench_agentic": {
+        "trajectories_graded": 199,
+        "denominator": 205,
+        "correct": 66,
+        "open_accuracy": 0.322,
+        "open_ci95": [
+          0.2618,
+          0.3887
+        ],
+        "mean_actions": 6.77
+      },
+      "labbench_text_only": {
+        "overall": {
+          "n": 1460,
+          "correct": 782,
+          "refused": 15,
+          "errors": 0,
+          "accuracy": 0.5356,
+          "precision": 0.5412,
+          "coverage": 0.9897
+        },
+        "subsets": {
+          "LitQA2": {
+            "accuracy": 0.4472,
+            "precision": 0.4564,
+            "coverage": 0.9799,
+            "correct": 89,
+            "n": 199
+          },
+          "ProtocolQA": {
+            "accuracy": 0.7037,
+            "precision": 0.7103,
+            "coverage": 0.9907,
+            "correct": 76,
+            "n": 108
+          },
+          "SeqQA": {
+            "accuracy": 0.6567,
+            "precision": 0.6589,
+            "coverage": 0.9967,
+            "correct": 394,
+            "n": 600
+          },
+          "CloningScenarios": {
+            "accuracy": 0.6061,
+            "precision": 0.625,
+            "coverage": 0.9697,
+            "correct": 20,
+            "n": 33
+          },
+          "DbQA": {
+            "accuracy": 0.3904,
+            "precision": 0.3957,
+            "coverage": 0.9865,
+            "correct": 203,
+            "n": 520
+          }
+        }
+      }
+    },
+    "deepseek-v4.1-flash": {
+      "model_id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "provider": "nebius",
+      "modal_4suite": {
+        "biolab": {
+          "tasks": 18,
+          "pass": 26,
+          "rollouts": 54,
+          "pass_at_1": 0.4815,
+          "pass_at_3": 0.7222
+        },
+        "molbio": {
+          "tasks": 18,
+          "pass": 34,
+          "rollouts": 54,
+          "pass_at_1": 0.6296,
+          "pass_at_3": 0.9444
+        },
+        "retrogen": {
+          "tasks": 16,
+          "pass": 40,
+          "rollouts": 48,
+          "pass_at_1": 0.8333,
+          "pass_at_3": 0.875
+        },
+        "chemopt": {
+          "tasks": 16,
+          "pass": 19,
+          "rollouts": 48,
+          "pass_at_1": 0.3958,
+          "pass_at_3": 0.5625
+        },
+        "total": {
+          "tasks": 68,
+          "pass": 119,
+          "rollouts": 204,
+          "pass_at_1": 0.5833,
+          "pass_at_3": 0.7794
+        }
+      },
+      "retrobench": {
+        "episodes_graded": 150,
+        "episodes_expected": 150,
+        "pass_at_1": 0.2533,
+        "exact_route_rate": 0.0267,
+        "mean_reward": 0.394
+      },
+      "bixbench_agentic": null,
+      "labbench_text_only": null
+    },
+    "gpt-6-luna": {
+      "model_id": "gpt-6-luna",
+      "provider": "openai",
+      "modal_4suite": {
+        "biolab": {
+          "tasks": 18,
+          "pass": 42,
+          "rollouts": 54,
+          "pass_at_1": 0.7778,
+          "pass_at_3": 0.8333
+        },
+        "molbio": {
+          "tasks": 18,
+          "pass": 28,
+          "rollouts": 54,
+          "pass_at_1": 0.5185,
+          "pass_at_3": 0.7778
+        },
+        "retrogen": {
+          "tasks": 16,
+          "pass": 28,
+          "rollouts": 48,
+          "pass_at_1": 0.5833,
+          "pass_at_3": 0.75
+        },
+        "chemopt": {
+          "tasks": 16,
+          "pass": 10,
+          "rollouts": 48,
+          "pass_at_1": 0.2083,
+          "pass_at_3": 0.375
+        },
+        "total": {
+          "tasks": 68,
+          "pass": 108,
+          "rollouts": 204,
+          "pass_at_1": 0.5294,
+          "pass_at_3": 0.6912
+        }
+      },
+      "retrobench": {
+        "episodes_graded": 150,
+        "episodes_expected": 150,
+        "pass_at_1": 0.3333,
+        "exact_route_rate": 0.0533,
+        "mean_reward": 0.5813
+      },
+      "bixbench_agentic": {
+        "trajectories_graded": 197,
+        "denominator": 205,
+        "correct": 68,
+        "open_accuracy": 0.3317,
+        "open_ci95": [
+          0.2709,
+          0.3987
+        ],
+        "mean_actions": 8.05
+      },
+      "labbench_text_only": {
+        "overall": {
+          "n": 1460,
+          "correct": 548,
+          "refused": 507,
+          "errors": 0,
+          "accuracy": 0.3753,
+          "precision": 0.575,
+          "coverage": 0.6527
+        },
+        "subsets": {
+          "LitQA2": {
+            "accuracy": 0.3618,
+            "precision": 0.4528,
+            "coverage": 0.799,
+            "correct": 72,
+            "n": 199
+          },
+          "ProtocolQA": {
+            "accuracy": 0.463,
+            "precision": 0.6757,
+            "coverage": 0.6852,
+            "correct": 50,
+            "n": 108
+          },
+          "SeqQA": {
+            "accuracy": 0.425,
+            "precision": 0.7456,
+            "coverage": 0.57,
+            "correct": 255,
+            "n": 600
+          },
+          "CloningScenarios": {
+            "accuracy": 0.3333,
+            "precision": 0.6875,
+            "coverage": 0.4848,
+            "correct": 11,
+            "n": 33
+          },
+          "DbQA": {
+            "accuracy": 0.3077,
+            "precision": 0.442,
+            "coverage": 0.6962,
+            "correct": 160,
+            "n": 520
+          }
+        }
+      }
+    },
+    "minimax-m3": {
+      "model_id": "MiniMaxAI/MiniMax-M3",
+      "provider": "nebius",
+      "modal_4suite": {
+        "biolab": {
+          "tasks": 18,
+          "pass": 31,
+          "rollouts": 54,
+          "pass_at_1": 0.5741,
+          "pass_at_3": 0.7778
+        },
+        "molbio": {
+          "tasks": 18,
+          "pass": 13,
+          "rollouts": 54,
+          "pass_at_1": 0.2407,
+          "pass_at_3": 0.4444
+        },
+        "retrogen": {
+          "tasks": 16,
+          "pass": 36,
+          "rollouts": 48,
+          "pass_at_1": 0.75,
+          "pass_at_3": 0.875
+        },
+        "chemopt": {
+          "tasks": 16,
+          "pass": 13,
+          "rollouts": 48,
+          "pass_at_1": 0.2708,
+          "pass_at_3": 0.375
+        },
+        "total": {
+          "tasks": 68,
+          "pass": 93,
+          "rollouts": 204,
+          "pass_at_1": 0.4559,
+          "pass_at_3": 0.6176
+        }
+      },
+      "retrobench": {
+        "episodes_graded": 150,
+        "episodes_expected": 150,
+        "pass_at_1": 0.0,
+        "exact_route_rate": 0.0,
+        "mean_reward": 0.0007
+      },
+      "bixbench_agentic": null,
+      "labbench_text_only": null
+    },
+    "glm-5.3-flash": {
+      "model_id": "zai-org/GLM-5.3-Flash",
+      "provider": "nebius",
+      "modal_4suite": {
+        "biolab": {
+          "tasks": 18,
+          "pass": 27,
+          "rollouts": 54,
+          "pass_at_1": 0.5,
+          "pass_at_3": 0.8333
+        },
+        "molbio": {
+          "tasks": 18,
+          "pass": 19,
+          "rollouts": 54,
+          "pass_at_1": 0.3519,
+          "pass_at_3": 0.6111
+        },
+        "retrogen": {
+          "tasks": 16,
+          "pass": 25,
+          "rollouts": 48,
+          "pass_at_1": 0.5208,
+          "pass_at_3": 0.625
+        },
+        "chemopt": {
+          "tasks": 16,
+          "pass": 17,
+          "rollouts": 48,
+          "pass_at_1": 0.3542,
+          "pass_at_3": 0.5
+        },
+        "total": {
+          "tasks": 68,
+          "pass": 88,
+          "rollouts": 204,
+          "pass_at_1": 0.4314,
+          "pass_at_3": 0.6471
+        }
+      },
+      "retrobench": {
+        "episodes_graded": 150,
+        "episodes_expected": 150,
+        "pass_at_1": 0.0067,
+        "exact_route_rate": 0.0,
+        "mean_reward": 0.0166
+      },
+      "bixbench_agentic": {
+        "trajectories_graded": 109,
+        "denominator": 205,
+        "correct": 38,
+        "open_accuracy": 0.1854,
+        "open_ci95": [
+          0.1381,
+          0.2442
+        ],
+        "mean_actions": 16.77
+      },
+      "labbench_text_only": null
+    },
+    "gpt-oss-120b": {
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "nebius",
+      "modal_4suite": {
+        "biolab": {
+          "tasks": 18,
+          "pass": 0,
+          "rollouts": 54,
+          "pass_at_1": 0.0,
+          "pass_at_3": 0.0
+        },
+        "molbio": {
+          "tasks": 18,
+          "pass": 10,
+          "rollouts": 54,
+          "pass_at_1": 0.1852,
+          "pass_at_3": 0.3889
+        },
+        "retrogen": {
+          "tasks": 16,
+          "pass": 24,
+          "rollouts": 48,
+          "pass_at_1": 0.5,
+          "pass_at_3": 0.5
+        },
+        "chemopt": {
+          "tasks": 16,
+          "pass": 14,
+          "rollouts": 48,
+          "pass_at_1": 0.2917,
+          "pass_at_3": 0.4375
+        },
+        "total": {
+          "tasks": 68,
+          "pass": 48,
+          "rollouts": 204,
+          "pass_at_1": 0.2353,
+          "pass_at_3": 0.3235
+        }
+      },
+      "retrobench": {
+        "episodes_graded": 150,
+        "episodes_expected": 150,
+        "pass_at_1": 0.0267,
+        "exact_route_rate": 0.0,
+        "mean_reward": 0.3052
+      },
+      "bixbench_agentic": {
+        "trajectories_graded": 195,
+        "denominator": 205,
+        "correct": 28,
+        "open_accuracy": 0.1366,
+        "open_ci95": [
+          0.0962,
+          0.1903
+        ],
+        "mean_actions": 16.57
+      },
+      "labbench_text_only": null
+    },
+    "qwen3-30b-a3b": {
+      "model_id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "provider": "nebius",
+      "modal_4suite": {
+        "biolab": {
+          "tasks": 18,
+          "pass": 0,
+          "rollouts": 54,
+          "pass_at_1": 0.0,
+          "pass_at_3": 0.0
+        },
+        "molbio": {
+          "tasks": 18,
+          "pass": 0,
+          "rollouts": 54,
+          "pass_at_1": 0.0,
+          "pass_at_3": 0.0
+        },
+        "retrogen": {
+          "tasks": 16,
+          "pass": 11,
+          "rollouts": 48,
+          "pass_at_1": 0.2292,
+          "pass_at_3": 0.25
+        },
+        "chemopt": {
+          "tasks": 16,
+          "pass": 5,
+          "rollouts": 48,
+          "pass_at_1": 0.1042,
+          "pass_at_3": 0.1875
+        },
+        "total": {
+          "tasks": 68,
+          "pass": 16,
+          "rollouts": 204,
+          "pass_at_1": 0.0784,
+          "pass_at_3": 0.1029
+        }
+      },
+      "retrobench": {
+        "episodes_graded": 150,
+        "episodes_expected": 150,
+        "pass_at_1": 0.0,
+        "exact_route_rate": 0.0,
+        "mean_reward": 0.1097
+      },
+      "bixbench_agentic": null,
+      "labbench_text_only": null
+    }
+  }
+}

@@ -1,0 +1,769 @@
+{
+  "benchmark": "RetroGen",
+  "suite_group": "halo-private 4-domain held-out evaluation",
+  "source_summary_jsonl": "/Users/ludocomito/Documents/halo-private/bio_posttrain/envs/retrogen/runs/retrogen_eval_only_Qwen_Qwen3_30B_A3B_Instruct__retrogen_summary.jsonl",
+  "heldout_split": "RetroGen >= 180",
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "provider": "Nebius Token Factory (https://api.tokenfactory.nebius.com/v1)",
+  "execution_backend": "Modal (bio_posttrain/eval/run_heldout_eval.py --backend modal)",
+  "generated_at": "2026-12-08T20:16:52.270921+00:00",
+  "settings": {
+    "n_rollouts": 3,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "temperature": 0.7,
+    "max_turns": 10
+  },
+  "summary": {
+    "tasks": 16,
+    "rollouts": 48,
+    "pass_rollouts": 11,
+    "pass_at_1": 0.2292,
+    "pass_at_1_ci95": [
+      0.1331,
+      0.3654
+    ],
+    "pass_tasks": 4,
+    "pass_at_3": 0.25,
+    "pass_at_3_ci95": [
+      0.1018,
+      0.495
+    ],
+    "avg_turns": 7.21,
+    "api_errors": 0,
+    "finish_reasons": {
+      "max_turns": 15,
+      "emit_route": 33
+    },
+    "prompt_tokens": 653146,
+    "completion_tokens": 42376,
+    "est_modal_usd": 0.0183
+  },
+  "by_family": {
+    "retro_green_multi_excl_hard": {
+      "tasks": 8,
+      "rollouts": 24,
+      "pass_rollouts": 5,
+      "pass_at_1": 0.2083,
+      "pass_tasks": 2,
+      "pass_at_3": 0.25
+    },
+    "retro_partner_blind_hard": {
+      "tasks": 8,
+      "rollouts": 24,
+      "pass_rollouts": 6,
+      "pass_at_1": 0.25,
+      "pass_tasks": 2,
+      "pass_at_3": 0.25
+    }
+  },
+  "per_task": [
+    {
+      "task_id": "greenh_0180_d2",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0007,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 9,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 17194,
+          "completion_tokens": 624,
+          "elapsed_sec": 19.71
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 9,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 16101,
+          "completion_tokens": 594,
+          "elapsed_sec": 20.42
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 9,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 17876,
+          "completion_tokens": 600,
+          "elapsed_sec": 18.28
+        }
+      ]
+    },
+    {
+      "task_id": "greenh_0181_d2",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0008,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.2,
+          "turns": 9,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 19622,
+          "completion_tokens": 786,
+          "elapsed_sec": 23.72
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.2,
+          "turns": 9,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 19570,
+          "completion_tokens": 773,
+          "elapsed_sec": 23.23
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.2,
+          "turns": 9,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 19570,
+          "completion_tokens": 771,
+          "elapsed_sec": 22.89
+        }
+      ]
+    },
+    {
+      "task_id": "greenh_0182_d2",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 2,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0,
+      "est_modal_usd": 0.0004,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 1,
+          "reward": 0.7333,
+          "turns": 9,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 14890,
+          "completion_tokens": 437,
+          "elapsed_sec": 12.89
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 1,
+          "reward": 0.7333,
+          "turns": 9,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 14890,
+          "completion_tokens": 437,
+          "elapsed_sec": 12.83
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 1,
+          "reward": 0.7333,
+          "turns": 9,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 14885,
+          "completion_tokens": 433,
+          "elapsed_sec": 10.88
+        }
+      ]
+    },
+    {
+      "task_id": "greenh_0183_d2",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0008,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.2,
+          "turns": 9,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 17145,
+          "completion_tokens": 730,
+          "elapsed_sec": 22.11
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.2,
+          "turns": 9,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 17145,
+          "completion_tokens": 732,
+          "elapsed_sec": 21.67
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.2,
+          "turns": 9,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 16950,
+          "completion_tokens": 676,
+          "elapsed_sec": 20.83
+        }
+      ]
+    },
+    {
+      "task_id": "greenh_0180_d3",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0006,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 8,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 14174,
+          "completion_tokens": 515,
+          "elapsed_sec": 16.18
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.2,
+          "turns": 8,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 14174,
+          "completion_tokens": 559,
+          "elapsed_sec": 18.07
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 8,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 14117,
+          "completion_tokens": 482,
+          "elapsed_sec": 16.82
+        }
+      ]
+    },
+    {
+      "task_id": "greenh_0181_d3",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667,
+      "est_modal_usd": 0.0007,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.2,
+          "turns": 8,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 14092,
+          "completion_tokens": 621,
+          "elapsed_sec": 19.19
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 1,
+          "reward": 0.85,
+          "turns": 5,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 7214,
+          "completion_tokens": 387,
+          "elapsed_sec": 11.14
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 1,
+          "reward": 0.85,
+          "turns": 5,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 7214,
+          "completion_tokens": 387,
+          "elapsed_sec": 12.22
+        }
+      ]
+    },
+    {
+      "task_id": "greenh_0182_d3",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0005,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 8,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 12317,
+          "completion_tokens": 387,
+          "elapsed_sec": 13.47
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 8,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 12082,
+          "completion_tokens": 362,
+          "elapsed_sec": 13.2
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 8,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 12082,
+          "completion_tokens": 362,
+          "elapsed_sec": 12.01
+        }
+      ]
+    },
+    {
+      "task_id": "greenh_0183_d3",
+      "family": "retro_green_multi_excl_hard",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0005,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 8,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 13526,
+          "completion_tokens": 478,
+          "elapsed_sec": 13.29
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 8,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 13450,
+          "completion_tokens": 481,
+          "elapsed_sec": 14.26
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 8,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 13732,
+          "completion_tokens": 502,
+          "elapsed_sec": 14.12
+        }
+      ]
+    },
+    {
+      "task_id": "partnerh_0180_d2",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 2,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0,
+      "est_modal_usd": 0.0003,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 1,
+          "reward": 0.8875,
+          "turns": 4,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 5311,
+          "completion_tokens": 294,
+          "elapsed_sec": 8.57
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 1,
+          "reward": 0.85,
+          "turns": 5,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 6549,
+          "completion_tokens": 294,
+          "elapsed_sec": 8.63
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 1,
+          "reward": 0.85,
+          "turns": 5,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 6549,
+          "completion_tokens": 294,
+          "elapsed_sec": 8.81
+        }
+      ]
+    },
+    {
+      "task_id": "partnerh_0181_d2",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0024,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 6,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 14501,
+          "completion_tokens": 3113,
+          "elapsed_sec": 67.96
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 8,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 16312,
+          "completion_tokens": 726,
+          "elapsed_sec": 21.23
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 8,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 17637,
+          "completion_tokens": 863,
+          "elapsed_sec": 24.6
+        }
+      ]
+    },
+    {
+      "task_id": "partnerh_0182_d2",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0023,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 8,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 24381,
+          "completion_tokens": 3264,
+          "elapsed_sec": 65.44
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 8,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 19004,
+          "completion_tokens": 1929,
+          "elapsed_sec": 51.45
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 8,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 14029,
+          "completion_tokens": 558,
+          "elapsed_sec": 17.2
+        }
+      ]
+    },
+    {
+      "task_id": "partnerh_0183_d2",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 2,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0005,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 5,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 7562,
+          "completion_tokens": 448,
+          "elapsed_sec": 12.8
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 5,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 7562,
+          "completion_tokens": 449,
+          "elapsed_sec": 11.56
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 4,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 6814,
+          "completion_tokens": 561,
+          "elapsed_sec": 15.28
+        }
+      ]
+    },
+    {
+      "task_id": "partnerh_0180_d3",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0,
+      "est_modal_usd": 0.001,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 1,
+          "reward": 0.8286,
+          "turns": 5,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 6549,
+          "completion_tokens": 294,
+          "elapsed_sec": 9.3
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 1,
+          "reward": 0.8714,
+          "turns": 4,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 5487,
+          "completion_tokens": 1042,
+          "elapsed_sec": 27.76
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 1,
+          "reward": 0.8286,
+          "turns": 5,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 6549,
+          "completion_tokens": 294,
+          "elapsed_sec": 9.63
+        }
+      ]
+    },
+    {
+      "task_id": "partnerh_0181_d3",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0007,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 7,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 13177,
+          "completion_tokens": 520,
+          "elapsed_sec": 15.67
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 7,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 14661,
+          "completion_tokens": 758,
+          "elapsed_sec": 21.16
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.0,
+          "turns": 7,
+          "finish_reason": "max_turns",
+          "error": null,
+          "prompt_tokens": 14432,
+          "completion_tokens": 809,
+          "elapsed_sec": 19.68
+        }
+      ]
+    },
+    {
+      "task_id": "partnerh_0182_d3",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0034,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 7,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 18931,
+          "completion_tokens": 3157,
+          "elapsed_sec": 73.44
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 7,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 18966,
+          "completion_tokens": 4362,
+          "elapsed_sec": 96.5
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 7,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 12333,
+          "completion_tokens": 552,
+          "elapsed_sec": 18.24
+        }
+      ]
+    },
+    {
+      "task_id": "partnerh_0183_d3",
+      "family": "retro_partner_blind_hard",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0,
+      "est_modal_usd": 0.0026,
+      "rollouts": [
+        {
+          "rollout_idx": 0,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 7,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 19644,
+          "completion_tokens": 3246,
+          "elapsed_sec": 74.27
+        },
+        {
+          "rollout_idx": 1,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 4,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 6814,
+          "completion_tokens": 560,
+          "elapsed_sec": 13.97
+        },
+        {
+          "rollout_idx": 2,
+          "grade": 0,
+          "reward": 0.1,
+          "turns": 7,
+          "finish_reason": "emit_route",
+          "error": null,
+          "prompt_tokens": 15380,
+          "completion_tokens": 873,
+          "elapsed_sec": 21.01
+        }
+      ]
+    }
+  ]
+}

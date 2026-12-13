@@ -1,0 +1,242 @@
+{
+  "benchmark": "MolBio",
+  "suite_group": "halo-private 4-domain held-out evaluation",
+  "heldout_split": "MolBio >= 91000",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "provider": "Nebius Token Factory (https://api.tokenfactory.nebius.com/v1)",
+  "execution_backend": "Modal (bio_posttrain/eval/run_heldout_eval.py --backend modal)",
+  "generated_at": "2026-12-13T19:36:31.109622+00:00",
+  "settings": {
+    "n_rollouts": 3,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "temperature": 0.7,
+    "max_turns": 10,
+    "reasoning_effort": "default"
+  },
+  "summary": {
+    "tasks": 18,
+    "rollouts": 54,
+    "pass_rollouts": 34,
+    "pass_at_1": 0.6296,
+    "pass_at_1_ci95": [
+      0.4963,
+      0.7458
+    ],
+    "pass_tasks": 17,
+    "pass_at_3": 0.9444,
+    "pass_at_3_ci95": [
+      0.7424,
+      0.9901
+    ],
+    "avg_turns": 9.8,
+    "api_errors": 0,
+    "finish_reasons": {
+      "submit_design": 38,
+      "max_turns": 15,
+      "no_submit": 1
+    },
+    "prompt_tokens": 2420400,
+    "completion_tokens": 495391,
+    "est_modal_usd": 0.0839
+  },
+  "by_family": {
+    "amp_peptide_design": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 3,
+      "pass_tasks": 2,
+      "pass_at_1": 0.3333,
+      "pass_at_3": 0.6667
+    },
+    "codon_optimization_cloning": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 7,
+      "pass_tasks": 3,
+      "pass_at_1": 0.7778,
+      "pass_at_3": 1.0
+    },
+    "crispr_grna_hdr_design": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 5,
+      "pass_tasks": 3,
+      "pass_at_1": 0.5556,
+      "pass_at_3": 1.0
+    },
+    "gibson_four_fragment_remy_v3": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 8,
+      "pass_tasks": 3,
+      "pass_at_1": 0.8889,
+      "pass_at_3": 1.0
+    },
+    "multiplex_pcr_remy_v5": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 5,
+      "pass_tasks": 3,
+      "pass_at_1": 0.5556,
+      "pass_at_3": 1.0
+    },
+    "pcr_primer_design": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 6,
+      "pass_tasks": 3,
+      "pass_at_1": 0.6667,
+      "pass_at_3": 1.0
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "remy_gibson4_d3_s91300",
+      "family": "gibson_four_fragment_remy_v3",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "remy_gibson4_d3_s91301",
+      "family": "gibson_four_fragment_remy_v3",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "remy_gibson4_d3_s91302",
+      "family": "gibson_four_fragment_remy_v3",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "multiplex_pcr_remy_v5_d3_s92300",
+      "family": "multiplex_pcr_remy_v5",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "multiplex_pcr_remy_v5_d3_s92301",
+      "family": "multiplex_pcr_remy_v5",
+      "difficulty": 3,
+      "n_pass": 1,
+      "n_rollouts": 3,
+      "pass_rate": 0.3333
+    },
+    {
+      "task_id": "multiplex_pcr_remy_v5_d3_s92302",
+      "family": "multiplex_pcr_remy_v5",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "codon_d3_s93300",
+      "family": "codon_optimization_cloning",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "codon_d3_s93301",
+      "family": "codon_optimization_cloning",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "codon_d3_s93302",
+      "family": "codon_optimization_cloning",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "pcr_d3_s94300",
+      "family": "pcr_primer_design",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "pcr_d3_s94301",
+      "family": "pcr_primer_design",
+      "difficulty": 3,
+      "n_pass": 1,
+      "n_rollouts": 3,
+      "pass_rate": 0.3333
+    },
+    {
+      "task_id": "pcr_d3_s94302",
+      "family": "pcr_primer_design",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "amp_d3_s95300",
+      "family": "amp_peptide_design",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    },
+    {
+      "task_id": "amp_d3_s95301",
+      "family": "amp_peptide_design",
+      "difficulty": 3,
+      "n_pass": 1,
+      "n_rollouts": 3,
+      "pass_rate": 0.3333
+    },
+    {
+      "task_id": "amp_d3_s95302",
+      "family": "amp_peptide_design",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "crispr_d3_s96300",
+      "family": "crispr_grna_hdr_design",
+      "difficulty": 3,
+      "n_pass": 1,
+      "n_rollouts": 3,
+      "pass_rate": 0.3333
+    },
+    {
+      "task_id": "crispr_d3_s96301",
+      "family": "crispr_grna_hdr_design",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "crispr_d3_s96302",
+      "family": "crispr_grna_hdr_design",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    }
+  ]
+}

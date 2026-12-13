@@ -1,0 +1,242 @@
+{
+  "benchmark": "BioLab",
+  "suite_group": "halo-private 4-domain held-out evaluation",
+  "heldout_split": "BioLab >= 90000",
+  "model": "MiniMaxAI/MiniMax-M3",
+  "provider": "Nebius Token Factory (https://api.tokenfactory.nebius.com/v1)",
+  "execution_backend": "Modal (bio_posttrain/eval/run_heldout_eval.py --backend modal)",
+  "generated_at": "2026-12-13T19:36:31.109622+00:00",
+  "settings": {
+    "n_rollouts": 3,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "temperature": 0.7,
+    "max_turns": 10,
+    "reasoning_effort": "default"
+  },
+  "summary": {
+    "tasks": 18,
+    "rollouts": 54,
+    "pass_rollouts": 31,
+    "pass_at_1": 0.5741,
+    "pass_at_1_ci95": [
+      0.4416,
+      0.6967
+    ],
+    "pass_tasks": 14,
+    "pass_at_3": 0.7778,
+    "pass_at_3_ci95": [
+      0.5479,
+      0.91
+    ],
+    "avg_turns": 8.85,
+    "api_errors": 0,
+    "finish_reasons": {
+      "submit_answer": 32,
+      "max_turns": 20,
+      "prose_final": 2
+    },
+    "prompt_tokens": 1103040,
+    "completion_tokens": 129934,
+    "est_modal_usd": 0.0184
+  },
+  "by_family": {
+    "remy_v5_flow_audit": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 8,
+      "pass_tasks": 3,
+      "pass_at_1": 0.8889,
+      "pass_at_3": 1.0
+    },
+    "remy_v5_methyl_audit": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 6,
+      "pass_tasks": 3,
+      "pass_at_1": 0.6667,
+      "pass_at_3": 1.0
+    },
+    "remy_v6_hic_audit": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 0,
+      "pass_tasks": 0,
+      "pass_at_1": 0.0,
+      "pass_at_3": 0.0
+    },
+    "remy_v6_paired_splicing": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 6,
+      "pass_tasks": 3,
+      "pass_at_1": 0.6667,
+      "pass_at_3": 1.0
+    },
+    "remy_v7_flow_comp_v2": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 9,
+      "pass_tasks": 3,
+      "pass_at_1": 1.0,
+      "pass_at_3": 1.0
+    },
+    "remy_v7_scrna_de_audit": {
+      "tasks": 3,
+      "rollouts": 9,
+      "pass_rollouts": 2,
+      "pass_tasks": 2,
+      "pass_at_1": 0.2222,
+      "pass_at_3": 0.6667
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "remy_v5_flow_audit_d3_s90300",
+      "family": "remy_v5_flow_audit",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "remy_v5_flow_audit_d3_s90301",
+      "family": "remy_v5_flow_audit",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "remy_v5_flow_audit_d3_s90302",
+      "family": "remy_v5_flow_audit",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "remy_v5_methyl_audit_d3_s91300",
+      "family": "remy_v5_methyl_audit",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "remy_v5_methyl_audit_d3_s91301",
+      "family": "remy_v5_methyl_audit",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "remy_v5_methyl_audit_d3_s91302",
+      "family": "remy_v5_methyl_audit",
+      "difficulty": 3,
+      "n_pass": 1,
+      "n_rollouts": 3,
+      "pass_rate": 0.3333
+    },
+    {
+      "task_id": "remy_v6_paired_splicing_d3_s92300",
+      "family": "remy_v6_paired_splicing",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "remy_v6_paired_splicing_d3_s92301",
+      "family": "remy_v6_paired_splicing",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "remy_v6_paired_splicing_d3_s92302",
+      "family": "remy_v6_paired_splicing",
+      "difficulty": 3,
+      "n_pass": 2,
+      "n_rollouts": 3,
+      "pass_rate": 0.6667
+    },
+    {
+      "task_id": "remy_v6_hic_audit_d3_s93300",
+      "family": "remy_v6_hic_audit",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    },
+    {
+      "task_id": "remy_v6_hic_audit_d3_s93301",
+      "family": "remy_v6_hic_audit",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    },
+    {
+      "task_id": "remy_v6_hic_audit_d3_s93302",
+      "family": "remy_v6_hic_audit",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    },
+    {
+      "task_id": "remy_v7_scrna_de_audit_d3_s94300",
+      "family": "remy_v7_scrna_de_audit",
+      "difficulty": 3,
+      "n_pass": 0,
+      "n_rollouts": 3,
+      "pass_rate": 0.0
+    },
+    {
+      "task_id": "remy_v7_scrna_de_audit_d3_s94301",
+      "family": "remy_v7_scrna_de_audit",
+      "difficulty": 3,
+      "n_pass": 1,
+      "n_rollouts": 3,
+      "pass_rate": 0.3333
+    },
+    {
+      "task_id": "remy_v7_scrna_de_audit_d3_s94302",
+      "family": "remy_v7_scrna_de_audit",
+      "difficulty": 3,
+      "n_pass": 1,
+      "n_rollouts": 3,
+      "pass_rate": 0.3333
+    },
+    {
+      "task_id": "remy_v7_flow_comp_v2_d3_s95300",
+      "family": "remy_v7_flow_comp_v2",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "remy_v7_flow_comp_v2_d3_s95301",
+      "family": "remy_v7_flow_comp_v2",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "task_id": "remy_v7_flow_comp_v2_d3_s95302",
+      "family": "remy_v7_flow_comp_v2",
+      "difficulty": 3,
+      "n_pass": 3,
+      "n_rollouts": 3,
+      "pass_rate": 1.0
+    }
+  ]
+}
