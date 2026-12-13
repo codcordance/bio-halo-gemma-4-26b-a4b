@@ -54,7 +54,7 @@ rollout_top_p: 1.0
 rollout_max_tokens: 8192
 rollout_max_answer_tokens: 2048
 rollout_max_episode_tokens: 24576
-max_train_row_tokens: 20480
+max_train_row_tokens: 16384
 rollout_reasoning_end_token: "<channel|>"
 reasoning_floor: 0.0
 reasoning_price_cap: 0.20

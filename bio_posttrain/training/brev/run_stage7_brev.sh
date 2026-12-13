@@ -19,6 +19,9 @@ REPO_DIR="${REPO_DIR:-/opt/halo-private}"
 DATA_DIR="${DATA_DIR:-/mnt/stage7_data}"
 HF_MODEL_REPO="${HF_MODEL_REPO:-hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3}"
 HF_DATA_REPO="${HF_DATA_REPO:-hackhalogemmabio/halo-ft-gemma-bio-datasets}"
+HF_DELTA_REPO="${HF_DELTA_REPO:-${HF_MODEL_REPO}}"
+HF_DELTA_REPO_TYPE="${HF_DELTA_REPO_TYPE:-model}"
+HF_DELTA_REVISION="${HF_DELTA_REVISION:-stage7-deltas}"
 INIT_REV="${INIT_REV:-stage6-step40}"
 INIT_DELTAS="${INIT_DELTAS:-}"
 STEP_OFFSET="${STEP_OFFSET:-0}"
@@ -60,10 +63,7 @@ patterns = [
     "stage7_curriculum_v8/*",
     "hf_jobs_cache/retrogen_v1/*",
 ]
-for dn in delta_names:
-    patterns.append(f"stage7_deltas/{dn}/*")
-
-print("Downloading vllm_0320_halo_venv.tar.gz + stage7_curriculum_v8 + retrogen_v1 + deltas...", flush=True)
+print("Downloading vllm_0320_halo_venv.tar.gz + stage7_curriculum_v8 + retrogen_v1...", flush=True)
 snapshot_download(
     repo_id="${HF_DATA_REPO}",
     repo_type="dataset",
@@ -72,6 +72,34 @@ snapshot_download(
     token=tok,
     max_workers=12,
 )
+
+for dn in delta_names:
+    d_local = Path("/data/stage7_deltas") / dn
+    if (d_local / "delta_manifest.json").exists():
+        print(f"Delta {dn} already cached at {d_local}", flush=True)
+        continue
+    # Try consolidated manual-gated model repo branch first, fallback to dataset repo if migrating
+    try:
+        snapshot_download(
+            repo_id="${HF_DELTA_REPO}",
+            repo_type="${HF_DELTA_REPO_TYPE}",
+            revision="${HF_DELTA_REVISION}",
+            allow_patterns=[f"stage7_deltas/{dn}/*"],
+            local_dir="/data",
+            token=tok,
+            max_workers=12,
+        )
+    except Exception:
+        pass
+    if not (d_local / "delta_manifest.json").exists():
+        snapshot_download(
+            repo_id="${HF_DATA_REPO}",
+            repo_type="dataset",
+            allow_patterns=[f"stage7_deltas/{dn}/*"],
+            local_dir="/data",
+            token=tok,
+            max_workers=12,
+        )
 
 if delta_names:
     sys.path.insert(0, "/workspace")
@@ -249,7 +277,9 @@ from bio_posttrain.training.brev.delta_checkpoint import pack_checkpoint
 out_dir = Path("${OUT_DIR}")
 model_dir = Path("${MODEL_DIR}")
 base_rev = "${ACTIVE_MODEL_NAME}"
-data_repo = "${HF_DATA_REPO}"
+delta_repo = "${HF_DELTA_REPO}"
+delta_repo_type = "${HF_DELTA_REPO_TYPE}"
+delta_revision = "${HF_DELTA_REVISION}"
 step_offset = int("${STEP_OFFSET}")
 uploaded = set()
 
@@ -258,7 +288,7 @@ def push_ckpt(c: Path) -> None:
     gstep = local_step + step_offset
     name = f"stage7-step{gstep}"
     delta_out = Path(f"/data/delta_{name}")
-    print(f"[WATCHER {time.strftime('%H:%M:%S')}] Packing & uploading bit-exact delta {c.name} (vs {base_rev}) -> {data_repo}/stage7_deltas/{name}...", flush=True)
+    print(f"[WATCHER {time.strftime('%H:%M:%S')}] Packing & uploading bit-exact delta {c.name} (vs {base_rev}) -> {delta_repo}@{delta_revision}/stage7_deltas/{name}...", flush=True)
     pack_checkpoint(
         base_dir=model_dir,
         ckpt_dir=c,
@@ -266,8 +296,10 @@ def push_ckpt(c: Path) -> None:
         base_rev=base_rev,
         level=3,
         workers=12,
-        hf_repo=data_repo,
+        hf_repo=delta_repo,
         hf_subdir=f"stage7_deltas/{name}",
+        hf_repo_type=delta_repo_type,
+        hf_revision=delta_revision,
     )
     uploaded.add(c.name)
     print(f"[WATCHER {time.strftime('%H:%M:%S')}] DELTA UPLOADED {name} OK!", flush=True)
@@ -330,6 +362,9 @@ docker run --rm --gpus "${DOCKER_GPU_ARG}" --ipc=host --ulimit memlock=-1 --ulim
   -e HF_TOKEN="${HF_TOKEN}" \
   -e HF_MODEL_REPO="${HF_MODEL_REPO}" \
   -e HF_DATA_REPO="${HF_DATA_REPO}" \
+  -e HF_DELTA_REPO="${HF_DELTA_REPO}" \
+  -e HF_DELTA_REPO_TYPE="${HF_DELTA_REPO_TYPE}" \
+  -e HF_DELTA_REVISION="${HF_DELTA_REVISION}" \
   -e INIT_REV="${INIT_REV}" \
   -e INIT_DELTAS="${INIT_DELTAS}" \
   -e STEP_OFFSET="${STEP_OFFSET}" \

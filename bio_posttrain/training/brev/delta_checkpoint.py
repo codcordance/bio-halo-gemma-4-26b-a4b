@@ -155,6 +155,8 @@ def pack_checkpoint(
     workers: int = 12,
     hf_repo: str | None = None,
     hf_subdir: str | None = None,
+    hf_repo_type: str = "model",
+    hf_revision: str = "stage7-deltas",
 ) -> dict:
     t0 = time.time()
     if out_dir.exists():
@@ -209,6 +211,8 @@ def pack_checkpoint(
         from huggingface_hub import CommitOperationAdd, HfApi
 
         api = HfApi(token=os.environ["HF_TOKEN"])
+        if hf_revision and hf_revision != "main":
+            api.create_branch(repo_id=hf_repo, branch=hf_revision, repo_type=hf_repo_type, exist_ok=True)
         t_up = time.time()
         all_files = sorted(p for p in out_dir.iterdir() if p.is_file())
         pairs = [
@@ -220,7 +224,7 @@ def pack_checkpoint(
             fp, op = pair
             sz_mb = fp.stat().st_size / 1e6
             ts = time.time()
-            api.preupload_lfs_files(repo_id=hf_repo, additions=[op], repo_type="dataset")
+            api.preupload_lfs_files(repo_id=hf_repo, additions=[op], repo_type=hf_repo_type)
             print(f"  [PREUPLOAD OK] {fp.name} ({sz_mb:.1f} MB) in {time.time()-ts:.1f}s", flush=True)
             return op
 
@@ -230,12 +234,13 @@ def pack_checkpoint(
 
         api.create_commit(
             repo_id=hf_repo,
-            repo_type="dataset",
+            repo_type=hf_repo_type,
+            revision=hf_revision,
             operations=ops,
             commit_message=f"Bit-exact delta checkpoint {hf_subdir} ({total_delta/1e9:.2f} GB vs {total_orig/1e9:.2f} GB)",
         )
         print(
-            f"[DELTA UPLOAD OK] {hf_repo}/{hf_subdir} ({total_delta/1e9:.2f} GB) in {time.time()-t_up:.1f}s!",
+            f"[DELTA UPLOAD OK] {hf_repo}@{hf_revision}/{hf_subdir} ({total_delta/1e9:.2f} GB) in {time.time()-t_up:.1f}s!",
             flush=True,
         )
     return manifest
@@ -277,6 +282,8 @@ def main() -> None:
     p_pack.add_argument("--workers", type=int, default=12)
     p_pack.add_argument("--hf-repo", type=str, default=None)
     p_pack.add_argument("--hf-subdir", type=str, default=None)
+    p_pack.add_argument("--hf-repo-type", type=str, default="model")
+    p_pack.add_argument("--hf-revision", type=str, default="stage7-deltas")
 
     p_unp = sub.add_parser("unpack")
     p_unp.add_argument("--base-dir", type=Path, required=True)
@@ -286,7 +293,11 @@ def main() -> None:
 
     args = ap.parse_args()
     if args.cmd == "pack":
-        pack_checkpoint(args.base_dir, args.ckpt_dir, args.out_dir, args.base_rev, args.level, args.workers, args.hf_repo, args.hf_subdir)
+        pack_checkpoint(
+            args.base_dir, args.ckpt_dir, args.out_dir, args.base_rev,
+            args.level, args.workers, args.hf_repo, args.hf_subdir,
+            args.hf_repo_type, args.hf_revision,
+        )
     else:
         unpack_checkpoint(args.base_dir, args.delta_dir, args.out_dir, args.workers)
 
