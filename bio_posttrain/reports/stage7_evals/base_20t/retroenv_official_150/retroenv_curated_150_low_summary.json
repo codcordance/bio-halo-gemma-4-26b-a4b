@@ -1,0 +1,41 @@
+{
+  "benchmark": "LiteFold/RetroEnv-Curated (official test split, 150 tasks)",
+  "model": "google/gemma-4-26B-A4B-it",
+  "hf_job_id": "Codcordance/6b1eed3b83f78225c4a2ef35",
+  "effort": "low",
+  "thinking_token_budget": 6144,
+  "max_tokens": 8192,
+  "max_turns": 30,
+  "pass": 1,
+  "total": 150,
+  "pct": 0.67,
+  "submit_rate_pct": 97.33,
+  "avg_turns": 15.31,
+  "by_tier": {
+    "easy": {
+      "pass": 0,
+      "total": 50,
+      "pct": 0.0
+    },
+    "medium": {
+      "pass": 0,
+      "total": 50,
+      "pct": 0.0
+    },
+    "hard": {
+      "pass": 1,
+      "total": 50,
+      "pct": 2.0
+    }
+  },
+  "fail_reasons": {
+    "non_stock_leaf": 14,
+    "root_mismatch": 125,
+    "invalid_prec_smiles": 3,
+    "no_emit": 4,
+    "pass": 1,
+    "invalid_step": 2,
+    "schema_empty_precursors": 1
+  },
+  "elapsed_sec": 3134.7
+}

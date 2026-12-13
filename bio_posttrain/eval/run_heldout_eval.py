@@ -588,10 +588,18 @@ def run_modal_backend(args: argparse.Namespace, seeds: list[int], output_dir: Pa
         subprocess.run(cmd, cwd=str(REPO_ROOT), check=True)
 
 
+def _default_base_url() -> str:
+    raw = os.environ.get("VLLM_SERVER_URL", "").strip()
+    if not raw:
+        return "http://127.0.0.1:8000/v1"
+    raw = raw.rstrip("/")
+    return raw if raw.endswith("/v1") else f"{raw}/v1"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="1-command, 3-seed held-out evaluation runner (Halo ft-gemma).")
     parser.add_argument("--model", default="google/gemma-4-26B-A4B-it", help="Model name or HF/served ID.")
-    parser.add_argument("--base-url", default="http://localhost:8000/v1", help="OpenAI-compatible vLLM/SGLang base URL.")
+    parser.add_argument("--base-url", default=_default_base_url(), help="OpenAI-compatible vLLM/SGLang base URL (honors VLLM_SERVER_URL).")
     parser.add_argument("--api-key-env", default="", help="Optional env var name for API key (empty for local vLLM).")
     parser.add_argument("--backend", choices=["local", "modal", "selftest"], default="local", help="Execution backend.")
     parser.add_argument(
@@ -600,8 +608,8 @@ def main() -> None:
         help="Comma-separated evaluation seeds (default: 42,43,44).",
     )
     parser.add_argument("--temperature", type=float, default=0.7, help="Sampling temperature.")
-    parser.add_argument("--max-tokens", type=int, default=4096, help="Max tokens per turn.")
-    parser.add_argument("--max-turns", type=int, default=10, help="Max interaction turns per episode.")
+    parser.add_argument("--max-tokens", type=int, default=8192, help="Max tokens per turn.")
+    parser.add_argument("--max-turns", type=int, default=20, help="Max interaction turns per episode.")
     parser.add_argument("--reasoning-effort", default="low", help="Gemma 4 reasoning effort level.")
     parser.add_argument("--concurrency", type=int, default=6, help="Parallel local evaluation workers.")
     parser.add_argument(

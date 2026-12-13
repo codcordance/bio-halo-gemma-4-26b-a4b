@@ -1,0 +1,11 @@
+{
+  "suite": "molbio_heldout",
+  "pass": 46,
+  "total": 54,
+  "pct": 85.19,
+  "submit_rate_pct": 88.89,
+  "d1_pct": 66.67,
+  "d2_pct": 100.0,
+  "d3_pct": 88.89,
+  "hf_job_id": "Codcordance/6b1ef3d1cc12545d6566fa2f"
+}

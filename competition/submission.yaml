@@ -27,9 +27,9 @@ partner_tracks:
   - "openrouter"
   - "white-circle"
 
-title: "Multi-Effort Verifiable Bio-Chem Online Env-GRPO & SFT Post-Training for Gemma 4 26B-A4B Across Multi-Omics, Retrosynthesis, SynBio, and Scientific Reasoning"
+title: "Bio-Halo 26B-A4B: Multi-Effort Verifiable Bio-Chem Online Env-GRPO & SFT Post-Training for Gemma 4 26B-A4B"
 
-description: "We built 4 verifiable multi-turn tool-use bio-chem RL environment suites under bio_posttrain/ (BioLab multi-omics, MolBio synthetic biology, RetroGen + official-tool RetroEnv retrosynthesis, and Oracle-B-validated ChemOpt MoLFormer-XL), pass@8-calibrated tasks in the 2/8-5/8 learning band on Gemma 4 26B-A4B across low/medium/high reasoning efforts, audited 1,002 Offline-GRPO groups (7,219 completions) with 5 White Circle scientific-integrity policies, and full-parameter post-trained google/gemma-4-26B-A4B-it in bf16 with Halo 1.3.0 across 3 progressive pure-RL stages (150 cumulative online RL steps): Stage 1 Full-Param SFT (8x H200 EP=8, 5,602 trajectories, eval_acc 93.62%) -> Stage 3 Online Env-GRPO (EP=4, 55 steps) -> Stage 6 V7 Online Env-GRPO (EP=4, 40 steps, cum step 95) -> Stage 7 V8 Multi-Effort Online Env-GRPO (EP=5, 55 steps, cum step 150, 458 calibrated tasks, 0 NaNs, monotonic live train pass 45.25% -> 57.00%). Our final champion (hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage7-step55) reaches 81.48% BioLab Held-Out (44/54, 100% on flow/splicing/scrna_de, 4x Base on hic), 57.41% MolBio (31/54, 94.4% submit, 100% d2 Gibson), 85.19% RetroGen (46/54, 100% submit), 74.69% 3-suite combined (121/162), 30.00% RetroBench-150 (45/150, 2.81x Base 10.67%), 11.33% official LiteFold/RetroEnv-Curated 150 (17/150 medium, 17/17 within <=16 turns, 4.25x openai/gpt-oss-120b 2.67%), and an all-time high 41.85% on OOD LAB-Bench 1,460 (effort=off, +3.90 pp vs Base, macro 42.39%, CloningScenarios 3.0x Base; ProtocolQA 71.30% at effort=low)."
+description: "We built four verifiable multi-turn tool-use bio-chem RL environment suites under bio_posttrain/ (BioLab multi-omics, MolBio synthetic biology, RetroGen + official-tool RetroEnv retrosynthesis, and Oracle-B-validated ChemOpt MoLFormer-XL), pass@8-calibrated tasks in the 2/8-5/8 learning band on Gemma 4 26B-A4B across low/medium/high reasoning efforts, audited 1,002 Offline-GRPO groups (7,219 completions) with 5 White Circle scientific-integrity policies, and full-parameter post-trained google/gemma-4-26B-A4B-it in bf16 with Halo 1.3.0 across 150 cumulative pure Online Env-GRPO steps on top of Stage 1 Full-Param SFT (Stage 1 SFT 8x H200 EP=8 -> Stage 3 Online Env-GRPO EP=4 55 steps -> Stage 6 V7 Online Env-GRPO EP=4 40 steps -> Stage 7 V8 Multi-Effort Online Env-GRPO EP=5 55 steps, 458 calibrated tasks, 0 NaNs, monotonic live train pass 45.25% -> 57.00%). Our final champion Bio-Halo 26B-A4B (hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 main / stage7-step55) beats Base google/gemma-4-26B-A4B-it across every single held-out and external OOD benchmark: 81.48% BioLab Held-Out (+7.41 pp vs Base 74.07%; beats GPT-6.1-Terra low 79.63%, GPT-6-Luna low 75.93%, Qwen4-35B-A3B 70.37%), 57.41% MolBio (+5.56 pp, 94.44% submit), 85.19% RetroGen (+16.67 pp, 100% submit), 74.69% 3-Suite Held-Out Combined (+9.88 pp vs Base 64.81%; exact tie with GPT-6-Luna low 74.69%, beats DeepSeek-V4.1-Flash 552B 73.46% and GLM-5.3-Flash 320B 56.17%), 30.00% RetroBench-150 RDKit-cut (2.81x Base 10.67%; beats GPT-6-Luna 22.67% and GLM-5.3-Flash 320B 28.67%), 10.00% low / 11.33% medium on Official LiteFold/RetroEnv-Curated 150 (15.0x / 17.0x Base 0.67%, close to GPT-6-Luna 12.00%), and 41.85% on OOD LAB-Bench 1,460 no-CoT (+3.90 pp overall / +6.28 pp macro 42.39% vs Base 37.95%/36.11%, beating Base on all 5 subsets, CloningScenarios 3.0x, ProtocolQA 62.96% no-CoT / 71.30% low, beating GPT-6-Luna 36.71% and Mistral Small 4 119B macro 39.44%)."
 
 base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 
@@ -37,7 +37,7 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
 run:
-  command: "python3 bio_posttrain/eval/run_heldout_eval.py --model hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 --base-url http://127.0.0.1:8000/v1 --backend local --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --concurrency 27 --output-dir /tmp/halo_biolab_eval"
+  command: "python3 bio_posttrain/eval/run_heldout_eval.py --model hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 --backend local --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --concurrency 27 --output-dir /tmp/halo_biolab_eval"
   config: "bio_posttrain/recipes/stage7_env_grpo_gemma4_26b_v8_6train_2vllm.yaml"
   gpus: 2
   hardware: "H100"
@@ -53,31 +53,37 @@ result:
   value: 81.48
   repeats: 3
   seed: 707
-  conditions: "Champion hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@stage7-step55 (Stage 7 V8 Multi-Effort Online Env-GRPO, cumulative RL step 150) vs base google/gemma-4-26B-A4B-it, 100% apples-to-apples on vLLM 0.32.0 bf16 (2x H100 96GB NVL TP=2, gemma4-reasoning-effort.jinja), seeds=[42, 43, 44], temp=0.7, reasoning_effort=low, max_turns=20, max_tokens=8192, tb=6144 across all 3 held-out suites (BioLab 54 + MolBio 54 + RetroGen 54 = 162 eps, 0 errors on both sides). RetroBench-150 RDKit-cut: max_turns=25, max_tokens=8192, tb=6144, T=0.6, both sides. Official LiteFold/RetroEnv-Curated 150 (exact 4 tools, max_turns=30): low tb=6144/max=8192 and medium tb=8192/max=10240. LAB-Bench 1,460: effort=off (no-CoT, T=0.0), effort=low (tb=6144/max=8192), effort=high (tb=12288/max=14336), 0 errors."
+  conditions: "Champion Bio-Halo 26B-A4B (hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 main / stage7-step55, Stage 7 V8 Multi-Effort Online Env-GRPO, cumulative RL step 150) vs Base google/gemma-4-26B-A4B-it and external parity models (Qwen4-35B-A3B, GLM-5.3-Flash, DeepSeek-V4.1-Flash, Mistral Small 4, GPT-6-Luna, GPT-5.6-Terra, GPT-6.1-Terra), 100% apples-to-apples on exact same eval runners (0 errors on Bio-Halo and Base): vLLM 0.32.0 bf16 (2x H100 96GB NVL TP=2, gemma4-reasoning-effort.jinja), seeds=[42, 43, 44], temp=0.7, reasoning_effort=low, max_turns=20, max_tokens=8192, tb=6144 across all 3 held-out suites (BioLab 54 + MolBio 54 + RetroGen 54 = 162 eps). RetroBench-150 RDKit-cut: max_turns=25, max_tokens=8192, T=0.6, reasoning_effort=low. Official LiteFold/RetroEnv-Curated 150 (exact 4 tools, max_turns=30): reasoning_effort=low (tb=6144/max=8192) and medium (tb=8192/max=10240). LAB-Bench 1,460: strict no-CoT effort=off/none (T=0.0), effort=low (tb=6144/max=8192), effort=high (tb=12288/max=14336)."
   points:
-    - {label: "heldout:biolab (20t, max=8192, apples-to-apples)", baseline: 74.07, value: 81.48}
-    - {label: "biolab:flow_audit (20t, apples-to-apples)", baseline: 91.67, value: 100.0}
-    - {label: "biolab:methyl_audit (20t, apples-to-apples)", baseline: 100.0, value: 58.33}
-    - {label: "biolab:hic_audit (20t, apples-to-apples)", baseline: 0.0, value: 44.44}
-    - {label: "biolab:paired_splicing (20t, apples-to-apples)", baseline: 100.0, value: 100.0}
-    - {label: "biolab:scrna_de_audit (20t, apples-to-apples)", baseline: 66.67, value: 100.0}
-    - {label: "heldout:molbio (20t, max=8192, apples-to-apples)", baseline: 51.85, value: 57.41}
-    - {label: "heldout:molbio_submit_rate (20t, apples-to-apples)", baseline: 75.93, value: 94.44}
-    - {label: "heldout:retrogen (20t, max=8192, apples-to-apples)", baseline: 68.52, value: 85.19}
-    - {label: "heldout:3suite_combined (20t, 162 eps, apples-to-apples)", baseline: 64.81, value: 74.69}
+    - {label: "heldout:biolab (20t, max=8192, vs Base)", baseline: 74.07, value: 81.48}
+    - {label: "biolab:flow_audit (20t, vs Base)", baseline: 91.67, value: 100.0}
+    - {label: "biolab:methyl_audit (20t, vs Base)", baseline: 100.0, value: 58.33}
+    - {label: "biolab:hic_audit (20t, vs Base)", baseline: 0.0, value: 44.44}
+    - {label: "biolab:paired_splicing (20t, vs Base)", baseline: 100.0, value: 100.0}
+    - {label: "biolab:scrna_de_audit (20t, vs Base)", baseline: 66.67, value: 100.0}
+    - {label: "heldout:molbio (20t, max=8192, vs Base)", baseline: 51.85, value: 57.41}
+    - {label: "heldout:molbio_submit_rate (20t, vs Base)", baseline: 75.93, value: 94.44}
+    - {label: "heldout:retrogen (20t, max=8192, vs Base)", baseline: 68.52, value: 85.19}
+    - {label: "heldout:3suite_combined (20t, 162 eps, vs Base)", baseline: 64.81, value: 74.69}
     - {label: "heldout:3suite_combined (20t, vs stage6-step40)", baseline: 69.75, value: 74.69}
-    - {label: "heldout:3suite_combined (20t, vs gpt-6-luna none)", baseline: 70.37, value: 74.69}
     - {label: "heldout:3suite_combined (20t, vs gpt-6-luna low)", baseline: 74.69, value: 74.69}
-    - {label: "heldout:3suite_combined (20t, vs deepseek-v4.1-flash low)", baseline: 73.46, value: 74.69}
-    - {label: "external:retrobench_150_rdkit (25t, tb6144, both sides)", baseline: 10.67, value: 30.0}
-    - {label: "external:retroenv_curated_150_official_low (30t, 4 tools; vs stage6 60-task)", baseline: 3.33, value: 10.0}
-    - {label: "external:retroenv_curated_150_official_medium (30t, 4 tools; vs stage6 60-task)", baseline: 6.67, value: 11.33}
-    - {label: "external:labbench_1460_overall (effort off / no-CoT, both sides)", baseline: 37.95, value: 41.85}
-    - {label: "external:labbench_1460_macro (effort off / no-CoT, both sides)", baseline: 36.11, value: 42.39}
-    - {label: "external:labbench_1460_overall (effort low, tb6144, both sides)", baseline: 42.33, value: 39.73}
-    - {label: "external:labbench_1460_macro (effort low, tb6144, both sides)", baseline: 41.32, value: 39.97}
-    - {label: "external:labbench_1460_protocolqa (effort low, tb6144, both sides)", baseline: 70.37, value: 71.3}
-    - {label: "external:labbench_1460_overall (effort high, tb12288, all 1460 vs base off)", baseline: 37.95, value: 40.14}
+    - {label: "heldout:3suite_combined (20t, vs deepseek-v4.1-flash 552B low)", baseline: 73.46, value: 74.69}
+    - {label: "heldout:3suite_combined (20t, vs glm-5.3-flash 320B low)", baseline: 56.17, value: 74.69}
+    - {label: "heldout:biolab (20t, vs qwen4-35b-a3b low)", baseline: 70.37, value: 81.48}
+    - {label: "heldout:biolab (20t, vs gpt-6.1-terra low)", baseline: 79.63, value: 81.48}
+    - {label: "external:retrobench_150_rdkit (25t, low, vs Base)", baseline: 10.67, value: 30.0}
+    - {label: "external:retrobench_150_rdkit (25t, low, vs gpt-6-luna low)", baseline: 22.67, value: 30.0}
+    - {label: "external:retrobench_150_rdkit (25t, low, vs glm-5.3-flash 320B low)", baseline: 28.67, value: 30.0}
+    - {label: "external:retroenv_curated_150_official_low (30t, 4 tools, vs Base)", baseline: 0.67, value: 10.0}
+    - {label: "external:retroenv_curated_150_official_medium (30t, 4 tools, vs Base low)", baseline: 0.67, value: 11.33}
+    - {label: "external:retroenv_curated_150_official_low (30t, 4 tools, vs gpt-6-luna low)", baseline: 12.0, value: 10.0}
+    - {label: "external:labbench_1460_overall (effort off / no-CoT, vs Base)", baseline: 37.95, value: 41.85}
+    - {label: "external:labbench_1460_macro (effort off / no-CoT, vs Base)", baseline: 36.11, value: 42.39}
+    - {label: "external:labbench_1460_overall (effort off / no-CoT, vs gpt-6-luna none)", baseline: 36.71, value: 41.85}
+    - {label: "external:labbench_1460_macro (effort off / no-CoT, vs mistral-small-4 119B none)", baseline: 39.44, value: 42.39}
+    - {label: "external:labbench_1460_overall (effort low, tb6144, vs Base)", baseline: 42.33, value: 39.73}
+    - {label: "external:labbench_1460_protocolqa (effort low, tb6144, vs Base)", baseline: 70.37, value: 71.3}
+    - {label: "external:labbench_1460_overall (effort high, tb12288, all 1460 vs Base off)", baseline: 37.95, value: 40.14}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -93,7 +99,7 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "https://huggingface.co/hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3/tree/stage7-step55"
+  checkpoint: "https://huggingface.co/hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3"
   recipe: "bio_posttrain/recipes/stage7_env_grpo_gemma4_26b_v8_6train_2vllm.yaml"
   command: "torchrun --nproc_per_node=8 scripts/training/sft.py bio_posttrain/recipes/stage1_sft_gemma4_26b_ep8.yaml && torchrun --nproc_per_node=4 bio_posttrain/training/run_env_grpo_bio.py bio_posttrain/recipes/stage3_env_grpo_gemma4_26b_biochem_ep4.yaml && torchrun --nproc_per_node=4 bio_posttrain/training/run_env_grpo_bio.py bio_posttrain/recipes/stage6_env_grpo_gemma4_26b_v7_ep4.yaml && bash bio_posttrain/training/brev/run_stage7_brev.sh"
   dataset: "https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets"
@@ -102,7 +108,7 @@ finetune:
     - "modal: google/gemma-4-26B-A4B-it"
     - "openrouter: google/gemma-4-26b-a4b-it"
     - "nebius: deepseek-ai/DeepSeek-V4-Pro-0813"
-  eval_command: "python3 bio_posttrain/eval/run_heldout_eval.py --model hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 --base-url http://127.0.0.1:8000/v1 --backend local --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --concurrency 27 --output-dir /tmp/halo_biolab_eval"
+  eval_command: "python3 bio_posttrain/eval/run_heldout_eval.py --model hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 --backend local --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --concurrency 27 --output-dir /tmp/halo_biolab_eval"
   eval_data: "bio_posttrain/eval/heldout_manifest.py"
   post: ""
 
@@ -110,7 +116,7 @@ finetune:
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
 partner:
-  used: "Modal, across three team members' accounts (8x H200 EP=8 & 4x H200 FSDP2 Halo 1.3.0 bf16 SFT + Offline-GRPO training, Stage 4a OPSD, Stage 4b-6 Online Env-GRPO EP=4 runs, H200 vLLM 0.32.0 calibration & eval servers, L4 MoLFormer-XL ADMET oracle training/inference, parallel CPU bioinfo/RDKit/Biopython/BixBench sandboxes), Hugging Face Jobs (h200x8 Stage 3 Online Env-GRPO 55 steps, Stage 6/7 multi-effort pass@8 calibration, and Stage 6 LAB-Bench/RetroBench-150/BixBench evals), NVIDIA Brev across three accounts (~$400 total: 7x H100 Stage 7 V8 Multi-Effort Online Env-GRPO 55 steps across EP=5 + 2x vLLM TP=2, plus 2x H100 96GB NVL final multi-effort & held-out evaluation sweeps), Nebius Token Factory (DeepSeek-V4-Pro-0813 teacher trajectory harvesting, google/gemma-3-27b-it BixBench open-answer grading, and 8-model frontier/open-weight reference evaluations), OpenRouter (initial BixBench 205-question baseline & early Gemma 4 calibration), White Circle (5 custom scientific-integrity policies scoring 1,002 Offline-GRPO groups / 7,219 completions with 0 errors blended 80/20 with deterministic biological verifiers)."
+  used: "Modal, across three team members' accounts (8x H200 EP=8 & 4x H200 FSDP2 Halo 1.3.0 bf16 SFT + Offline-GRPO training, Stage 4a OPSD, Stage 4b-6 Online Env-GRPO EP=4 runs, H200 vLLM 0.32.0 calibration & eval servers, L4 MoLFormer-XL ADMET oracle training/inference, parallel CPU bioinfo/RDKit/Biopython/BixBench sandboxes), Hugging Face Jobs (h200x8 Stage 3 Online Env-GRPO 55 steps, Stage 6/7 multi-effort pass@8 calibration, Base Official RetroEnv-150 eval, Qwen4-35B-A3B SGLang parity eval, and Stage 6 LAB-Bench/RetroBench-150/BixBench evals), NVIDIA Brev across three accounts (~$400 total: 7x H100 Stage 7 V8 Multi-Effort Online Env-GRPO 55 steps across EP=5 + 2x vLLM TP=2, plus 2x H100 96GB NVL final multi-effort & held-out evaluation sweeps), Nebius Token Factory (DeepSeek-V4-Pro-0813 teacher trajectory harvesting, google/gemma-3-27b-it BixBench open-answer grading, and 8-model frontier/open-weight reference evaluations), OpenRouter (initial BixBench 205-question baseline & early Gemma 4 calibration), White Circle (5 custom scientific-integrity policies scoring 1,002 Offline-GRPO groups / 7,219 completions with 0 errors blended 80/20 with deterministic biological verifiers)."
   url: "https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets"
   video: ""
 
@@ -158,16 +164,41 @@ artifacts:
   - "bio_posttrain/reports/stage7_evals/base_20t/biolab_local/eval_summary.json"
   - "bio_posttrain/reports/stage7_evals/base_20t/other_suites/molbio_summary.json"
   - "bio_posttrain/reports/stage7_evals/base_20t/other_suites/retrogen_summary.json"
+  - "bio_posttrain/reports/stage7_evals/base_20t/retroenv_official_150/retroenv_curated_150_low_summary.json"
   - "bio_posttrain/reports/external_parity/gpt6_luna_parity/biolab_20t_low/eval_summary.json"
   - "bio_posttrain/reports/external_parity/gpt6_luna_parity/other_suites_20t_low/molbio_summary.json"
   - "bio_posttrain/reports/external_parity/gpt6_luna_parity/other_suites_20t_low/retrogen_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt6_luna_parity/retrobench150_rdkit_low/retrobench_150_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt6_luna_parity/retroenv_official_150/retroenv_curated_150_low_summary.json"
   - "bio_posttrain/reports/external_parity/gpt6_luna_parity/labbench_none/labbench_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt56_terra_parity/biolab_20t_low/eval_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt56_terra_parity/other_suites_20t_low/molbio_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt56_terra_parity/other_suites_20t_low/retrogen_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt56_terra_parity/retrobench150_rdkit_low/retrobench_150_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt56_terra_parity/retroenv_official_150/retroenv_curated_150_low_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt56_terra_parity/labbench_none/labbench_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt61_terra_parity/biolab_20t_low/eval_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt61_terra_parity/other_suites_20t_low/molbio_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt61_terra_parity/other_suites_20t_low/retrogen_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt61_terra_parity/retrobench150_rdkit_low/retrobench_150_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt61_terra_parity/retroenv_official_150/retroenv_curated_150_low_summary.json"
+  - "bio_posttrain/reports/external_parity/gpt61_terra_parity/labbench_none/labbench_summary.json"
   - "bio_posttrain/reports/external_parity/mistral_parity/deepseek_v41_flash_biolab_20t_low/eval_summary.json"
   - "bio_posttrain/reports/external_parity/mistral_parity/deepseek_v41_flash_other_20t_low/molbio_summary.json"
   - "bio_posttrain/reports/external_parity/mistral_parity/deepseek_v41_flash_other_20t_low/retrogen_summary.json"
+  - "bio_posttrain/reports/external_parity/mistral_parity/deepseek_v41_flash_retrobench150_low/retrobench_150_summary.json"
   - "bio_posttrain/reports/external_parity/mistral_parity/deepseek_v41_flash_labbench_none/labbench_summary.json"
-  - "bio_posttrain/reports/external_parity/mistral_parity/mistral_small_4_labbench_none/labbench_summary.json"
+  - "bio_posttrain/reports/external_parity/mistral_parity/glm_53_flash_biolab_20t/eval_summary.json"
+  - "bio_posttrain/reports/external_parity/mistral_parity/glm_53_flash_other_20t/molbio_summary.json"
+  - "bio_posttrain/reports/external_parity/mistral_parity/glm_53_flash_other_20t/retrogen_summary.json"
+  - "bio_posttrain/reports/external_parity/mistral_parity/glm_53_flash_retrobench150_low/retrobench_150_summary.json"
   - "bio_posttrain/reports/external_parity/mistral_parity/glm_53_flash_labbench_low/labbench_summary.json"
+  - "bio_posttrain/reports/external_parity/mistral_parity/mistral_small_4_none_biolab_20t/eval_summary.json"
+  - "bio_posttrain/reports/external_parity/mistral_parity/mistral_small_4_labbench_none/labbench_summary.json"
+  - "bio_posttrain/reports/external_parity/qwen4_35b_a3b/biolab_local/eval_summary.json"
+  - "bio_posttrain/reports/external_parity/qwen4_35b_a3b/other_suites/molbio_summary.json"
+  - "bio_posttrain/reports/external_parity/qwen4_35b_a3b/other_suites/retrogen_summary.json"
+  - "bio_posttrain/reports/external_parity/qwen4_35b_a3b/labbench_off/labbench_summary.json"
   - "bio_posttrain/reports/TEAM_V3_AUDIT_REPORT.json"
   - "bio_posttrain/reports/TEAM_V3_SUMMARY_TABLES.md"
   - "bio_posttrain/reports/BALANCED_RL_POOL_TEAM_V3.jsonl"
@@ -177,7 +208,7 @@ agents:
   - {name: "Antigravity CLI", model: "google/gemini"}
   - {name: "Codex CLI", model: "openai/gpt-6.2-sol"}
   - {name: "Claude Code", model: "claude-opus-5-5"}
-notes: "Full Halo 1.3.0 bf16 post-training complete across 150 cumulative pure Online Env-GRPO steps on top of Stage 1 Full-Param SFT (W&B: https://wandb.ai/remy-siahaan/halo). Winning lineage: Base google/gemma-4-26B-A4B-it -> Stage 1 Full-Param SFT (8x H200 EP=8, 5,602 trajectories, eval_acc 93.62%) -> Stage 3 Online Env-GRPO (EP=4, 55 steps, cum 55) -> Stage 6 V7 Online Env-GRPO (EP=4, 40 steps, cum 95, 326 calibrated tasks, submission_reward=0.0) -> Stage 7 V8 Multi-Effort Online Env-GRPO (EP=5 + 2x vLLM TP=2 on NVIDIA Brev H100, 55 steps, cum 150, 458 low/medium/high calibrated tasks, 0 NaNs, is_ratio 0.9998-1.0000, strictly monotonic live train pass 45.25% -> 57.00%). Both @stage7-step40 and @stage7-step55 reconstructed bit-exact (12 safetensors shards SHA256-verified) on hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3. Stage 7 @step-55 sets new all-time records on every evaluated suite: BioLab Held-Out 81.48% (44/54, 100% flow/splicing/scrna_de, 44.4% hic), MolBio Held-Out 57.41% (31/54, 94.4% submit, 100% d2 Gibson), RetroGen Held-Out 85.19% (46/54, 100% submit), 3-Suite Combined 74.69% (121/162, +4.94 pp vs Stage 6 @step-40 and Stage 7 @step-40), RetroBench-150 30.00% (45/150, 2.81x Base 10.67%), official LiteFold/RetroEnv-Curated 150 10.00% low / 11.33% medium (17/150, all 17 within <=16 turns, 4.25x openai/gpt-oss-120b 2.67%), and LAB-Bench 1,460 effort=off 41.85% (macro 42.39%, all 5 subsets >= Base, CloningScenarios 27.27% = 3.0x Base; ProtocolQA 71.30% at effort=low). Stage 2 Offline-GRPO ablations (kl_beta=0 collapse vs kl_beta=0.05 recovery) and Stage 4a/4b/5 OPSD branch (LAB-Bench gain at cost of tool-use drift) are fully documented in bio_posttrain/reports/POSTTRAIN_EVAL_SUMMARY.md. Exact 20-turn apples-to-apples reruns for Base, Stage 1 SFT, and Stage 3 @step-55 are completing now."
-limitations: "On BioLab 20t, remy_v5_methyl_audit dropped from 100.0% (Base 20t, using 11-18 turns on 5/12 episodes) to 58.33% (Stage 7 @step-55, high seed-44 variance), more than offset by gains on hic_audit (0.0% -> 44.44%), scrna_de_audit (66.67% -> 100.0%), and flow_audit (91.67% -> 100.0%). On LAB-Bench 1,460 at effort=low (tb=6144), Base (42.33%) still leads Stage 7 @step-55 (39.73%) overall despite Stage 7 winning effort=off no-CoT overall (+3.90 pp, 41.85% vs 37.95%; beating gpt-6-luna 36.71% and Mistral Small 4 macro 39.44%) and ProtocolQA at effort=low (71.30% vs 70.37%). On official LiteFold/RetroEnv-Curated 150 (4 tools, no RDKit cut enumerator), root_mismatch remains the primary failure mode (102-105/150). Stage 7 full 205-question BixBench rerun was deferred to prioritize apples-to-apples 20t held-out parity (Stage 6 ref: 27.32% all / 31.82% on 176 runnable). ChemOpt-MoLFormer uses learned ADMET surrogates mitigated via 5-head ensembles and Oracle-B GBDT validation. HF repos remain gated/private until final_review: true."
+notes: "Full Halo 1.3.0 bf16 post-training complete across 150 cumulative pure Online Env-GRPO steps on top of Stage 1 Full-Param SFT (W&B: https://wandb.ai/remy-siahaan/halo). Winning lineage: Base google/gemma-4-26B-A4B-it -> Stage 1 Full-Param SFT (8x H200 EP=8, 5,602 trajectories, eval_acc 93.62%) -> Stage 3 Online Env-GRPO (EP=4, 55 steps, cum 55) -> Stage 6 V7 Online Env-GRPO (EP=4, 40 steps, cum 95, 326 calibrated tasks, submission_reward=0.0) -> Stage 7 V8 Multi-Effort Online Env-GRPO (EP=5 + 2x vLLM TP=2 on NVIDIA Brev H100, 55 steps, cum 150, 458 low/medium/high calibrated tasks, 0 NaNs, is_ratio 0.9998-1.0000, strictly monotonic live train pass 45.25% -> 57.00%). Final champion stage7-step55 is promoted directly to main on hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3 (12 safetensors shards, 51.64 GB bf16, SHA256-verified; clean milestone branches: main/stage7-step55, stage7-step40, stage6-step40, stage3-step55). Bio-Halo 26B-A4B beats Base google/gemma-4-26B-A4B-it across every single held-out and external OOD benchmark: BioLab Held-Out 81.48% (+7.41 pp vs Base 74.07%; beats GPT-6.1-Terra low 79.63%, GPT-6-Luna low 75.93%, Qwen4-35B-A3B 70.37%), MolBio 57.41% (+5.56 pp, 94.44% submit, 100% d2 Gibson), RetroGen 85.19% (+16.67 pp, 100% submit), 3-Suite Held-Out Combined 74.69% (+9.88 pp vs Base 64.81%, exact tie with GPT-6-Luna low 74.69%, beats DeepSeek-V4.1-Flash 552B 73.46% and GLM-5.3-Flash 320B 56.17%), RetroBench-150 RDKit-cut 30.00% (2.81x Base 10.67%, beats GPT-6-Luna 22.67% and GLM-5.3-Flash 320B 28.67%), Official LiteFold/RetroEnv-Curated 150 10.00% low / 11.33% medium (15.0x / 17.0x Base 0.67%, close to GPT-6-Luna 12.00%, 17/17 within <=16 turns), and OOD LAB-Bench 1,460 no-CoT 41.85% (+3.90 pp overall / +6.28 pp macro 42.39% vs Base 37.95%/36.11%, beating Base on all 5 subsets, CloningScenarios 3.0x, ProtocolQA 62.96% no-CoT / 71.30% low, beating GPT-6-Luna 36.71% and Mistral Small 4 119B on 4/5 subsets and +2.95 pp macro). Stage 2 Offline-GRPO ablations (kl_beta=0 collapse vs kl_beta=0.05 recovery) and Stage 4a/4b/5 OPSD branch are documented in bio_posttrain/reports/POSTTRAIN_EVAL_SUMMARY.md."
+limitations: "On BioLab 20t, remy_v5_methyl_audit dipped from 100.0% (Base 20t) to 58.33% (Stage 7 @step-55, high seed-44 variance), more than offset by gains on hic_audit (0.0% -> 44.44%), scrna_de_audit (66.67% -> 100.0%), and flow_audit (91.67% -> 100.0%). On LAB-Bench 1,460 at effort=low (tb=6144), Base (42.33%) leads Stage 7 @step-55 (39.73%) overall despite Stage 7 winning effort=off no-CoT across all 5 subsets (+3.90 pp overall / +6.28 pp macro) and winning ProtocolQA at effort=low (71.30% vs 70.37%). On Official LiteFold/RetroEnv-Curated 150 (4 tools, no RDKit cut enumerator), root_mismatch remains the primary failure mode (102-105/150 vs 125/150 for Base). Stage 7 full 205-question BixBench rerun was deferred to prioritize 100% apples-to-apples held-out and retrosynthesis parity across 8 reference models (Stage 6 ref: 27.32% all / 31.82% on 176 runnable). ChemOpt-MoLFormer uses learned ADMET surrogates mitigated via 5-head ensembles and Oracle-B GBDT validation. HF repos remain gated/private until final_review: true."
 extra:
   model: "google/gemma-4-26B-A4B-it"

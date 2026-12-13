@@ -1,0 +1,18 @@
+{
+  "suite": "retrogen_heldout",
+  "max_turns": 20,
+  "max_tokens": 8192,
+  "pass": 52,
+  "total": 54,
+  "pct": 96.3,
+  "submit_rate_pct": 100.0,
+  "by_family": {
+    "retro_green_constrained": 91.67,
+    "retro_green_multi_excl_hard": 100.0,
+    "retro_partner_blind_hard": 91.67,
+    "retro_reagent_partner": 100.0,
+    "retro_route_repair": 100.0
+  },
+  "elapsed_sec": 120.3,
+  "hf_job_id": "Codcordance/6b1ef3d1cc12545d6566fa2f"
+}

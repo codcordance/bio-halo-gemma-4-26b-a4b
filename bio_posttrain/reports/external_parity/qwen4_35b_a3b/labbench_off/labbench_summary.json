@@ -1,0 +1,45 @@
+{
+  "model": "qwen4-35b-a3b",
+  "seed": 42,
+  "total_items": 1460,
+  "overall_accuracy_pct": 44.04,
+  "macro_accuracy_pct": 42.93,
+  "elapsed_sec": 318.2,
+  "by_subset": {
+    "CloningScenarios": {
+      "n": 33,
+      "accuracy_pct": 36.36,
+      "precision_pct": 36.36,
+      "coverage_pct": 100.0,
+      "errors": 0
+    },
+    "ProtocolQA": {
+      "n": 108,
+      "accuracy_pct": 52.78,
+      "precision_pct": 57.58,
+      "coverage_pct": 91.67,
+      "errors": 0
+    },
+    "SeqQA": {
+      "n": 600,
+      "accuracy_pct": 53.0,
+      "precision_pct": 60.11,
+      "coverage_pct": 88.17,
+      "errors": 0
+    },
+    "LitQA2": {
+      "n": 199,
+      "accuracy_pct": 37.69,
+      "precision_pct": 41.21,
+      "coverage_pct": 91.46,
+      "errors": 0
+    },
+    "DbQA": {
+      "n": 520,
+      "accuracy_pct": 34.81,
+      "precision_pct": 37.47,
+      "coverage_pct": 92.88,
+      "errors": 0
+    }
+  }
+}

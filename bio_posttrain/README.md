@@ -1,77 +1,55 @@
-# Bio-Chem Multi-Turn Post-Training for `google/gemma-4-26B-A4B-it`
+# Bio-Halo 26B-A4B — Bio-Chem Multi-Turn Post-Training for `google/gemma-4-26B-A4B-it`
 
-- **Competition Track:** `ft-gemma` (White Circle Halo Competition, Dec 1–10, 2026)
-- **Base Model:** `google/gemma-4-26B-A4B-it`
+- **Competition Track:** `ft-gemma` (White Circle Halo Competition, Dec 1–13, 2026)
+- **Base Model:** `google/gemma-4-26B-A4B-it` (`26B` total / `4B` active MoE)
 - **Partner Tracks:** `modal`, `nebius`, `openrouter`, `white-circle`
-- **Team:** `@codcordance` (lead), `@thecolorblue`, `@ludocomito`
-- **Datasets & Oracles (HF):** [`hackhalogemmabio/halo-ft-gemma-bio-datasets`](https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets) *(private during development; public before cutoff)*
-- **Checkpoint Repos (HF):** [`hackhalogemmabio/gemma-4-26b-a4b-bio-halo`](https://huggingface.co/hackhalogemmabio/gemma-4-26b-a4b-bio-halo) (`main` = Stage 1 SFT `bf16`, `stage2b-offline-grpo-kl-lora` = Stage 2b KL Offline-GRPO LoRA) · [`Codcordance/gemma-4-26b-a4b-bio-halo-stage3`](https://huggingface.co/Codcordance/gemma-4-26b-a4b-bio-halo-stage3) (`e7460cd2b2` = Stage 3 Online Env-GRPO Full-Param `EP=4` `checkpoint-10`; *private during development, public before cutoff*)
-- **W&B Training & Eval Logs:** [`remy-siahaan/halo`](https://wandb.ai/remy-siahaan/halo) (Base, Stage 1 SFT, Stage 2a `kl=0` ablation, Stage 2b KL LoRA, Stage 2c KL Full-Param EP=8, **Stage 3 Online Env-GRPO EP=4 `0659c1ad`**)
-- **Full Comparative Report:** [`reports/POSTTRAIN_EVAL_SUMMARY.md`](reports/POSTTRAIN_EVAL_SUMMARY.md) ([JSON](reports/POSTTRAIN_EVAL_SUMMARY.json))
+- **Team:** `@codcordance` (lead), `@ludocomito`, `@thecolorblue`, `@Just1777`
+- **Champion Model (HF):** [`hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3`](https://huggingface.co/hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3) (`main` = `stage7-step55` final champion, `51.64 GB` full-param `bf16`; milestone branches: `stage7-step55`, `stage7-step40`, `stage6-step40`, `stage3-step55`)
+- **Stage 1 SFT Parent (HF):** [`hackhalogemmabio/gemma-4-26b-a4b-bio-halo`](https://huggingface.co/hackhalogemmabio/gemma-4-26b-a4b-bio-halo)
+- **Datasets & Oracles (HF):** [`hackhalogemmabio/halo-ft-gemma-bio-datasets`](https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets)
+- **W&B Training & Eval Logs:** [`remy-siahaan/halo`](https://wandb.ai/remy-siahaan/halo)
+- **Full Benchmark & Ablation Report:** [`reports/POSTTRAIN_EVAL_SUMMARY.md`](reports/POSTTRAIN_EVAL_SUMMARY.md) ([JSON](reports/POSTTRAIN_EVAL_SUMMARY.json))
 
 ## Project Goal
 
-Post-train **`google/gemma-4-26B-A4B-it`** with **Halo 1.3.0** to substantially improve multi-turn tool-use reasoning across verifiable computational biology and chemistry tasks spanning four complementary domains:
+Full-parameter `bf16` post-training of **`google/gemma-4-26B-A4B-it`** with **Halo 1.3.0** across four verifiable multi-turn scientific tool-use domains:
 
-1. **Generalist Multi-Omics & Bioinformatics Analysis (`envs/biolab/`, 48 families):** Procedural multi-file research capsules covering genomics/VCF, GWAS fine-mapping, 10x scRNA-seq, single-cell pseudotime, batch-confounded RNA-seq DE, phylogenetics & molecular clocks, viral recombination, CRISPR/MAGeCK & dual-sgRNA synthetic lethality, proteomics & phosphoproteomics KSEA, LC-MS metabolomics, DNA methylation clocks, and microbiome analysis. Agents operate inside a bash/Python/R/samtools/bedtools/bcftools workspace (`run_shell`, `submit_answer`). 100% synthetic, deterministic verification, 0% overlap with BixBench.
-2. **Organic Retrosynthesis & Route Generalizations (`envs/retrogen/`, 5 families):** Multi-step stock-grounded retrosynthesis (`retro_curriculum_1step`, `retro_curriculum_2step`) plus three original generalizations: broken-route diagnosis & repair (`retro_route_repair`), green-chemistry / excluded-stock constrained planning (`retro_green_constrained`), and missing coupling-partner completion (`retro_reagent_partner`). Agents interact with a 5-tool RDKit workbench (`inspect_molecule`, `check_stock`, `search_disconnections`, `validate_disconnection`, `emit_route`). Built strictly on the `train` split of `LiteFold/RetroEnv-Curated` with programmatic zero-contamination filtering against all `test` & `heldout` IDs and canonical SMILES.
-3. **Medicinal Chemistry Small-Molecule Lead Optimization (`envs/chemopt/`, 6 families):** Iterative multi-objective DMTA campaigns (`leadopt_herg_sol`, `cns_bbb_safety`, `detox_ames_cyp3a4`, `metab_shield_scaffoldhop`, `pareto_tri_admet`, `cns_herg_bbb`) using RDKit + 5-head MLP ensembles over `ibm/MoLFormer-XL-both-10pct` trained on official TDC scaffold splits, guarded by pessimistic ensemble bounds (`μ ± 0.5σ`), Mahalanobis OOD gating (`z ≤ 3.5`), and an independent Morgan-FP GBDT anti-reward-hacking validator (Oracle B: 79.9% agreement across 428 winning submissions).
-4. **Molecular & Synthetic Biology Sequence Design (`envs/molbio/`, 6 families):** Constrained DNA/RNA/peptide engineering (`pcr_primer_design`, `codon_optimization_cloning`, `amp_peptide_design`, `crispr_grna_hdr_design`, `sirna_knockdown_design`, `gibson_overhang_design`) inside a Biopython/NumPy/SciPy Python sandbox (`run_python`, 4-call `evaluate_design`, `submit_design`). 100% synthetic, deterministic biophysical verification.
+1. **BioLab Multi-Omics & Bioinformatics (`envs/biolab/`, 48 families):** Procedural multi-file research capsules (flow cytometry, DNA methylation clocks, Hi-C 3D chromatin, paired RNA splicing, scRNA-seq DE, GWAS, CRISPR/MAGeCK, proteomics, metabolomics) in a bash/Python/R/samtools/bedtools/bcftools sandbox (`run_shell`, `submit_answer`). 100% synthetic, deterministic verification, `0%` overlap with BixBench.
+2. **MolBio Synthetic Biology Design (`envs/molbio/`, 6 families):** Constrained DNA/RNA/peptide engineering (`pcr_primer_design`, `codon_optimization_cloning`, `amp_peptide_design`, `crispr_grna_hdr_design`, `sirna_knockdown_design`, `gibson_overhang_design`) in a Biopython/NumPy/SciPy sandbox (`run_python`, `evaluate_design`, `submit_design`).
+3. **RetroGen & Official-Tool RetroEnv Retrosynthesis (`envs/retrogen/`):** Stock-grounded multi-step retrosynthesis + route repair, green-chemistry / excluded-stock planning, and missing coupling-partner completion built strictly on the `train` split of `LiteFold/RetroEnv-Curated` (all `150` test targets & held-out SMILES blacklisted).
+4. **ChemOpt Lead Optimization (`envs/chemopt/`, 6 families):** Multi-objective DMTA campaigns using RDKit + 5-head `ibm/MoLFormer-XL-both-10pct` ADMET surrogates guarded by pessimistic bounds (`μ ± 0.5σ`), Mahalanobis OOD gating, and an independent Morgan-FP GBDT anti-reward-hacking validator (Oracle B).
 
-## Methodology & Training Pipeline
+## Winning Post-Training Lineage (`150` Cumulative Online RL Steps, Full-Param `bf16`)
 
-1. **Difficulty-Calibrated Multi-Turn Environments:** Rather than training on uncalibrated tasks where Gemma 4 gets 0% or 100% (zero GRPO gradient signal), we calibrate individual tasks at `pass@8` on **`google/gemma-4-26b-a4b-it`** using Halo 1.3.0's exact `gemma4-reasoning-effort.jinja` chat template and `gemma4` tool/reasoning parsers, targeting the **~50% (`3/8–5/8`)** core and **`25%–75%` (`2/8–6/8`)** GRPO band.
-2. **Multi-Platform Calibration & Trajectory Harvesting (Strict Cost-Priority Order):**
-   - **1. OpenRouter (USE FIRST until credits are exhausted):** Cheapest turnkey `pass@8` calibration for `google/gemma-4-26b-a4b-it` (`~$0.097/1M` tokens measured across 62.9M tokens), preserving Modal GPU credits for Halo training!
-   - **2. Nebius Token Factory (USE IN PARALLEL for Teacher Traces):** High-accuracy teacher rollouts (`deepseek-ai/DeepSeek-V4-Pro-0813`, 528 verified winning trajectories harvested so far) and synthetic task authoring at `$0` Modal cost. *(Note: Nebius Token Factory does not host Gemma 4 26B-A4B.)*
-   - **3. Modal (High-Saturation H200 vLLM + Training GPUs + Sandboxes):** Once OpenRouter credits are spent, run `calibration/serve_gemma4_vllm_modal.py` with **1–2 saturated H200s (`conc=128–192`, `max_inputs=256`)** — empirically benchmarked at **`5,684 out tok/s` (`$0.090/1M` tokens)** in `bf16` and **`1.64M` KV tokens (`50.2×` 32k reqs, 3× faster at `conc=32`)** in `fp8` (`reports/vllm_h200_benchmark.json`). Reserve the majority of Modal GPU credits for Halo 1.3.0 SFT + GRPO training (`bf16`) and L4 MoLFormer/CPU sandboxes.
-3. **Three-Stage Halo 1.3.0 Post-Training & White Circle Integrity Scoring:**
-   - **Stage 1 — Unified 4-Domain Kickstart SFT (`bf16`):** Train on `curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl` (`5,602` Arrow-safe, Gemma-4-Jinja-verified multi-turn traces: `3,503` on-policy Gemma 4 + `799` DeepSeek-V4-Pro teacher + `1,300` RetroEnv-SFT chemist traces) to lock in tool-use discipline across all 4 suites and break Gemma 4's `0/150` RetroBench cold-start.
-   - **Stage 2 — Offline-GRPO + White Circle Policy Scoring (`bf16`):** Score our `1,002` calibrated `pass@8` groups (`7,219` completions in `curated_v3/BIO_OFFLINE_GRPO_TEAM_V3.jsonl`) with our 5 scientific-integrity White Circle policies (`recipes/whitecircle/policies.json` via `whitehalo run score-offline-grpo`), blend `0.80 × verifier_reward + 0.20 × whitecircle_integrity` (`blend_whitecircle_rewards.py`), and run Halo 1.3.0 Offline-GRPO (`loss_type: dapo`, `advantage_method: quantile_norm`).
-   - **Stage 3 — Iterative On-Policy / Online Env-GRPO & 3-Seed Held-Out + External Benchmarks:** Run a fresh on-policy rollout round (or Halo Online Env-GRPO) from the Stage 1/2 checkpoint and evaluate on our strictly held-out 72-task 3-seed manifest (`eval/run_heldout_eval.py`) plus external BixBench (`205` tasks, base `30.24%`), RetroBench (`150` test targets, base `0/150`), and LAB-Bench.
+1. **Stage 1 — Unified 4-Domain Full-Param SFT (`8× H200 EP=8` on Modal):** `5,602` contamination-audited multi-turn trajectories (`curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl`, `eval_acc 93.62%`), plus White Circle scientific-integrity audit across `1,002` Offline-GRPO groups (`7,219` completions, `5` custom policies, `0` errors).
+2. **Stage 3 — Online Env-GRPO (`EP=4`, `55` steps on HF Jobs `h200x8`):** Native Ray `BioChemEnvironment` (`training/halo_bio_env.py`) with double-venv `vLLM 0.32.0` + Halo `EP=4` (`0.017 nats` NCCL parity).
+3. **Stage 6 — V7 Pure Online Env-GRPO (`EP=4`, `40` steps, cum `95` on Modal):** `326` `pass@8`-calibrated tasks in the `2/8–5/8` learning band, `submission_reward=0.0` (eliminating reward hacking).
+4. **Stage 7 — V8 Multi-Effort Online Env-GRPO (`EP=5` + `2× vLLM TP=2`, `55` steps, cum `150` on NVIDIA Brev `H100`):** `458` multi-effort (`low`/`medium`/`high` thinking budget) calibrated tasks across BioLab, MolBio, RetroGen, official-tool RetroEnv, LAB-Reasoning, and BixNotebook (`0` NaNs, `is_ratio 0.9998–1.0000`, strictly monotonic live train pass `45.25% → 57.00%`).
 
-## Post-Training Results Summary ([`reports/POSTTRAIN_EVAL_SUMMARY.md`](reports/POSTTRAIN_EVAL_SUMMARY.md))
+*(Ablations — Stage 2a `kl_beta=0` collapse vs Stage 2b/2c `kl_beta=0.05` recovery, and Stage 4a/4b/5 OPSD branch — are fully documented in [`reports/POSTTRAIN_EVAL_SUMMARY.md`](reports/POSTTRAIN_EVAL_SUMMARY.md).)*
 
-| Benchmark | Base | Stage 1 SFT (`8×H200 EP=8`) | Stage 2a (`kl=0` ablation) | **Stage 2b KL LoRA (`4×H200`)** | Stage 2c KL Full-Param (`8×H200 EP=8`) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| **BioLab Held-Out (Primary, 3-seed, 54 eps)** | 35.19% | 53.70% (`+18.52 pp`) | 0.00% *(collapsed)* | **55.56% (`+20.37 pp`)** | 53.70% (`+18.52 pp`; `methyl 83.3%`) |
-| **MolBio Held-Out (18×3 = 54 eps)** | 37.04% | **44.44% (`+7.41 pp`)** | — | 40.74% (`+3.70 pp`) | 42.59% (`+5.56 pp`; `d2 Gibson 83.3%`) |
-| **RetroGen Held-Out (18×3 = 54 eps)** | 53.70% | **79.63% (`+25.93 pp`)** | — | **79.63% (`+25.93 pp`)** | 77.78% (`+24.07 pp`) |
-| **3-Suite Bio/Mol/Retro Combined (162 eps)** | 41.98% | **59.26% (`+17.28 pp`)** | — | 58.64% (`+16.67 pp`) | 58.02% (`+16.05 pp`) |
-| **ChemOpt v3 Held-Out (18×3 = 54 eps)** | **51.85%** | 44.44% *(prec `58.5%`)* | — | 40.74% | — |
-| **RetroBench-150 Official Test (`LiteFold`)** | 2.00% (`3/150`) | 10.67% (`16/150`, `5.33×`) | — | **11.33% (`17/150`, `5.67×`)** | 9.33% (`14/150`, `4.67×`) |
-| **LAB-Bench OOD (1,460 Qs, overall / macro)** | 37.95% / 36.11% | **39.45% / 38.45%** | — | 38.15% / 37.91% | 37.74% / 38.04% (`Cloning 21.2%`) |
-| **BixBench OOD (Full `205/205` / `submit` prec)** | **31.22% clean** (`30.24%` raw) / `49.5%` | — | — | `20.34%` *(59 pre-fix)* / `60.0%` | `26.83%` (`55/205`) / **`58.3%`** *(rate `35.1%`)* |
+## Main Benchmark Results (100% Apples-to-Apples Parity)
 
-- **Stage 3 Online Env-GRPO (`EP=4`, HF Jobs `h200x8`, Run `0659c1ad`):** Native Ray `BioChemEnvironment` (`training/halo_bio_env.py`) + single-container double-venv (`vLLM 0.32.0` TP=2 on GPUs 4–7, Halo EP=4 `AdamWBF16` on GPUs 0–3, `0.017 nats` NCCL parity) trained 30 steps (`1,920` live episodes) from Stage 1 SFT — lifting stratified BioLab/MolBio/RetroGen eval from `57.58%` (Step 0 SFT) → **`64.10%` (`+6.52 pp`, Step 10 on HF)** → **`66.67%` (`+9.09 pp` peak, Step 20)** while boosting `submitted_via_tool` (`72.73% → 79.49%`) and improving all 3 domains monotonically across training deciles (`reports/stage3_env_grpo_metrics.json`; turnkey teammate continuation in `training/hf_jobs/README.md`).
-- **White Circle Offline Scoring:** `1,002/1,002` groups (`7,219/7,219` completions) scored across 5 custom scientific-integrity policies with `0` errors (`97` flagged = `1.34%`: 60 repetitive loops, 23 fabricated/uncomputed, 13 false verification claims, 8 skipped QC; [`reports/WHITE_CIRCLE_OFFLINE_SCORING_REPORT.json`](reports/WHITE_CIRCLE_OFFLINE_SCORING_REPORT.json)).
-- **Key Offline-GRPO Finding:** Running Offline-GRPO from Stage 1 SFT over Base-sampled rollouts with `kl_beta=0.0` causes multi-turn collapse (Stage 2a, `0/54` BioLab, `grad_norm` spike to `128.8`); enabling KL anchoring (`kl_beta=0.05`, `min_log_prob=-1.5/-1.6`, `max_grad_norm=0.5`, conservative LR) completely stabilizes both LoRA (Stage 2b) and Full-Param `8× H200 EP=8` (Stage 2c).
+| Model | Params (Active) | BioLab (54) | MolBio (54) | RetroGen (54) | **3-Suite Held-Out** | ┃ | RetroBench-150 (RDKit-cut) | Official RetroEnv-150 | LAB-Bench 1,460 (no-CoT) |
+|---|---:|---:|---:|---:|---:|:-:|---:|---:|---:|
+| **Bio-Halo 26B-A4B (Ours)** | **26B (4B)** | **81.48%** | **57.41%** | **85.19%** | **74.69%** | ┃ | **30.00%** | **10.00%** *(11.33% med)* | **41.85%** *(42.39% mac)* |
+| Base Gemma-4-26B-A4B-it | 26B (4B) | 74.07% | 51.85% | 68.52% | 64.81% | ┃ | 10.67% | 0.67% | 37.95% *(36.11% mac)* |
+| *Δ vs. Base* | — | *+7.41 pp* | *+5.56 pp* | *+16.67 pp* | ***+9.88 pp*** | ┃ | ***2.81×*** | ***15.0×*** | ***+3.90 pp*** |
+| Qwen4-35B-A3B | 35B (3B) | 70.37% | 85.19% | 96.30% | 83.95% | ┃ | *(finalizing)* | *(finalizing)* | 44.04% *(42.93% mac)* |
+| GLM-5.3-Flash | 320B (18B) | 24.07% | 62.96% | 81.48% | 56.17% | ┃ | 28.67% | 0.67%\* | 47.12%\* *(44.24% mac)* |
+| DeepSeek-V4.1-Flash | 552B (16B) | 38.89% | 90.74% | 90.74% | 73.46% | ┃ | 51.33% | 25.33%\* | 49.11% *(49.88% mac)* |
+| GPT-6-Luna (`low`) | Closed | 75.93% | 59.26% | 88.89% | 74.69% | ┃ | 22.67% | 12.00% | 36.71% *(35.56% mac)* |
+| GPT-5.6-Terra (`low`) | Closed | 96.30% | 79.63% | 96.30% | 90.74% | ┃ | 39.33% | 36.67% | 52.88% *(53.33% mac)* |
+| GPT-6.1-Terra (`low`) | Closed | 79.63% | 94.44% | 100.00% | 91.36% | ┃ | 54.00% | 62.00% | 54.86% *(59.26% mac)* |
 
-## Current Calibration & Unified Team Status (`reports/TEAM_V3_AUDIT_REPORT.json`, HF `curated_v3/`)
-
-| Domain | All Calibrated | `2–6/8` Band | **Balanced RL Pool** | On-Policy SFT | Teacher SFT | **Kickstart SFT** | **Offline-GRPO Groups (Completions)** |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **BioLab** (`envs/biolab/`, Rémy v1–v7) | 1,075 | 791 | **348** | 1,125 | 388 | **1,513** | **429** (3,194) |
-| **MolBio** (`envs/molbio/`, Rémy v1–v6) | 357 | 200 | **184** | 651 | 44 | **695** | **222** (1,550) |
-| **RetroGen** (`envs/retrogen/`, Ludo hardened) | 516 | 187 | **140** | 934 | 330 | **2,564** | **170** (1,051) |
-| **ChemOpt** (`envs/chemopt/`, Brad v3 Oracle-B) | 225 | 157 | **91** | 793 | 37 | **830** | **181** (1,424) |
-| **Total (Unified 3-Teammate `curated_v3/`)** | **2,173** | **1,335** (`850` core) | **763** | **3,503** | **799** | **5,602** | **1,002** (**7,219**) |
-
-- **Audits & Hygiene (`curated_v3/`):** `0` held-out violations (`seed >= 90000`, `lead_idx >= 150`, `task_idx >= 180`, `eval_only`) · `0` Brad `harvest`/`marginal` or unreliable ChemOpt families (`cns_bbb_safety`, `cns_herg_bbb`, `pareto_tri_admet`) · `0` double-user turns · `0` FINAL-TURN nudges or SyntaxError/EOFError in SFT · `100%` Arrow-safe OpenAI wire-form `arguments` & `tools` live-verified against `gemma4-reasoning-effort.jinja` (including the Offline-GRPO prefix invariant) · `0` BixBench/RetroEnv test overlap · `0` secrets.
+*\*GLM-5.3-Flash LAB-Bench evaluated at lowest supported effort `low` (`none` unsupported on Mistral API); DeepSeek/GLM Official RetroEnv-150 from Nebius reference harness.*
 
 ## Directory Layout
 
-- `envs/` — Portable environment generators and Modal calibration runners (`biolab/`, `retrogen/`, `chemopt/`, `molbio/`).
-- `calibration/` — Gemma 4 vLLM Modal server, live calibration tally (`tally_calibrated_envs.py`), Halo dataset assembler (`assemble_and_audit_datasets.py`), and unified 3-teammate `curated_v3` builder (`build_curated_team_v3.py`).
-- `reports/` — Final post-training & benchmark report (`POSTTRAIN_EVAL_SUMMARY.{md,json}`), White Circle scoring report (`WHITE_CIRCLE_OFFLINE_SCORING_REPORT.json`), Halo training metrics (`stage1_sft_metrics.json`, `stage2*_metrics.json`), unified team audit (`TEAM_V3_AUDIT_REPORT.json`, `TEAM_V3_SUMMARY_TABLES.md`, `BALANCED_RL_POOL_TEAM_V3.jsonl`), prior v1/v2 audit reports, and H200 vLLM FP8/saturation benchmark (`vllm_h200_benchmark.json`).
-- `training/` — Modal Halo 1.3.0 SFT/Offline-GRPO launcher (`run_halo_modal.py`), native Halo 1.3.0 multi-domain Online Env-GRPO environment (`halo_bio_env.py`, `run_env_grpo_bio.py`, `build_env_grpo_dataset.py`, `test_bio_env_cpu.py`), and reproducible HF Jobs `h200x8`/`h200` training & eval scripts (`hf_jobs/`).
-- `recipes/` — Halo 1.3.0 `bf16` SFT, Offline-GRPO, and Online Env-GRPO YAML recipes, recipe validator (`validate_recipes.py`), plus `recipes/whitecircle/` scientific-integrity policies and offline reward-blending pipeline.
-- `eval/` — Reproducible 3-seed evaluation scripts comparing base `google/gemma-4-26B-A4B-it` vs post-trained checkpoints.
-- `AGENTS.md` — Team & coding-agent coordination rules, disjoint seed/offset/branch lanes, and environment-hardening playbook.
-
-## Third-Party Materials
-
-- `ibm/MoLFormer-XL-both-10pct` (Apache-2.0)
-- TDC ADMET datasets via `scikit-fingerprints`: `TDC_herg_karim`, `TDC_solubility_aqsoldb`, `TDC_bbb_martins`, `TDC_ames`, `TDC_cyp3a4_veith`, `TDC_hlm`
-- `LiteFold/RetroEnv-Curated` (`train` split, PaRoutes stock leaves, visible patent templates)
-- `AdithyaSK/RetroEnv-SFT` (`chemist/train.jsonl`, filtered against all test/heldout splits)
+- `envs/` — Verifiable multi-turn environments (`biolab/`, `molbio/`, `retrogen/`, `chemopt/`).
+- `calibration/` — `pass@8` calibration & contamination-audited dataset builders (`curated_v3`, `stage7_curriculum_v8`).
+- `recipes/` — Halo 1.3.0 `bf16` SFT, Offline-GRPO, Online Env-GRPO YAML configs + `recipes/whitecircle/` scientific-integrity policies.
+- `training/` — Halo 1.3.0 native Ray `BioChemEnvironment`, Modal/HF Jobs/Brev training & evaluation runners.
+- `eval/` — Reproducible 3-seed held-out (`run_heldout_eval.py`), `LAB-Bench` (`run_labbench_eval.py`), and OpenAI `/v1/responses` parity harness (`openai_responses_compat.py`).
+- `reports/` — Full comparative metrics (`POSTTRAIN_EVAL_SUMMARY.{md,json}`), White Circle audit report, HF model/dataset cards, and all raw `eval_summary.json` / `rows.jsonl` artifacts.
+- `trajectories/` — Secret-scrubbed agent session logs (`trajectories_remy.tar.gz`).
