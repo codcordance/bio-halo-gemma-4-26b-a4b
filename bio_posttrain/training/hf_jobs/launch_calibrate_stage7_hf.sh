@@ -8,7 +8,7 @@ set -euo pipefail
 #   bash bio_posttrain/training/hf_jobs/launch_calibrate_stage7_hf.sh \
 #     --num-shards 3 --timeout 210m --hf-subdir stage7_calibration_v8
 
-MODEL_REPO="hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3"
+MODEL_REPO="hackhalogemmabio/bio-halo-gemma-4-26b-a4b"
 MODEL_REV="stage6-step40"
 CANDIDATES_PATH="/data/stage7_candidates/candidates_stage7_v8.jsonl"
 HF_SUBDIR="stage7_calibration_v8"

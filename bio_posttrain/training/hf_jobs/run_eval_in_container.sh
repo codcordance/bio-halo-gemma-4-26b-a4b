@@ -15,7 +15,7 @@ set -euo pipefail
 export HF_HUB_ENABLE_HF_TRANSFER=1
 export TOKENIZERS_PARALLELISM=false
 
-MODEL_REPO="${MODEL_REPO:-Codcordance/gemma-4-26b-a4b-bio-halo-stage3}"
+MODEL_REPO="${MODEL_REPO:-hackhalogemmabio/bio-halo-gemma-4-26b-a4b}"
 MODEL_REV="${MODEL_REV:-main}"
 MODEL_DIR="${MODEL_DIR:-/tmp/eval_model_local}"
 SERVED_NAME="${SERVED_NAME:-gemma4-bio-stage3-env-grpo}"

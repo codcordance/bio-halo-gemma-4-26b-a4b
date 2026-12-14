@@ -251,7 +251,7 @@ def run_stage4b_8x(
     # Ensure tokenizer files exist (fallback to Stage 3 cached snapshot if save_only_model omitted anything)
     if not (local_model / "tokenizer.json").exists():
         from transformers import AutoTokenizer
-        tok = AutoTokenizer.from_pretrained("hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3", revision="step-55")
+        tok = AutoTokenizer.from_pretrained("hackhalogemmabio/bio-halo-gemma-4-26b-a4b", revision="step-55")
         tok.save_pretrained(str(local_model))
     print(f"Model copied to NVMe in {time.monotonic()-t_cp:.1f}s", flush=True)
 
@@ -426,7 +426,7 @@ def run_stage4b_8x(
     secrets=[hf_secret],
 )
 def pull_hf_checkpoint(
-    repo_id: str = "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3",
+    repo_id: str = "hackhalogemmabio/bio-halo-gemma-4-26b-a4b",
     revision: str = "stage4b-step5",
     dest_dir: str = "/data/checkpoints/stage4b-step5",
 ) -> dict:
@@ -475,7 +475,7 @@ def pull_hf_checkpoint(
 )
 def push_hf_checkpoint(
     src_dir: str,
-    repo_id: str = "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3",
+    repo_id: str = "hackhalogemmabio/bio-halo-gemma-4-26b-a4b",
     branch_and_tag: str = "stage5-final",
 ) -> dict:
     """CPU-only ($0.02): push a clean model-only checkpoint to consolidated public gated HF repo with minimal README."""
@@ -530,7 +530,7 @@ def main(
     eval_steps: int = 0,
     learning_rate: float = 4.5e-7,
     seed: int = 342,
-    repo_id: str = "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3",
+    repo_id: str = "hackhalogemmabio/bio-halo-gemma-4-26b-a4b",
     revision: str = "stage4b-step5",
     dest_dir: str = "/data/checkpoints/stage4b-step5",
     branch_and_tag: str = "stage5-final",

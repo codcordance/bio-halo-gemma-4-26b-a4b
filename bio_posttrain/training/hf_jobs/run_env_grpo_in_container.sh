@@ -15,12 +15,12 @@ export TOKENIZERS_PARALLELISM=false
 
 CODE_SRC="${CODE_SRC:-/data/hf_jobs_code/bio_posttrain}"
 VLLM_TARBALL="${VLLM_TARBALL:-/data/hf_jobs_cache/vllm_0320_halo_venv.tar.gz}"
-MODEL_REPO="${MODEL_REPO:-hackhalogemmabio/gemma-4-26b-a4b-bio-halo}"
+MODEL_REPO="${MODEL_REPO:-hackhalogemmabio/bio-halo-gemma-4-26b-a4b}"
 MODEL_REV="${MODEL_REV:-main}"
 MODEL_DIR="${MODEL_DIR:-/tmp/stage1_local}"
 RECIPE="${RECIPE:-/workspace/bio_posttrain/recipes/stage3_env_grpo_gemma4_26b_biochem_ep4.yaml}"
 OUT_DIR="${OUT_DIR:-/tmp/checkpoints/stage3-env-grpo-biochem-ep4}"
-HF_OUT_REPO="${HF_OUT_REPO:-hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3}"
+HF_OUT_REPO="${HF_OUT_REPO:-hackhalogemmabio/bio-halo-gemma-4-26b-a4b}"
 HF_OUT_BRANCH="${HF_OUT_BRANCH:-main}"
 EXTRA_ARGS=("$@")
 

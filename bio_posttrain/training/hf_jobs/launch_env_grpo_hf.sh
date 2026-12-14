@@ -15,7 +15,7 @@ set -euo pipefail
 #   MODEL_HF_TOKEN="<read_token_for_codcordance>" \
 #   bash bio_posttrain/training/hf_jobs/launch_env_grpo_hf.sh \
 #     --mode train \
-#     --model-repo Codcordance/gemma-4-26b-a4b-bio-halo-stage3 \
+#     --model-repo hackhalogemmabio/bio-halo-gemma-4-26b-a4b \
 #     --out-repo <LUDO_HF_USER>/gemma-4-26b-a4b-bio-halo-stage3-cont \
 #     --max-steps 35 --save-steps 10 --eval-steps 10 --timeout 180m
 #
@@ -33,7 +33,7 @@ SAVE_STEPS="10"
 EVAL_STEPS="10"
 TIMEOUT=""
 FLAVOR="h200x8"
-MODEL_REPO="${MODEL_REPO:-hackhalogemmabio/gemma-4-26b-a4b-bio-halo}"
+MODEL_REPO="${MODEL_REPO:-hackhalogemmabio/bio-halo-gemma-4-26b-a4b}"
 MODEL_REV="${MODEL_REV:-main}"
 HF_OUT_REPO=""
 HF_OUT_BRANCH="main"
@@ -93,7 +93,7 @@ else
   MAX_STEPS="${MAX_STEPS:-30}"
   TIMEOUT="${TIMEOUT:-155m}"
   JOB_NAME="stage3-env-grpo-biochem-ep4"
-  HF_OUT_REPO="${HF_OUT_REPO:-hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3}"
+  HF_OUT_REPO="${HF_OUT_REPO:-hackhalogemmabio/bio-halo-gemma-4-26b-a4b}"
   SKIP_UPLOAD_ENV="0"
   EXTRA_TRAINER_ARGS+=(--max_steps="${MAX_STEPS}" --save_steps="${SAVE_STEPS}" --eval_steps="${EVAL_STEPS}")
 fi

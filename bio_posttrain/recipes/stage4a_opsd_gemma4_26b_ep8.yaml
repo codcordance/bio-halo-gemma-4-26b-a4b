@@ -1,5 +1,5 @@
 # Stage 4a — Privileged-Context Self-Distillation (OPSD / SDPG) for Scientific Knowledge Injection
-# Base checkpoint: Stage 3 Online Env-GRPO @step-55 (`hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3@step-55`)
+# Base checkpoint: Stage 3 Online Env-GRPO @step-55 (`hackhalogemmabio/bio-halo-gemma-4-26b-a4b@step-55`)
 # Anchored with k3 KL (`reference_kl_coef: 0.05`) to `@step-55` so zero Stage 3 RL tool-use skills are forgotten!
 #
 # Based on Halo 1.3.0's verified Gemma 4 EP=8 self-distillation recipe
@@ -9,7 +9,7 @@
 #   torchrun --nproc_per_node=8 scripts/training/distillation/self_distill.py \
 #     bio_posttrain/recipes/stage4a_opsd_gemma4_26b_ep8.yaml
 
-model_name_or_path: hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3
+model_name_or_path: hackhalogemmabio/bio-halo-gemma-4-26b-a4b
 model_revision: step-55
 attn_implementation: sdpa
 moe_balancing: none

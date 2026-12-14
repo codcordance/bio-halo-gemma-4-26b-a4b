@@ -8,7 +8,7 @@ set -euo pipefail
 export HF_HUB_ENABLE_HF_TRANSFER=1
 export TOKENIZERS_PARALLELISM=false
 
-MODEL_REPO="${MODEL_REPO:-hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3}"
+MODEL_REPO="${MODEL_REPO:-hackhalogemmabio/bio-halo-gemma-4-26b-a4b}"
 MODEL_REV="${MODEL_REV:-stage6-step40}"
 MODEL_DIR="${MODEL_DIR:-/tmp/cal_model_local}"
 SERVED_NAME="${SERVED_NAME:-stage6-step40-cal}"

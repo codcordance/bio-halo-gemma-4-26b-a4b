@@ -41,7 +41,7 @@ Gated research checkpoint.
 
 def reconstruct_checkpoints(data_dir: Path, targets: list[str]) -> dict[str, Path]:
     tok = os.environ["HF_TOKEN"]
-    model_repo = "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3"
+    model_repo = "hackhalogemmabio/bio-halo-gemma-4-26b-a4b"
     data_repo = "hackhalogemmabio/halo-ft-gemma-bio-datasets"
 
     base_dir = data_dir / "checkpoints" / "stage6-step40"
@@ -101,7 +101,7 @@ def reconstruct_checkpoints(data_dir: Path, targets: list[str]) -> dict[str, Pat
     return {t: built[t] for t in targets}
 
 
-def publish_full_checkpoint(ckpt_dir: Path, branch: str, repo_id: str = "hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3") -> None:
+def publish_full_checkpoint(ckpt_dir: Path, branch: str, repo_id: str = "hackhalogemmabio/bio-halo-gemma-4-26b-a4b") -> None:
     os.environ["HF_HUB_DISABLE_XET"] = "1"
     api = HfApi(token=os.environ["HF_TOKEN"])
     api.create_branch(repo_id=repo_id, branch=branch, repo_type="model", exist_ok=True)

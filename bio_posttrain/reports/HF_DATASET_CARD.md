@@ -1,4 +1,5 @@
 ---
+license: apache-2.0
 tags:
   - white-circle-halo-competition
   - halo
@@ -12,8 +13,9 @@ tags:
 
 # Halo FT-Gemma Bio-Chem Post-Training Datasets & Calibrated RL Curriculums
 
-> **Built for the White Circle Halo Competition (`ft-gemma` track).**  
-> Team: `@codcordance` (lead), `@ludocomito`, `@thecolorblue`, `@Just1777`.
+> **Built for the White Circle Halo Competition (`ft-gemma` track) — used to post-train `google/gemma-4-26B-A4B-it` with Halo 1.3.0.**  
+> **Writeup:** [`https://huggingface.co/spaces/hackhalogemmabio/bio-halo`](https://huggingface.co/spaces/hackhalogemmabio/bio-halo) · **Model:** [`hackhalogemmabio/bio-halo-gemma-4-26b-a4b`](https://huggingface.co/hackhalogemmabio/bio-halo-gemma-4-26b-a4b) · **Code:** [`https://github.com/codcordance/halo`](https://github.com/codcordance/halo)  
+> **Team lead:** `@codcordance` (with `@ludocomito`, `@thecolorblue`, `@Just1777`).
 
 This dataset repository holds the audited SFT trajectories, White-Circle-scored Offline-GRPO groups, and `pass@8`-calibrated multi-turn Online Env-GRPO curricula used to post-train `google/gemma-4-26B-A4B-it` with **Halo 1.3.0** into our final champion **`hackhalogemmabio/bio-halo-gemma-4-26b-a4b@stage7-step55`**.
 

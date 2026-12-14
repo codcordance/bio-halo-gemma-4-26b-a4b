@@ -7,7 +7,7 @@ set -euo pipefail
 #
 # Usage:
 #   bash bio_posttrain/training/hf_jobs/launch_eval_hf.sh \
-#     --model-repo Codcordance/gemma-4-26b-a4b-bio-halo-stage3 \
+#     --model-repo hackhalogemmabio/bio-halo-gemma-4-26b-a4b \
 #     --run-tag stage3_env_grpo_step60 \
 #     --bix-suite bixbench59
 
@@ -44,7 +44,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-: "${MODEL_REPO:?--model-repo is required (e.g. Codcordance/gemma-4-26b-a4b-bio-halo-stage3)}"
+: "${MODEL_REPO:?--model-repo is required (e.g. hackhalogemmabio/bio-halo-gemma-4-26b-a4b)}"
 
 if [ -f "${HOME}/.env.bixbench" ]; then
   set -a

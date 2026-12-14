@@ -14,7 +14,7 @@ Entrypoints (via `modal run bio_posttrain/training/run_halo_modal.py --mode <mod
   - `grpo_4x` / `grpo_8x`: Run Halo 1.3.0 `scripts/training/grpo/offline.py` in `bf16` on 4x H200
                         (LoRA r=64) or 8x H200 (full-parameter EP=8).
   - `merge_push`:       Merge LoRA adapters (if `--is-lora`) via `scripts/after_training/merge_peft_adapters.py`
-                        and upload merged checkpoint to private HF `hackhalogemmabio/gemma-4-26b-a4b-bio-halo`.
+                        and upload merged checkpoint to private HF `hackhalogemmabio/bio-halo-gemma-4-26b-a4b`.
 """
 
 from __future__ import annotations
@@ -479,7 +479,7 @@ def merge_and_push_hf(
     merged_dir: str = "",
     base_model: str = "google/gemma-4-26B-A4B-it",
     is_lora: bool = False,
-    hf_repo_id: str = "hackhalogemmabio/gemma-4-26b-a4b-bio-halo",
+    hf_repo_id: str = "hackhalogemmabio/bio-halo-gemma-4-26b-a4b",
     hf_branch: str = "main",
     commit_message: str = "Upload Halo 1.3.0 checkpoint",
     push_to_hf: bool = True,
@@ -572,7 +572,7 @@ def merge_lora_cpu(
 def export_bf16_push_cpu(
     source_dir: str,
     out_bf16_dir: str,
-    hf_repo_id: str = "hackhalogemmabio/gemma-4-26b-a4b-bio-halo",
+    hf_repo_id: str = "hackhalogemmabio/bio-halo-gemma-4-26b-a4b",
     hf_branch: str = "main",
     reset_repo_private: bool = False,
     commit_message: str = "Upload clean bf16 Halo 1.3.0 checkpoint",
@@ -667,7 +667,7 @@ def export_bf16_push_cpu(
 )
 def pull_hf_cpu(
     local_dir: str,
-    hf_repo_id: str = "hackhalogemmabio/gemma-4-26b-a4b-bio-halo",
+    hf_repo_id: str = "hackhalogemmabio/bio-halo-gemma-4-26b-a4b",
     hf_branch: str = "main",
 ) -> dict:
     from huggingface_hub import snapshot_download
@@ -697,7 +697,7 @@ def pull_hf_cpu(
 )
 def push_hf_cpu(
     source_dir: str,
-    hf_repo_id: str = "hackhalogemmabio/gemma-4-26b-a4b-bio-halo",
+    hf_repo_id: str = "hackhalogemmabio/bio-halo-gemma-4-26b-a4b",
     hf_branch: str = "main",
     commit_message: str = "Upload Halo 1.3.0 checkpoint",
 ) -> dict:
@@ -821,7 +821,7 @@ def main(
     elif mode == "push_hf_cpu":
         res = push_hf_cpu.remote(
             source_dir=model_path or output_dir,
-            hf_repo_id=base_model if "/" in base_model and "gemma-4-26B-A4B-it" not in base_model else "hackhalogemmabio/gemma-4-26b-a4b-bio-halo",
+            hf_repo_id=base_model if "/" in base_model and "gemma-4-26B-A4B-it" not in base_model else "hackhalogemmabio/bio-halo-gemma-4-26b-a4b",
             hf_branch=hf_branch,
             commit_message=commit_message,
         )

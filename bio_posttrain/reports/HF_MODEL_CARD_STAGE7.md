@@ -15,8 +15,9 @@ license: gemma
 
 # Bio-Halo 26B-A4B (`google/gemma-4-26B-A4B-it` Post-Trained with Halo 1.3.0)
 
-> **Built for the White Circle Halo Competition (`ft-gemma` track).**  
-> Team: `@codcordance` (lead), `@ludocomito`, `@thecolorblue`, `@Just1777`.
+> **Built for the White Circle Halo Competition (`ft-gemma` track) — trained with Halo 1.3.0.**  
+> **Writeup:** [`https://huggingface.co/spaces/hackhalogemmabio/bio-halo`](https://huggingface.co/spaces/hackhalogemmabio/bio-halo) · **Code:** [`https://github.com/codcordance/halo`](https://github.com/codcordance/halo)  
+> **Team lead:** `@codcordance` (with `@ludocomito`, `@thecolorblue`, `@Just1777`).
 
 Full-parameter `bf16` post-training of **`google/gemma-4-26B-A4B-it`** (`26B` total / `4B` active MoE) using **Halo 1.3.0** (`hopper-1.3.0`) across verifiable multi-turn computational biology, synthetic biology, retrosynthesis, and scientific reasoning environments (`150` cumulative pure Online Env-GRPO steps on top of Stage 1 Full-Param SFT).
 

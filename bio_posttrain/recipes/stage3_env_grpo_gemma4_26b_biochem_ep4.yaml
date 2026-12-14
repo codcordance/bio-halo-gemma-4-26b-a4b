@@ -1,5 +1,5 @@
 # Stage 3 Online Environmental GRPO (Full-Param EP=4, bf16, Live White Circle Integrity) — google/gemma-4-26B-A4B-it
-# Initialized from Stage 1 SFT (`hackhalogemmabio/gemma-4-26b-a4b-bio-halo@main`).
+# Initialized from Stage 1 SFT (`hackhalogemmabio/bio-halo-gemma-4-26b-a4b@stage1-sft`).
 # Based on Halo 1.3.0's verified Gemma 4 full-EP4 environmental GRPO recipe
 # (`examples/grpo/environmental/gemma4/vllm/gemma4-26b-a4b-code-contests-full-ep4.yaml`).
 #

@@ -10,14 +10,14 @@ set -euo pipefail
 # Runs ON THE BREV HOST VM (which has Docker + NVIDIA Container Toolkit + 8x H200 + fast NVMe).
 # Pulls `public.ecr.aws/whitecircle/halo:hopper-1.3.0`, mounts workspace + /data, runs 2x TP=2 vLLM servers
 # on GPUs 4-7 + Halo EP=4 trainer on GPUs 0-3, and auto-pushes every `checkpoint-*` to our consolidated
-# manual-gated HF repo `hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3` under branch `stage7-step{N}`.
+# manual-gated HF repo `hackhalogemmabio/bio-halo-gemma-4-26b-a4b` under branch `stage7-step{N}`.
 
 : "${HF_TOKEN:?HF_TOKEN must be exported before running run_stage7_brev.sh}"
 
 HALO_IMAGE="${HALO_IMAGE:-public.ecr.aws/whitecircle/halo:hopper-1.3.0}"
 REPO_DIR="${REPO_DIR:-/opt/halo-private}"
 DATA_DIR="${DATA_DIR:-/mnt/stage7_data}"
-HF_MODEL_REPO="${HF_MODEL_REPO:-hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3}"
+HF_MODEL_REPO="${HF_MODEL_REPO:-hackhalogemmabio/bio-halo-gemma-4-26b-a4b}"
 HF_DATA_REPO="${HF_DATA_REPO:-hackhalogemmabio/halo-ft-gemma-bio-datasets}"
 HF_DELTA_REPO="${HF_DELTA_REPO:-${HF_MODEL_REPO}}"
 HF_DELTA_REPO_TYPE="${HF_DELTA_REPO_TYPE:-model}"
@@ -178,7 +178,7 @@ echo "Using VLLM_NCCL_SO=${VLLM_NCCL_SO}"
 
 # Ensure tokenizer files exist in MODEL_DIR (fallback to stage3 step-55 if save_only_model omitted any)
 if [ ! -f "${MODEL_DIR}/tokenizer.json" ]; then
-  python3 -c 'from transformers import AutoTokenizer; tok=AutoTokenizer.from_pretrained("hackhalogemmabio/gemma-4-26b-a4b-bio-halo-stage3", revision="step-55"); tok.save_pretrained("'"${MODEL_DIR}"'")'
+  python3 -c 'from transformers import AutoTokenizer; tok=AutoTokenizer.from_pretrained("hackhalogemmabio/bio-halo-gemma-4-26b-a4b", revision="step-55"); tok.save_pretrained("'"${MODEL_DIR}"'")'
 fi
 
 cleanup() {
