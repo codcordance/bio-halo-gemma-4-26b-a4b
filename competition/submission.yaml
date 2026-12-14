@@ -111,7 +111,7 @@ finetune:
     - "nebius: deepseek-ai/DeepSeek-V4-Pro-0813"
   eval_command: "python3 bio_posttrain/eval/run_heldout_eval.py --model hackhalogemmabio/bio-halo-gemma-4-26b-a4b --backend local --seeds 42,43,44 --max-turns 20 --max-tokens 8192 --concurrency 27 --output-dir /tmp/halo_biolab_eval"
   eval_data: "bio_posttrain/eval/heldout_manifest.py"
-  post: ""
+  post: "https://x.com/Just1_rbr/status/2132288151813063102"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
@@ -124,7 +124,7 @@ partner:
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
-final_review: false
+final_review: true
 trajectories:
   - "bio_posttrain/trajectories/trajectories_remy.tar.gz"
   - "https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets/resolve/main/trajectories/trajectories_thecolorblue.tar.gz"
