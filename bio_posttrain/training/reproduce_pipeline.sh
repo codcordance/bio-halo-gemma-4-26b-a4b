@@ -6,8 +6,8 @@ set -euo pipefail
 # White Circle Halo Competition (ft-gemma track, Halo 1.3.0 / hopper-1.3.0)
 #
 # Runs directly inside the public Halo 1.3.0 image (`halo:hopper-1.3.0`) on an
-# 8x H200 / 8x H100 (or 7x H100 with STAGE7_NPROC=5) node with internet download
-# access only (no private caches, no Docker-in-Docker, no HF uploads required).
+# 8x H200 / 8x H100 (or 7x H100 with STAGE7_NPROC=5) node with download-only
+# internet access (no private caches, no Docker-in-Docker, no HF/W&B logins).
 #
 # Environment knobs:
 #   WORK_DIR      : scratch directory for downloaded datasets & checkpoints
@@ -17,6 +17,8 @@ set -euo pipefail
 #                   or 7 (from HF @stage6-step40)  [default: 1]
 #   STAGE7_NPROC  : trainer GPUs for Stage 7 (5 on 7-GPU node, 6 on 8-GPU node)
 #                   [default: 6]
+#   DRY_RUN_YAML  : if set to 1, generate the patched stage YAMLs and exit
+#                   without downloading or training (for config verification)
 # ==============================================================================
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -25,18 +27,60 @@ cd "${REPO_ROOT}"
 WORK_DIR="${WORK_DIR:-${HALO_SCRATCH:-/tmp/bio_halo_repro}}"
 DATA_DIR="${WORK_DIR}/datasets"
 CKPT_DIR="${WORK_DIR}/checkpoints"
+CFG_DIR="${WORK_DIR}/configs"
 LOG_DIR="${WORK_DIR}/vllm_logs"
 START_STAGE="${START_STAGE:-1}"
 STAGE7_NPROC="${STAGE7_NPROC:-6}"
+DRY_RUN_YAML="${DRY_RUN_YAML:-0}"
 HF_DATA_REPO="hackhalogemmabio/halo-ft-gemma-bio-datasets"
 HF_MODEL_REPO="hackhalogemmabio/bio-halo-gemma-4-26b-a4b"
 
-mkdir -p "${DATA_DIR}" "${CKPT_DIR}" "${LOG_DIR}"
+mkdir -p "${DATA_DIR}" "${CKPT_DIR}" "${CFG_DIR}" "${LOG_DIR}"
 export PYTHONPATH="${REPO_ROOT}:${PYTHONPATH:-}"
 export TOKENIZERS_PARALLELISM=false
 export HF_HUB_ENABLE_HF_TRANSFER=1
 export DIST_NCCL_TIMEOUT_MINUTES=60
 export RETRO_CURATED_CACHE_DIR="${DATA_DIR}/retro_curated"
+export WANDB_MODE=disabled
+
+# Helper: patch a base Halo YAML into a standalone stage config (zero CLI overrides,
+# avoiding halo/configs/parser.py restrictions on list/union fields like `dataset`).
+patch_yaml() {
+  local src_yaml="$1" dst_yaml="$2" overrides_json="$3"
+  python3 - "$src_yaml" "$dst_yaml" "$overrides_json" <<'PY'
+import json, sys, yaml
+src, dst, raw = sys.argv[1], sys.argv[2], sys.argv[3]
+cfg = yaml.safe_load(open(src, encoding="utf-8"))
+ov = json.loads(raw)
+for k, v in ov.items():
+    if k == "environment_kwargs" and isinstance(v, dict):
+        cfg.setdefault("environment_kwargs", {}).update(v)
+    else:
+        cfg[k] = v
+with open(dst, "w", encoding="utf-8") as f:
+    yaml.safe_dump(cfg, f, sort_keys=False)
+PY
+}
+
+REPORT_TO="none"
+
+STAGE1_OUT="${CKPT_DIR}/stage1-sft"
+STAGE3_OUT="${CKPT_DIR}/stage3-env-grpo"
+STAGE6_OUT="${CKPT_DIR}/stage6-env-grpo"
+STAGE7_OUT="${CKPT_DIR}/stage7-env-grpo"
+
+if [ "${DRY_RUN_YAML}" = "1" ]; then
+  patch_yaml bio_posttrain/recipes/stage1_sft_gemma4_26b_ep8.yaml "${CFG_DIR}/stage1.yaml" \
+    "{\"dataset\": [\"${DATA_DIR}/curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl\"], \"seed\": 42, \"num_train_epochs\": 2.0, \"output_dir\": \"${STAGE1_OUT}\", \"report_to\": \"${REPORT_TO}\"}"
+  patch_yaml bio_posttrain/recipes/stage3_env_grpo_gemma4_26b_biochem_ep4.yaml "${CFG_DIR}/stage3.yaml" \
+    "{\"model_name_or_path\": \"${STAGE1_OUT}/checkpoint-138\", \"dataset\": [\"${WORK_DIR}/stage3_ds/train.jsonl\"], \"max_steps\": 55, \"save_steps\": 5, \"seed\": 42, \"output_dir\": \"${STAGE3_OUT}\", \"report_to\": \"${REPORT_TO}\", \"environment_kwargs\": {\"retrogen_cache_dir\": \"${DATA_DIR}/retrogen_cache\"}}"
+  patch_yaml bio_posttrain/recipes/stage6_env_grpo_gemma4_26b_v7_ep4.yaml "${CFG_DIR}/stage6.yaml" \
+    "{\"model_name_or_path\": \"${STAGE3_OUT}/checkpoint-55\", \"dataset\": [\"${DATA_DIR}/stage6_curriculum_v7/train_stage6_optA_326.jsonl\"], \"max_steps\": 40, \"save_steps\": 10, \"seed\": 601, \"output_dir\": \"${STAGE6_OUT}\", \"report_to\": \"${REPORT_TO}\", \"environment_kwargs\": {\"retrogen_cache_dir\": \"${DATA_DIR}/retrogen_cache\"}}"
+  patch_yaml bio_posttrain/recipes/stage7_env_grpo_gemma4_26b_v8_6train_2vllm.yaml "${CFG_DIR}/stage7.yaml" \
+    "{\"model_name_or_path\": \"${STAGE6_OUT}/checkpoint-40\", \"dataset\": [\"${DATA_DIR}/stage7_curriculum_v8/stage7_v8_all.jsonl\"], \"max_steps\": 55, \"save_steps\": 5, \"seed\": 701, \"output_dir\": \"${STAGE7_OUT}\", \"report_to\": \"${REPORT_TO}\", \"environment_kwargs\": {\"retrogen_cache_dir\": \"${DATA_DIR}/retrogen_cache\"}}"
+  echo "DRY_RUN_YAML=1 complete: generated ${CFG_DIR}/stage{1,3,6,7}.yaml"
+  exit 0
+fi
 
 echo "=== [0/4] Preparing public datasets, bio runtime packages, and vLLM 0.32.0 venv ==="
 
@@ -161,15 +205,11 @@ download_milestone() {
 # ------------------------------------------------------------------------------
 # Phase 1: Full-Parameter bf16 SFT (8x GPU EP=8, 2 epochs / 138 steps, seed=42)
 # ------------------------------------------------------------------------------
-STAGE1_OUT="${CKPT_DIR}/stage1-sft"
 if [ "${START_STAGE}" -le 1 ]; then
   echo "=== [1/4] Phase 1: Full-Parameter SFT (seed=42, 2 epochs) ==="
-  torchrun --nproc_per_node=8 scripts/training/sft.py \
-    bio_posttrain/recipes/stage1_sft_gemma4_26b_ep8.yaml \
-    --dataset "${DATA_DIR}/curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl" \
-    --seed 42 \
-    --num_train_epochs 2.0 \
-    --output_dir "${STAGE1_OUT}"
+  patch_yaml bio_posttrain/recipes/stage1_sft_gemma4_26b_ep8.yaml "${CFG_DIR}/stage1.yaml" \
+    "{\"dataset\": [\"${DATA_DIR}/curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl\"], \"seed\": 42, \"num_train_epochs\": 2.0, \"output_dir\": \"${STAGE1_OUT}\", \"report_to\": \"${REPORT_TO}\"}"
+  torchrun --nproc_per_node=8 scripts/training/sft.py "${CFG_DIR}/stage1.yaml"
   STAGE1_CKPT="$(ls -d "${STAGE1_OUT}"/checkpoint-* | sort -V | tail -n 1)"
 else
   STAGE1_CKPT="${CKPT_DIR}/hf-stage1-sft"
@@ -179,25 +219,20 @@ fi
 # ------------------------------------------------------------------------------
 # Phase 3: Online Env-GRPO (EP=4 on GPUs 0-3 + 2x TP=2 vLLM on GPUs 4-7, 55 steps, seed=42)
 # ------------------------------------------------------------------------------
-STAGE3_OUT="${CKPT_DIR}/stage3-env-grpo"
 if [ "${START_STAGE}" -le 3 ]; then
   echo "=== [2/4] Phase 3: Online Env-GRPO (55 steps, seed=42) ==="
   python3 bio_posttrain/training/build_env_grpo_dataset.py \
     --pool "${DATA_DIR}/curated_v3/BALANCED_RL_POOL_TEAM_V3.jsonl" \
     --output-dir "${WORK_DIR}/stage3_ds" \
     --seed 42
+  patch_yaml bio_posttrain/recipes/stage3_env_grpo_gemma4_26b_biochem_ep4.yaml "${CFG_DIR}/stage3.yaml" \
+    "{\"model_name_or_path\": \"${STAGE1_CKPT}\", \"dataset\": [\"${WORK_DIR}/stage3_ds/train.jsonl\"], \"max_steps\": 55, \"save_steps\": 5, \"seed\": 42, \"output_dir\": \"${STAGE3_OUT}\", \"report_to\": \"${REPORT_TO}\", \"environment_kwargs\": {\"retrogen_cache_dir\": \"${DATA_DIR}/retrogen_cache\"}}"
   launch_vllm "${STAGE1_CKPT}" "4,5" 8000 "${LOG_DIR}/stage3_vllm0.log"
   launch_vllm "${STAGE1_CKPT}" "6,7" 8001 "${LOG_DIR}/stage3_vllm1.log"
   wait_vllm 8000 "${LOG_DIR}/stage3_vllm0.log"
   wait_vllm 8001 "${LOG_DIR}/stage3_vllm1.log"
   CUDA_VISIBLE_DEVICES=0,1,2,3 torchrun --nproc_per_node=4 \
-    bio_posttrain/training/run_env_grpo_bio.py \
-    bio_posttrain/recipes/stage3_env_grpo_gemma4_26b_biochem_ep4.yaml \
-    --model_name_or_path "${STAGE1_CKPT}" \
-    --dataset "${WORK_DIR}/stage3_ds/train.jsonl" \
-    --max_steps 55 \
-    --seed 42 \
-    --output_dir "${STAGE3_OUT}"
+    bio_posttrain/training/run_env_grpo_bio.py "${CFG_DIR}/stage3.yaml"
   stop_vllm
   STAGE3_CKPT="${STAGE3_OUT}/checkpoint-55"
 else
@@ -208,21 +243,16 @@ fi
 # ------------------------------------------------------------------------------
 # Phase 6: Recalibrated Online Env-GRPO (EP=4 + 2x TP=2 vLLM, 40 steps, seed=601)
 # ------------------------------------------------------------------------------
-STAGE6_OUT="${CKPT_DIR}/stage6-env-grpo"
 if [ "${START_STAGE}" -le 6 ]; then
   echo "=== [3/4] Phase 6: Recalibrated Online Env-GRPO (40 steps, seed=601, cum 95) ==="
+  patch_yaml bio_posttrain/recipes/stage6_env_grpo_gemma4_26b_v7_ep4.yaml "${CFG_DIR}/stage6.yaml" \
+    "{\"model_name_or_path\": \"${STAGE3_CKPT}\", \"dataset\": [\"${DATA_DIR}/stage6_curriculum_v7/train_stage6_optA_326.jsonl\"], \"max_steps\": 40, \"save_steps\": 10, \"seed\": 601, \"output_dir\": \"${STAGE6_OUT}\", \"report_to\": \"${REPORT_TO}\", \"environment_kwargs\": {\"retrogen_cache_dir\": \"${DATA_DIR}/retrogen_cache\"}}"
   launch_vllm "${STAGE3_CKPT}" "4,5" 8000 "${LOG_DIR}/stage6_vllm0.log"
   launch_vllm "${STAGE3_CKPT}" "6,7" 8001 "${LOG_DIR}/stage6_vllm1.log"
   wait_vllm 8000 "${LOG_DIR}/stage6_vllm0.log"
   wait_vllm 8001 "${LOG_DIR}/stage6_vllm1.log"
   CUDA_VISIBLE_DEVICES=0,1,2,3 torchrun --nproc_per_node=4 \
-    bio_posttrain/training/run_env_grpo_bio.py \
-    bio_posttrain/recipes/stage6_env_grpo_gemma4_26b_v7_ep4.yaml \
-    --model_name_or_path "${STAGE3_CKPT}" \
-    --dataset "${DATA_DIR}/stage6_curriculum_v7/train_stage6_optA_326.jsonl" \
-    --max_steps 40 \
-    --seed 601 \
-    --output_dir "${STAGE6_OUT}"
+    bio_posttrain/training/run_env_grpo_bio.py "${CFG_DIR}/stage6.yaml"
   stop_vllm
   STAGE6_CKPT="${STAGE6_OUT}/checkpoint-40"
 else
@@ -233,7 +263,6 @@ fi
 # ------------------------------------------------------------------------------
 # Phase 7: Multi-Effort Online Env-GRPO (55 steps, seed=701, cum 150)
 # ------------------------------------------------------------------------------
-STAGE7_OUT="${CKPT_DIR}/stage7-env-grpo"
 echo "=== [4/4] Phase 7: Multi-Effort Online Env-GRPO (55 steps, seed=701, cum 150) ==="
 if [ "${STAGE7_NPROC}" -eq 5 ]; then
   TRAIN_GPUS="0,1,2,3,4"
@@ -242,16 +271,12 @@ else
   TRAIN_GPUS="0,1,2,3,4,5"
   VLLM_GPUS="6,7"
 fi
+patch_yaml bio_posttrain/recipes/stage7_env_grpo_gemma4_26b_v8_6train_2vllm.yaml "${CFG_DIR}/stage7.yaml" \
+  "{\"model_name_or_path\": \"${STAGE6_CKPT}\", \"dataset\": [\"${DATA_DIR}/stage7_curriculum_v8/stage7_v8_all.jsonl\"], \"max_steps\": 55, \"save_steps\": 5, \"seed\": 701, \"output_dir\": \"${STAGE7_OUT}\", \"report_to\": \"${REPORT_TO}\", \"environment_kwargs\": {\"retrogen_cache_dir\": \"${DATA_DIR}/retrogen_cache\"}}"
 launch_vllm "${STAGE6_CKPT}" "${VLLM_GPUS}" 8000 "${LOG_DIR}/stage7_vllm0.log"
 wait_vllm 8000 "${LOG_DIR}/stage7_vllm0.log"
 CUDA_VISIBLE_DEVICES="${TRAIN_GPUS}" torchrun --nproc_per_node="${STAGE7_NPROC}" \
-  bio_posttrain/training/run_env_grpo_bio.py \
-  bio_posttrain/recipes/stage7_env_grpo_gemma4_26b_v8_6train_2vllm.yaml \
-  --model_name_or_path "${STAGE6_CKPT}" \
-  --dataset "${DATA_DIR}/stage7_curriculum_v8/stage7_v8_all.jsonl" \
-  --max_steps 55 \
-  --seed 701 \
-  --output_dir "${STAGE7_OUT}"
+  bio_posttrain/training/run_env_grpo_bio.py "${CFG_DIR}/stage7.yaml"
 stop_vllm
 
 echo "=== Reproduction complete! Final checkpoint: ${STAGE7_OUT}/checkpoint-55 ==="
