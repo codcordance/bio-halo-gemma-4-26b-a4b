@@ -21,11 +21,15 @@ This dataset repository holds the audited SFT trajectories, White-Circle-scored 
 
 ## Contents
 
-- **`curated_v3/` (`0.72 GB`):** Stage 1 Full-Param SFT trajectory dataset (`5,602` zero-contamination audited multi-turn tool-use episodes across BioLab, MolBio, RetroGen, and ChemOpt) and White-Circle-scored Offline-GRPO dataset (`1,002` groups / `7,219` completions scored across 5 scientific-integrity policies).
-- **`stage7_curriculum_v8/`:** Final Stage 7 V8 multi-effort (`low` / `medium` / `high` thinking budgets) Online Env-GRPO curriculum (`458` empirically calibrated tasks in the `2/8–5/8` pass-rate band across BioLab, MolBio, RetroGen, official-tool RetroEnv, LAB-Reasoning, and BixNotebook).
-- **`stage7_calibration_v8/`, `stage7_calibration_v81/`, `stage7_candidates*/`:** Per-task `pass@8` calibration logs used to filter tasks strictly into the high-signal GRPO learning band.
-- **`stage4_curriculum_v4/`, `stage4_curriculum_v5/`, `stage4_opsd_v4*/`:** Intermediate curriculum and OPSD ablation datasets.
-- **`oracles/` (`0.05 GB`):** 5-head MoLFormer-XL ADMET surrogate weights and Morgan-FP GBDT Oracle-B validators for ChemOpt.
+- **`curated_v3/` (`722 MB`):** Stage 1 Full-Param SFT trajectory dataset (`COMBINED_KICKSTART_SFT_TEAM_V3.jsonl`, `5,602` zero-contamination audited multi-turn tool-use episodes across BioLab, MolBio, RetroGen, and ChemOpt), Stage 3 RL pool (`BALANCED_RL_POOL_TEAM_V3.jsonl`), and White-Circle-scored Offline-GRPO dataset (`BIO_OFFLINE_GRPO_TEAM_V3_WC_BLENDED.jsonl`, `1,002` groups / `7,219` completions scored across 5 scientific-integrity policies).
+- **`stage6_curriculum_v7/` (`3.4 MB`):** Stage 6 V7 Online Env-GRPO curriculum (`train_stage6_optA_326.jsonl`, `326` calibrated tasks + `eval_stratified_stage6.jsonl`, `27` internal eval tasks + `8,115` calibration rollouts).
+- **`stage7_curriculum_v8/` (`1.1 MB`):** Final Stage 7 V8 multi-effort (`low` / `medium` / `high` thinking budgets) Online Env-GRPO curriculum (`train_stage7_v8.jsonl`, `458` empirically calibrated tasks + `eval_stage7_v8_stratified.jsonl`, `33` eval tasks across BioLab, MolBio, RetroGen, official-tool RetroEnv, LAB-Reasoning, and BixNotebook).
+- **`stage7_calibration_*`, `stage7_candidates*` (`8.6 MB`):** Per-task multi-effort `pass@8` calibration logs and candidate pools used to filter Stage 7 tasks strictly into the high-signal GRPO learning band.
+- **`stage4_curriculum_v4/`, `stage4_curriculum_v5/`, `stage4_opsd_v4*/` (`27 MB`):** Intermediate curriculum and OPSD ablation datasets (`4,353` verified examples).
+- **`eval_sets/`, `hf_jobs_evals/`, `modal_evals/` (`2.9 MB`):** Held-out evaluation manifest (`heldout_manifest.py`) and logged multi-suite / OOD evaluation trajectories & summaries.
+- **`oracles/` (`49 MB`):** 5-head MoLFormer-XL ADMET surrogate weights and Morgan-FP GBDT Oracle-B validators for ChemOpt.
+- **`datasets/`, `curated_v2/`, `runs/` (`1.53 GB`):** Raw and intermediate calibration rollouts across all four bio-chem environments (`BioLab`, `MolBio`, `RetroGen`, `ChemOpt`).
+- **`trajectories/` (`5.5 MB`):** Sanitized coding-agent session trajectories (`trajectories_remy_dec1_13.tar.gz`, `trajectories_thecolorblue.tar.gz`, audited with `0` secrets).
 
 ## Contamination Audit
 
