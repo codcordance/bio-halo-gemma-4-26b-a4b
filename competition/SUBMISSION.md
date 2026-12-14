@@ -6,7 +6,7 @@
 
 - Track: `ft-gemma`
 - Model: `google/gemma-4-26B-A4B-it`
-- Best-use tracks: `modal`, `nebius`, `openrouter`, `white-circle`
+- Best-use tracks: `modal`, `baseten`, `nebius`, `openrouter`, `white-circle`
 - Team lead: `@codcordance` (with `@ludocomito`, `@thecolorblue`, `@Just1777`)
 - Branch of the public fork that holds the final code: `work`
 - Champion checkpoint: `hackhalogemmabio/bio-halo-gemma-4-26b-a4b` (`main` / `stage7-step55`, full `51.64 GB` `bf16` safetensors, `150` cumulative online RL steps)

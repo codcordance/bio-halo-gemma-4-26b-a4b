@@ -23,6 +23,7 @@ track: "ft-gemma"
 
 partner_tracks:
   - "modal"
+  - "baseten"
   - "nebius"
   - "openrouter"
   - "white-circle"
@@ -137,7 +138,7 @@ builds_on:
   - "https://huggingface.co/datasets/scikit-fingerprints/TDC_ames"
   - "https://huggingface.co/datasets/scikit-fingerprints/TDC_cyp3a4_veith"
   - "https://huggingface.co/datasets/scikit-fingerprints/TDC_hlm"
-writeup: ""
+writeup: "https://huggingface.co/spaces/hackhalogemmabio/bio-halo"
 artifacts:
   - "bio_posttrain/reports/POSTTRAIN_EVAL_SUMMARY.md"
   - "bio_posttrain/reports/POSTTRAIN_EVAL_SUMMARY.json"
