@@ -1,0 +1,135 @@
+{
+  "nemotron3_nano_base": {
+    "by_suite": {
+      "biolab_broad": {
+        "n_pass": 0,
+        "n_rollouts": 60,
+        "tasks": 20,
+        "modal_usd": 0.25173999999999996
+      },
+      "molbio_design_v2": {
+        "n_pass": 0,
+        "n_rollouts": 48,
+        "tasks": 16,
+        "modal_usd": 0.12814
+      },
+      "chemopt_molformer_v2": {
+        "n_pass": 13,
+        "n_rollouts": 54,
+        "tasks": 18,
+        "modal_usd": 1.20153
+      },
+      "retrogen": {
+        "n_pass": 5,
+        "n_rollouts": 60,
+        "tasks": 20,
+        "modal_usd": 0.19904
+      }
+    },
+    "by_family": {
+      "biolab_broad::capsule_gwas_finemap": {
+        "n_pass": 0,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "biolab_broad::capsule_10x_scrna_mt": {
+        "n_pass": 0,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "biolab_broad::capsule_somatic_vcf_bed": {
+        "n_pass": 0,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "biolab_broad::capsule_codon_dnds": {
+        "n_pass": 0,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "biolab_broad::capsule_phylo_clock": {
+        "n_pass": 0,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "molbio_design_v2::pcr_primer_design": {
+        "n_pass": 0,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "molbio_design_v2::codon_optimization_cloning": {
+        "n_pass": 0,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "molbio_design_v2::amp_peptide_design": {
+        "n_pass": 0,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "molbio_design_v2::crispr_grna_hdr_design": {
+        "n_pass": 0,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "chemopt_molformer_v2::leadopt_herg_sol": {
+        "n_pass": 7,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "chemopt_molformer_v2::cns_bbb_safety": {
+        "n_pass": 3,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "chemopt_molformer_v2::detox_ames_cyp3a4": {
+        "n_pass": 2,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "chemopt_molformer_v2::metab_shield_scaffoldhop": {
+        "n_pass": 0,
+        "n_rollouts": 6,
+        "tasks": 2
+      },
+      "chemopt_molformer_v2::pareto_tri_admet": {
+        "n_pass": 1,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "retrogen::retro_curriculum_1step": {
+        "n_pass": 1,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "retrogen::retro_curriculum_2step": {
+        "n_pass": 0,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "retrogen::retro_route_repair": {
+        "n_pass": 0,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "retrogen::retro_green_constrained": {
+        "n_pass": 1,
+        "n_rollouts": 12,
+        "tasks": 4
+      },
+      "retrogen::retro_reagent_partner": {
+        "n_pass": 3,
+        "n_rollouts": 12,
+        "tasks": 4
+      }
+    }
+  },
+  "gemma4_base": {
+    "by_suite": {},
+    "by_family": {}
+  },
+  "bio_posttrain": {
+    "by_suite": {},
+    "by_family": {}
+  }
+}
