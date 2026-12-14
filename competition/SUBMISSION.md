@@ -17,7 +17,7 @@
 
 We built four verifiable multi-turn biology and chemistry environments under `bio_posttrain/` (`BioLab` multi-omics audits, `MolBio` sequence design, `RetroGen` / `RetroEnv` retrosynthesis, and `ChemOpt` lead optimization) with programmatic contamination checks (`0` overlap against held-out/external tests), `pass@8`-calibrated task pools across `low`/`medium`/`high` reasoning efforts, and White Circle integrity scoring (`1,002` offline GRPO groups / `7,219` completions, plus a 150-trajectory Phase 6 audit).
 
-Using **Halo 1.3.0** (`bf16`, `hopper-1.3.0`, vLLM `0.32.0`, `gemma4-reasoning-effort.jinja`), we fine-tuned all parameters of `google/gemma-4-26B-A4B-it`: **Phase 1 SFT** (`8× H200 EP=8`, `5,602` traces, 2 epochs, `eval_acc 93.62%`) → **Phase 3 Online Env-GRPO** (`EP=4`, `55` steps) → **Phase 6 Online Env-GRPO** (`EP=4`, `40` steps, `326` recalibrated tasks, `submission_reward=0.0`, cum step `95`) → **Phase 7 Multi-Effort Online Env-GRPO** (`EP=5` + `2× vLLM TP=2` on NVIDIA Brev `H100`, `55` steps, `458` tasks, cum step `150`, `0` NaNs, live train pass `45.25% → 57.00%`).
+Using **Halo 1.3.0** (`bf16`, `hopper-1.3.0`, vLLM `0.32.0`, `gemma4-reasoning-effort.jinja`), we fine-tuned all parameters of `google/gemma-4-26B-A4B-it`: **Phase 1 SFT** (`8× H200 EP=8`, `5,602` traces, 2 epochs, `eval_acc 93.62%`) → **Phase 3 Online Env-GRPO** (`EP=4`, `55` steps) → **Phase 6 Online Env-GRPO** (`EP=4`, `40` steps, `326` recalibrated tasks, `submission_reward=0.0`, cum step `95`) → **Phase 7 Multi-Effort Online Env-GRPO** (`DP=5 FSDP2 ZeRO-3, EP=1` + `1× vLLM TP=2` on NVIDIA Brev `7× H100`, `55` steps, `491` rows / `test_size=0.067`, cum step `150`, `0` NaNs, block train pass `45.25% → 57.00%`).
 
 ## Result
 

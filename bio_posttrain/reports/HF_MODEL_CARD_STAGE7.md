@@ -27,7 +27,7 @@ The default **`main`** branch holds the final release weights (**`stage7-step55`
 
 | Branch | Phase | Cumulative Online RL Steps | Size | Notes |
 |---|---|---:|---:|---|
-| **`main`** / **`stage7-step55`** | Phase 7 · Multi-effort online GRPO (`EP=5`, 55 steps) | **150** | 51.64 GB | Final released weights |
+| **`main`** / **`stage7-step55`** | Phase 7 · Multi-effort online GRPO (`DP=5 FSDP2, EP=1`, 55 steps) | **150** | 51.64 GB | Final released weights |
 | `stage7-step40` | Phase 7 · intermediate checkpoint | 135 | 51.64 GB | Intermediate Phase 7 checkpoint |
 | `stage6-step40` | Phase 6 · Online GRPO (`EP=4`, 40 steps) | 95 | 51.64 GB | Parent of Phase 7 |
 | `stage3-step55` *(tag `step-55`)* | Phase 3 · Online GRPO (`EP=4`, 55 steps) | 55 | 51.64 GB | Parent of Phase 6 |

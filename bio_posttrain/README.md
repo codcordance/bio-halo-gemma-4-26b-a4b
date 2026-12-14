@@ -23,7 +23,7 @@ Full-parameter `bf16` post-training of **`google/gemma-4-26B-A4B-it`** with **Ha
 1. **Phase 1 — SFT (`8× H200 EP=8`, Modal):** `5,602` multi-turn traces (`curated_v3/COMBINED_KICKSTART_SFT_TEAM_V3.jsonl`, 2 epochs / 138 steps, `eval_acc 93.62%`).
 2. **Phase 3 — Online Env-GRPO (`EP=4`, 55 steps, HF Jobs `h200x8`):** Ray `BioChemEnvironment` (`training/halo_bio_env.py`) with `vLLM 0.32.0` + Halo `EP=4` (`636` train / `36` eval tasks).
 3. **Phase 6 — Recalibrated Online Env-GRPO (`EP=4`, 40 steps, cum `95`, Modal):** `326` tasks recalibrated on the Phase 3 checkpoint (`submission_reward=0.0`).
-4. **Phase 7 — Multi-Effort Online Env-GRPO (`EP=5` + `2× vLLM TP=2`, 55 steps, cum `150`, NVIDIA Brev `H100`):** `458` tasks calibrated across `low`, `medium`, and `high` reasoning efforts (`0` NaNs, live training pass rate `45.25% → 57.00%`).
+4. **Phase 7 — Multi-Effort Online Env-GRPO (`DP=5 FSDP2 ZeRO-3, EP=1` + `1× vLLM TP=2`, 55 steps, cum `150`, NVIDIA Brev `7× H100`):** `491` rows (`test_size=0.067`, calibrated across `low`, `medium`, and `high` reasoning efforts, `0` NaNs, 10-step block train pass `45.25% → 57.00%`).
 
 *(Discarded branches — Phase 2 offline GRPO with White Circle integrity scoring, and Phases 4–5 OPSD + RL — are documented in the writeup and [`reports/POSTTRAIN_EVAL_SUMMARY.md`](reports/POSTTRAIN_EVAL_SUMMARY.md).)*
 
