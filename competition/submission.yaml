@@ -127,6 +127,7 @@ partner:
 final_review: true
 trajectories:
   - "bio_posttrain/trajectories/trajectories_remy.tar.gz"
+  - "bio_posttrain/trajectories/trajectories_codex_astra.tar.gz"
   - "https://huggingface.co/datasets/hackhalogemmabio/halo-ft-gemma-bio-datasets/resolve/main/trajectories/trajectories_thecolorblue.tar.gz"
 builds_on:
   - "https://huggingface.co/ibm/MoLFormer-XL-both-10pct"
